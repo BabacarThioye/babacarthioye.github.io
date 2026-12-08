@@ -154,3 +154,19 @@ a { color: inherit; text-decoration: none; }
 .teaching-course-practical > svg { position: absolute; right: 0; bottom: 1px; color: var(--accent); }
 @media (max-width: 900px) { .teaching-course-grid { grid-template-columns: 1fr; }.teaching-course-summary { min-height: auto; } }
 @media (max-width: 600px) { .teaching-approach { grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 14px; padding: 19px; }.teaching-approach-icon { width: 40px; height: 40px; }.teaching-approach-copy h2 { font-size: 19px; }.teaching-course-count { grid-column: 2; justify-items: start; grid-template-columns: auto 1fr; align-items: baseline; gap: 8px; }.teaching-course-count strong { font-size: 25px; }.teaching-catalog-heading h2 { font-size: 21px; }.teaching-course-card { padding: 19px; }.teaching-course-card h3 { font-size: 19px; } }
+
+@media (max-width: 1100px) {
+  .institutional-overview { align-items: flex-start; flex-direction: column; gap: 24px; }
+  .institutional-person { width: 100%; }
+  .institutional-copy { flex: 1; }
+  .unilux-lockup { align-self: flex-start; flex: 0 1 auto; max-width: 350px; justify-content: flex-start; }
+  .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 361px) and (max-width: 480px) {
+  .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 780px) {
+  .unilux-lockup { max-width: 310px; }
+}
