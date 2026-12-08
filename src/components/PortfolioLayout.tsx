@@ -75,6 +75,13 @@ export function PortfolioLayout() {
     return () => window.removeEventListener('keydown', closeOnEscape)
   }, [])
 
+  useEffect(() => {
+    if (!isMobileMenuOpen) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previousOverflow }
+  }, [isMobileMenuOpen])
+
   return (
     <div className="portfolio-shell" data-theme={theme}>
       <a className="skip-link" href="#main-content">{language === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
@@ -101,6 +108,7 @@ export function PortfolioLayout() {
                 isMobileMenuOpen ? t('closeMenuLabel') : t('menuLabel')
               }
               aria-expanded={isMobileMenuOpen}
+              aria-controls="main-navigation"
               onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
             >
               {isMobileMenuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}

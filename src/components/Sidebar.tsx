@@ -12,7 +12,7 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
   const { t } = useTranslation()
 
   return (
-    <aside className={`sidebar${isOpen ? ' sidebar-open' : ''}`}>
+    <aside id="main-navigation" className={`sidebar${isOpen ? ' sidebar-open' : ''}`} aria-label={t('navigationLabel')}>
       <Link className="sidebar-brand" to="/" onClick={onNavigate}>
         <span className="sidebar-brand-mark" aria-hidden="true">
           BT
@@ -33,7 +33,7 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
         </div>
       </div>
 
-      <nav className="sidebar-navigation" aria-label={t('navigationLabel')}>
+      <nav className="sidebar-navigation">
         <span className="sidebar-caption">{t('brand')}</span>
         <NavLink
           to="/"
