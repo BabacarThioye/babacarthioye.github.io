@@ -1,14 +1,19 @@
 import { profile } from '../data/portfolio'
+import { Building2, ExternalLink, Mail, MapPin, MessageSquare } from 'lucide-react'
 import { ContactForm } from '../features/content/ContactForm'
 import { SectionLayout } from '../features/content/SectionLayout'
 
 export function ContactsPage() {
   return <SectionLayout section="contacts">{(copy) => <div className="contact-layout">
-    <section>
-      <p className="page-eyebrow">{copy.available}</p><h3>{copy.contactTitle}</h3><p>{profile.location}</p>
-      {profile.email ? <a className="contact-email" href={`mailto:${profile.email}`}>{profile.email}</a> : <p className="contact-note">{copy.emptyText}</p>}
-      <p className="contact-note">{copy.contactText}</p>
+    <section className="contact-intro">
+      <p className="page-eyebrow">{copy.available}</p><h3>{copy.contactTitle}</h3><p>{copy.contactLead}</p>
+      <div className="contact-methods">
+        <a className="contact-method contact-method-primary" href={`mailto:${profile.email}`}><Mail size={20} aria-hidden="true" /><span><strong>{copy.email}</strong><b>{profile.email}</b></span></a>
+        <div className="contact-method"><MapPin size={20} aria-hidden="true" /><span><strong>{copy.locationLabel}</strong><b>{profile.location}</b></span></div>
+        <a className="contact-method" href={profile.institutionUrl} target="_blank" rel="noreferrer"><Building2 size={20} aria-hidden="true" /><span><strong>{copy.affiliationLabel}</strong><b>{profile.institution} · {profile.centre}</b></span><ExternalLink size={15} aria-hidden="true" /></a>
+      </div>
+      <div className="contact-topics"><p>{copy.contactTopicsTitle}</p><div>{copy.contactTopics.map((topic) => <span key={topic}>{topic}</span>)}</div></div>
     </section>
-    {profile.email && <ContactForm copy={copy} />}
+    <section className="contact-form-panel"><div><MessageSquare size={20} aria-hidden="true" /><h3>{copy.formTitle}</h3><p>{copy.contactText}</p></div><ContactForm copy={copy} /></section>
   </div>}</SectionLayout>
 }

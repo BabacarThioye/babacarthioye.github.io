@@ -22,7 +22,7 @@ export function ContactForm({ copy }: { copy: ContentCopy }) {
   return <form className="contact-form" onSubmit={submit}>
     <label>{copy.name}<input name="name" autoComplete="name" required /></label>
     <label>{copy.email}<input name="email" type="email" autoComplete="email" required /></label>
-    <label>{copy.subject}<input name="subject" required /></label>
+    <label>{copy.subject}<select name="subject" defaultValue=""><option value="" disabled>{copy.subjectPlaceholder}</option>{copy.contactTopics.map((topic) => <option key={topic}>{topic}</option>)}</select></label>
     <label className="full-width">{copy.message}<textarea name="message" rows={6} required placeholder={copy.messagePlaceholder} /></label>
     <button className="primary-button" type="submit"><Mail size={15} aria-hidden="true" />{copy.send}<ArrowUpRight size={15} aria-hidden="true" /></button>
     {notice && <p className="form-notice" role="status">{notice}</p>}

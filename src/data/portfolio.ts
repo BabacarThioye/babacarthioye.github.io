@@ -1,8 +1,12 @@
 export type Status = 'In progress' | 'Selected work' | 'Open for collaboration'
 
 export const profile = {
-  email: undefined,
+  email: 'babacar.thioye@uni.lu',
   location: 'Luxembourg · Available remotely',
+  institution: 'University of Luxembourg',
+  institutionUrl: 'https://www.uni.lu/en/',
+  centre: 'Interdisciplinary Centre for Security, Reliability and Trust (SnT)',
+  centreUrl: 'https://www.uni.lu/snt-en/',
 }
 
 export const researchAreas = [
