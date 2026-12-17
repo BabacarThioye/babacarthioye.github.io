@@ -7,21 +7,53 @@ export const profile = {
   institutionUrl: 'https://www.uni.lu/en/',
   centre: 'Interdisciplinary Centre for Security, Reliability and Trust (SnT)',
   centreUrl: 'https://www.uni.lu/snt-en/',
+  linkedInUrl: 'https://lu.linkedin.com/in/babacar-thioye',
 }
 
 export const researchAreas = [
   { fr: ['Sécurité du mobile money', 'Étude de la confiance, de la fraude, de l’authentification et de la résilience des services financiers numériques.'], en: ['Mobile money security', 'Understanding trust, fraud, authentication, and resilience in digital financial services.'] },
+  { fr: ['Sécurité des applications mobiles', 'Analyse de la sécurité des applications Android et des mécanismes de protection contre les comportements malveillants.'], en: ['Mobile application security', 'Analysing Android application security and protection mechanisms against malicious behaviour.'] },
   { fr: ['Détection de la fraude', 'Analyse des schémas suspects et des signaux de risque dans les systèmes financiers.'], en: ['Fraud detection', 'Data-informed analysis of suspicious patterns and risk signals in financial systems.'] },
   { fr: ['LLM pour la sécurité', 'Évaluation d’applications utiles et robustes des modèles de langage en cybersécurité.'], en: ['LLMs for security', 'Evaluating useful, robust applications of language models in cybersecurity.'] },
   { fr: ['Identité & authentification', 'Étude des mécanismes qui concilient sécurité, confidentialité et facilité d’usage.'], en: ['Identity & authentication', 'Studying authentication mechanisms that balance security, privacy, and usability.'] },
 ] as const
 
-export interface Project { title: string; description: string; category: string; stack: string[]; year: string; status: Status; github?: string; demo?: string }
-// Populate only with verified work that may be published publicly.
-export const projects: Project[] = []
+export interface Project { title: string; description: string; category: string; stack: string[]; year: string; status: Status; sourceUrl?: string }
+export const projects: Project[] = [
+  {
+    title: 'Mobile Payment Security',
+    description: 'PhD research on the analysis and prevention of security threats affecting mobile payment applications.',
+    category: 'Research',
+    stack: ['Mobile security', 'Program analysis', 'Digital payments'],
+    year: 'Ongoing',
+    status: 'In progress',
+    sourceUrl: 'https://jacquesklein2302.github.io/',
+  },
+]
 
-export const publications = [] as { title: string; authors: string; venue: string; year: string; type: string; abstract: string }[]
-export const awards = [] as { title: string; institution: string; year: string; category: string }[]
+export interface Publication { title: string; authors: string; venue: string; year: string; type: string; abstract: string; url: string }
+export const publications: Publication[] = [
+  {
+    title: 'Mid@ndro: a Middleware Architecture for Malware Detection on Android',
+    authors: 'Zakaria Sawadogo, Babacar Thioye, Ibrahima Gaye, Jean-Marie Dembélé, Gervais Mendy, Samuel Ouya',
+    venue: 'IEEE CloudTech 2023',
+    year: '2023',
+    type: 'Conference paper',
+    abstract: 'A middleware architecture that helps users understand Android application behaviour, permissions, and risks in order to support malware detection.',
+    url: 'https://doi.org/10.1109/CloudTech58737.2023.10366106',
+  },
+]
+
+export interface Recognition { title: string; institution: string; year: string; category: string; url: string }
+export const awards: Recognition[] = [
+  {
+    title: 'SnT4Dev funding',
+    institution: 'SnT, University of Luxembourg',
+    year: '2025',
+    category: 'PhD research support',
+    url: 'https://jacquesklein2302.github.io/',
+  },
+]
 
 /** Keep this value in sync with the public profile used as the citation source. */
 export const researchMetrics = {
@@ -40,8 +72,8 @@ export interface SupervisedStudent {
 export const supervisedStudents: SupervisedStudent[] = []
 
 export const timeline = {
-  experiences: [{ title: 'Professional experience', org: 'To be added', period: 'Current', description: 'Add a verified role, responsibilities, outcomes, and technologies from the portfolio data file.' }],
-  education: [{ title: 'Academic background', org: 'To be added', period: 'Ongoing', description: 'Add verified degrees, institutions, thesis work, and relevant academic achievements.' }],
+  experiences: [{ title: 'PhD Researcher — Mobile Payment Security', org: 'SnT, University of Luxembourg', period: 'Current', description: 'Researching methods to analyse and prevent security threats in mobile payment applications.' }],
+  education: [{ title: 'PhD in Software Security', org: 'University of Luxembourg', period: 'Current', description: 'Doctoral research focused on the analysis and prevention of security threats to mobile money applications.' }],
   teaching: [{ title: 'Teaching activities', org: 'To be added', period: 'Academic year', description: 'Add courses, level, teaching format, hours, and learning resources when available.' }],
 }
 

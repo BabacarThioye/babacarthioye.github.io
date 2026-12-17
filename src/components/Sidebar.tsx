@@ -1,5 +1,5 @@
 import { LayoutDashboard } from 'lucide-react'
-import { Link, NavLink } from 'react-router-dom'
+import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { portfolioSections } from '../data/sections'
 
@@ -13,16 +13,6 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
 
   return (
     <aside id="main-navigation" className={`sidebar${isOpen ? ' sidebar-open' : ''}`} aria-label={t('navigationLabel')}>
-      <Link className="sidebar-brand" to="/" onClick={onNavigate}>
-        <span className="sidebar-brand-mark" aria-hidden="true">
-          BT
-        </span>
-        <span className="sidebar-brand-copy">
-          <strong>Babacar Thioye</strong>
-          <span>{t('brand')}</span>
-        </span>
-      </Link>
-
       <div className="sidebar-profile">
         <span className="profile-monogram" aria-hidden="true">
           BT
