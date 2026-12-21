@@ -167,3 +167,58 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 780px) {
   .unilux-lockup { max-width: 310px; }
 }
+
+/* Content-card variations: preserve the academic palette while giving each section a distinct rhythm. */
+.area-card, .work-card, .service-card, .metric-card, .student-card, .publication-card, .recognition-card, .teaching-course-card, .contact-method { transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+.area-card:hover, .work-card:hover, .service-card:hover, .student-card:hover, .publication-card:hover, .recognition-card:hover, .teaching-course-card:hover { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: 0 12px 28px rgb(44 62 80 / 8%); }
+
+.area-card { position: relative; overflow: hidden; }
+.area-card::after { position: absolute; right: -24px; bottom: -38px; width: 108px; height: 108px; border: 18px solid rgb(37 99 235 / 7%); border-radius: 50%; content: ''; pointer-events: none; }
+.area-card:nth-child(2) { background: var(--surface-muted); }
+.area-card:nth-child(2)::after { border-color: rgb(52 73 94 / 9%); }
+.area-card:nth-child(3) { border-left: 4px solid var(--accent); }
+.area-card:nth-child(4) { background: linear-gradient(135deg, var(--surface) 0 72%, rgb(37 99 235 / 7%) 72% 100%); }
+
+.metrics-grid .metric-card { position: relative; overflow: hidden; }
+.metrics-grid .metric-card::before { position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--accent); content: ''; }
+.metrics-grid .metric-card:nth-child(2) { background: var(--surface-muted); }
+.metrics-grid .metric-card:nth-child(2)::before { background: #2C3E50; }
+.metrics-grid .metric-card:nth-child(3) { background: linear-gradient(145deg, var(--surface), var(--surface-muted)); }
+.metrics-grid .metric-card:nth-child(3)::before { background: #7C3AED; }
+.metrics-grid .metric-card:nth-child(4) { border-style: dashed; }
+.metrics-grid .metric-card:nth-child(4)::before { background: #0F766E; }
+
+.work-grid .work-card:first-child { grid-column: span 2; min-height: 290px; display: flex; flex-direction: column; border-color: color-mix(in srgb, var(--accent) 42%, var(--line)); background: linear-gradient(140deg, var(--surface) 0 66%, rgb(37 99 235 / 8%) 66% 100%); }
+.work-grid .work-card:first-child h3 { max-width: 18ch; font-size: 26px; }
+.work-grid .work-card:first-child > div { margin-top: auto; }
+.work-grid .work-card:nth-child(3n + 2) { border-top: 4px solid #0F766E; }
+.work-grid .work-card:nth-child(3n) { background: var(--surface-muted); }
+
+.service-card:nth-child(1) { border-top: 4px solid var(--accent); }
+.service-card:nth-child(2) { background: var(--surface-muted); border-top: 4px solid #0F766E; }
+.service-card:nth-child(3) { border-top: 4px solid #7C3AED; }
+.service-card:nth-child(4) { background: linear-gradient(145deg, var(--surface) 0 70%, rgb(15 118 110 / 8%) 70% 100%); }
+
+.publication-card { position: relative; padding-left: 34px; }
+.publication-card::before { position: absolute; top: 28px; bottom: 28px; left: 0; width: 5px; border-radius: 0 99px 99px 0; background: var(--accent); content: ''; }
+.publication-card:nth-child(even)::before { background: #7C3AED; }
+.publication-card .text-link { display: inline-flex; align-items: center; gap: 5px; }
+.recognition-card { background: linear-gradient(155deg, var(--surface) 0 72%, var(--surface-muted) 72% 100%); }
+.recognition-card > svg { width: 34px; height: 34px; padding: 7px; border-radius: 10px; background: rgb(37 99 235 / 10%); }
+
+.teaching-course-card:nth-child(4n + 1) { border-top: 4px solid var(--accent); }
+.teaching-course-card:nth-child(4n + 2) { background: var(--surface-muted); border-top: 4px solid #0F766E; }
+.teaching-course-card:nth-child(4n + 3) { border-top: 4px solid #7C3AED; }
+.teaching-course-card:nth-child(4n) { background: linear-gradient(145deg, var(--surface) 0 70%, rgb(37 99 235 / 7%) 70% 100%); }
+.teaching-course-area.area-development { background: rgb(37 99 235 / 10%); color: #1D4ED8; }
+.teaching-course-area.area-foundations { background: rgb(15 118 110 / 10%); color: #0F766E; }
+.portfolio-shell[data-theme='dark'] .teaching-course-area.area-development { color: #93C5FD; }
+.portfolio-shell[data-theme='dark'] .teaching-course-area.area-foundations { color: #5EEAD4; }
+
+.contact-method:nth-child(2) { background: var(--surface-muted); }
+.contact-method:nth-child(3) { border-left: 4px solid #0F766E; }
+
+@media (max-width: 780px) {
+  .work-grid .work-card:first-child { grid-column: span 1; min-height: 0; }
+  .work-grid .work-card:first-child h3 { font-size: 20px; }
+}
