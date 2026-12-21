@@ -2,11 +2,23 @@ export type Status = 'In progress' | 'Selected work' | 'Open for collaboration'
 
 export const profile = {
   email: 'babacar.thioye@uni.lu',
+  phones: [
+    { label: 'Luxembourg', number: '+352 621 397383', href: 'tel:+352621397383' },
+    { label: 'Senegal', number: '+221 78 471 61 17', href: 'tel:+221784716117' },
+  ],
   location: 'Luxembourg · Available remotely',
   institution: 'University of Luxembourg',
   institutionUrl: 'https://www.uni.lu/en/',
   centre: 'Interdisciplinary Centre for Security, Reliability and Trust (SnT)',
   centreUrl: 'https://www.uni.lu/snt-en/',
+  programme: 'SnT4Dev',
+  programmeUrl: 'https://www.uni.lu/snt-en/research-groups/trux/snt4dev/',
+  partnerInstitution: 'École Supérieure Polytechnique (ESP), UCAD',
+  partnerInstitutionUrl: 'https://esp.sn/',
+  supervisors: [
+    { name: 'Prof. Dr. Jacques Klein', role: 'Supervisor · SnT, University of Luxembourg', url: 'https://jacquesklein2302.github.io/' },
+    { name: 'Prof. Gervais Mendy', role: 'Co-supervisor · ESP, Université Cheikh Anta Diop de Dakar', url: 'https://mysite.esp.sn/gervais-mendy/' },
+  ],
   linkedInUrl: 'https://lu.linkedin.com/in/babacar-thioye',
 }
 
@@ -21,10 +33,10 @@ export const researchAreas = [
 export interface Project { title: string; description: string; category: string; stack: string[]; year: string; status: Status; sourceUrl?: string }
 export const projects: Project[] = [
   {
-    title: 'Mobile Payment Security',
-    description: 'PhD research on the analysis and prevention of security threats affecting mobile payment applications.',
+    title: 'Mobile Money Application Security',
+    description: 'Joint PhD research on analysing and preventing security threats affecting mobile money applications, grounded in the Senegalese digital-finance context.',
     category: 'Research',
-    stack: ['Mobile security', 'Program analysis', 'Digital payments'],
+    stack: ['Mobile security', 'Program analysis', 'Digital finance', 'SnT4Dev'],
     year: 'Ongoing',
     status: 'In progress',
     sourceUrl: 'https://jacquesklein2302.github.io/',
@@ -48,10 +60,10 @@ export interface Recognition { title: string; institution: string; year: string;
 export const awards: Recognition[] = [
   {
     title: 'SnT4Dev funding',
-    institution: 'SnT, University of Luxembourg',
+    institution: 'SnT & LuxDev · University of Luxembourg',
     year: '2025',
     category: 'PhD research support',
-    url: 'https://jacquesklein2302.github.io/',
+    url: 'https://www.uni.lu/snt-en/research-groups/trux/snt4dev/',
   },
 ]
 
@@ -72,8 +84,8 @@ export interface SupervisedStudent {
 export const supervisedStudents: SupervisedStudent[] = []
 
 export const timeline = {
-  experiences: [{ title: 'PhD Researcher — Mobile Payment Security', org: 'SnT, University of Luxembourg', period: 'Current', description: 'Researching methods to analyse and prevent security threats in mobile payment applications.' }],
-  education: [{ title: 'PhD in Software Security', org: 'University of Luxembourg', period: 'Current', description: 'Doctoral research focused on the analysis and prevention of security threats to mobile money applications.' }],
+  experiences: [{ title: 'PhD Researcher — Mobile Money Application Security', org: 'SnT, University of Luxembourg · SnT4Dev', period: 'Current', description: 'Developing research on the analysis and prevention of security threats affecting mobile money applications, within the SnT4Dev programme.' }],
+  education: [{ title: 'PhD in Software Security — Joint supervision', org: 'University of Luxembourg & École Supérieure Polytechnique (ESP), UCAD', period: 'Current', description: 'Doctoral research on the analysis and prevention of security threats to mobile money applications. Supervision: Prof. Dr. Jacques Klein (SnT) and Prof. Gervais Mendy (ESP).' }],
   teaching: [{ title: 'Teaching activities', org: 'To be added', period: 'Academic year', description: 'Add courses, level, teaching format, hours, and learning resources when available.' }],
 }
 

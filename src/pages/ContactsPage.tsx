@@ -1,4 +1,4 @@
-import { Building2, ExternalLink, Mail, MapPin, MessageSquare } from 'lucide-react'
+import { Building2, ExternalLink, Mail, MapPin, MessageSquare, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { profile } from '../data/portfolio'
 import { ContactForm } from '../features/content/ContactForm'
@@ -27,6 +27,15 @@ export function ContactsPage() {
                   <b>{profile.email}</b>
                 </span>
               </a>
+              {profile.phones.map((phone) => (
+                <a className="contact-method" href={phone.href} key={phone.href}>
+                  <Phone size={20} aria-hidden="true" />
+                  <span>
+                    <strong>{t('contact.phoneLabel')} · {phone.label}</strong>
+                    <b>{phone.number}</b>
+                  </span>
+                </a>
+              ))}
               <div className="contact-method">
                 <MapPin size={20} aria-hidden="true" />
                 <span>
@@ -44,6 +53,14 @@ export function ContactsPage() {
                 <span>
                   <strong>{copy.affiliationLabel}</strong>
                   <b>{profile.institution}</b>
+                </span>
+                <ExternalLink size={15} aria-hidden="true" />
+              </a>
+              <a className="contact-method" href={profile.partnerInstitutionUrl} target="_blank" rel="noreferrer">
+                <Building2 size={20} aria-hidden="true" />
+                <span>
+                  <strong>{t('contact.cotutelleLabel')}</strong>
+                  <b>{profile.partnerInstitution}</b>
                 </span>
                 <ExternalLink size={15} aria-hidden="true" />
               </a>
