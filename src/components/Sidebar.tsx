@@ -2,6 +2,7 @@ import { LayoutDashboard } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { portfolioSections } from '../data/sections'
+import { preloadPage } from '../app/pageLoaders'
 
 interface SidebarProps {
   isOpen: boolean
@@ -46,6 +47,8 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
               `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
             }
             onClick={onNavigate}
+            onMouseEnter={() => preloadPage(section.path)}
+            onFocus={() => preloadPage(section.path)}
           >
             <span className="sidebar-icon" aria-hidden="true"><section.icon size={16} strokeWidth={1.8} /></span>
             <span>{t(section.id)}</span>

@@ -1,10 +1,11 @@
-import { Menu, Moon, Sun, X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChevronDown, Menu, Moon, Settings2, Sun, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import type { Language, PortfolioPreferences, Theme } from '../app/types'
 import { portfolioSections } from '../data/sections'
 import { Sidebar } from './Sidebar'
+import { InterfaceEffects } from './InterfaceEffects'
 
 function getStoredPreference<T extends string>(
   key: string,
@@ -28,6 +29,9 @@ export function PortfolioLayout() {
     ),
   )
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
+  const [isHeaderCompact, setIsHeaderCompact] = useState(false)
+  const preferencesRef = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
   const section = portfolioSections.find((item) => item.path === pathname)
   const pageTitle =
@@ -69,7 +73,10 @@ export function PortfolioLayout() {
 
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setIsMobileMenuOpen(false)
+      if (event.key === 'Escape') {
+        setIsMobileMenuOpen(false)
+        setIsPreferencesOpen(false)
+      }
     }
     window.addEventListener('keydown', closeOnEscape)
     return () => window.removeEventListener('keydown', closeOnEscape)
@@ -82,8 +89,23 @@ export function PortfolioLayout() {
     return () => { document.body.style.overflow = previousOverflow }
   }, [isMobileMenuOpen])
 
+  useEffect(() => {
+    const onScroll = () => setIsHeaderCompact(window.scrollY > 24)
+    const onPointerDown = (event: PointerEvent) => {
+      if (!preferencesRef.current?.contains(event.target as Node)) setIsPreferencesOpen(false)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('pointerdown', onPointerDown)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('pointerdown', onPointerDown)
+    }
+  }, [])
+
   return (
     <div className="portfolio-shell" data-theme={theme}>
+      <InterfaceEffects routeKey={pathname} />
       <a className="skip-link" href="#main-content">{language === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
       <Sidebar
         isOpen={isMobileMenuOpen}
@@ -99,7 +121,7 @@ export function PortfolioLayout() {
       )}
 
       <div className="workspace">
-        <header className="workspace-header">
+        <header className={`workspace-header${isHeaderCompact ? ' workspace-header-compact' : ''}`}>
           <div className="workspace-heading">
             <button
               className="mobile-menu-button"
@@ -119,34 +141,14 @@ export function PortfolioLayout() {
             </div>
           </div>
 
-          <div className="workspace-actions">
-            <button
-              className="toolbar-button language-button"
-              type="button"
-              aria-label={t('languageLabel')}
-              title={t('languageLabel')}
-              onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}
-            >
-              {language === 'fr' ? 'EN' : 'FR'}
+          <div className="workspace-actions" ref={preferencesRef}>
+            <button className="toolbar-button preferences-trigger" type="button" aria-label={language === 'fr' ? 'Préférences d’affichage' : 'Display preferences'} aria-expanded={isPreferencesOpen} aria-controls="display-preferences" onClick={() => setIsPreferencesOpen((open) => !open)}>
+              <Settings2 size={17} aria-hidden="true" /><ChevronDown className={isPreferencesOpen ? 'preferences-chevron-open' : ''} size={14} aria-hidden="true" />
             </button>
-            <button
-              className="toolbar-button theme-button"
-              type="button"
-              aria-label={
-                theme === 'light' ? t('themeLabel') : t('lightThemeLabel')
-              }
-              title={
-                theme === 'light' ? t('themeLabel') : t('lightThemeLabel')
-              }
-              aria-pressed={theme === 'dark'}
-              onClick={() =>
-                setTheme((currentTheme) =>
-                  currentTheme === 'light' ? 'dark' : 'light',
-                )
-              }
-            >
-              {theme === 'light' ? <Moon size={17} aria-hidden="true" /> : <Sun size={17} aria-hidden="true" />}
-            </button>
+            {isPreferencesOpen && <div id="display-preferences" className="preferences-menu">
+              <button type="button" onClick={() => setLanguage(language === 'fr' ? 'en' : 'fr')}><span>{language === 'fr' ? 'English' : 'Français'}</span><b>{language === 'fr' ? 'EN' : 'FR'}</b></button>
+              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme((currentTheme) => currentTheme === 'light' ? 'dark' : 'light')}><span>{theme === 'light' ? t('themeLabel') : t('lightThemeLabel')}</span>{theme === 'light' ? <Moon size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}</button>
+            </div>}
           </div>
         </header>
 
