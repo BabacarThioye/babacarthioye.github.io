@@ -25,9 +25,9 @@ npm run preview
 - `/research` — Recherche
 - `/projects` — Projets
 - `/publications` — Publications
-- `/teaching` — Enseignement
+- `/teaching` — Contributions pédagogiques
 - `/students` — Étudiants encadrés
-- `/services` — Services
+- `/services` — Collaborations
 - `/awards` — Prix et distinctions
 - `/experiences` — Expériences
 - `/education` — Formation
@@ -38,13 +38,18 @@ npm run preview
 
 - `src/app/` — routes, traductions et préférences globales
 - `src/components/` — mise en page et navigation latérale
-- `src/data/` — configuration des pages
+- `src/data/` — données factuelles et contenu publiable
 - `src/pages/` — pages du portfolio
+- `src/features/content/` — composants éditoriaux réutilisables
+- `src/features/booking/` — interface et client de réservation
+- `apps-script/` — service calendrier et e-mails séparé
 - `src/styles/` — styles de l’application
 
-Les traductions centralisées sont dans `src/app/translations.ts`, les données
-factuelles dans `src/data/portfolio.ts`, et les chemins dans
-`src/data/sections.ts`.
+Les traductions d’interface sont dans `src/app/translations.ts`, les textes de
+page dans `src/features/content/pageCopy.ts`, les données factuelles dans
+`src/data/portfolio.ts`, et les chemins dans `src/data/sections.ts`. Les
+contenus de la page « Contributions pédagogiques » sont des propositions
+d’atelier : ils ne constituent pas une liste de cours déjà dispensés.
 
 ## Réservations
 
@@ -52,6 +57,10 @@ La page `/booking` n’affiche jamais de faux créneaux. Son interface est prêt
 mais le service reste indisponible tant que `VITE_BOOKING_API_URL` n’est pas
 configuré lors du build. Le code Google Apps Script et les instructions de
 déploiement sont dans [`apps-script/README.md`](apps-script/README.md).
+La confirmation d’un créneau et la remise effective des e-mails sont affichées
+séparément. Après une modification des fichiers `apps-script/`, recopier le
+code dans le projet Apps Script puis créer une nouvelle version de déploiement :
+un déploiement GitHub Pages ne met pas Apps Script à jour.
 
 ## Déploiement GitHub Pages à la racine
 

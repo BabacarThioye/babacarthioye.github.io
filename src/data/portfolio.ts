@@ -1,4 +1,5 @@
 export type Status = 'In progress' | 'Selected work' | 'Open for collaboration'
+type LocalizedText = Record<'en' | 'fr', string>
 
 export const profile = {
   email: 'babacar.thioye@uni.lu',
@@ -6,7 +7,7 @@ export const profile = {
     { label: 'Luxembourg', number: '+352 621 397383', href: 'tel:+352621397383' },
     { label: 'Senegal', number: '+221 78 471 61 17', href: 'tel:+221784716117' },
   ],
-  location: 'Luxembourg · Available remotely',
+  location: 'Luxembourg · Senegal',
   institution: 'University of Luxembourg',
   institutionUrl: 'https://www.uni.lu/en/',
   centre: 'Interdisciplinary Centre for Security, Reliability and Trust (SnT)',
@@ -23,22 +24,20 @@ export const profile = {
 }
 
 export const researchAreas = [
-  { fr: ['Sécurité du mobile money', 'Étude de la confiance, de la fraude, de l’authentification et de la résilience des services financiers numériques.'], en: ['Mobile money security', 'Understanding trust, fraud, authentication, and resilience in digital financial services.'] },
-  { fr: ['Sécurité des applications mobiles', 'Analyse de la sécurité des applications Android et des mécanismes de protection contre les comportements malveillants.'], en: ['Mobile application security', 'Analysing Android application security and protection mechanisms against malicious behaviour.'] },
-  { fr: ['Détection de la fraude', 'Analyse des schémas suspects et des signaux de risque dans les systèmes financiers.'], en: ['Fraud detection', 'Data-informed analysis of suspicious patterns and risk signals in financial systems.'] },
-  { fr: ['LLM pour la sécurité', 'Évaluation d’applications utiles et robustes des modèles de langage en cybersécurité.'], en: ['LLMs for security', 'Evaluating useful, robust applications of language models in cybersecurity.'] },
-  { fr: ['Identité & authentification', 'Étude des mécanismes qui concilient sécurité, confidentialité et facilité d’usage.'], en: ['Identity & authentication', 'Studying authentication mechanisms that balance security, privacy, and usability.'] },
+  { fr: ['Sécurité des applications de mobile money', 'Analyse et prévention des menaces qui affectent les applications de paiement mobile et les services financiers numériques.'], en: ['Mobile money application security', 'Analysing and preventing threats that affect mobile payment applications and digital financial services.'] },
+  { fr: ['Analyse de sécurité des applications mobiles', 'Étude des comportements, des permissions et des mécanismes de protection des applications Android.'], en: ['Mobile application security analysis', 'Studying Android application behaviour, permissions, and protection mechanisms.'] },
+  { fr: ['Cybersécurité pour le développement numérique', 'Recherche appliquée à l’intersection de la cybersécurité, des services financiers numériques et des priorités de développement en Afrique de l’Ouest.'], en: ['Cybersecurity for digital development', 'Applied research at the intersection of cybersecurity, digital financial services, and development priorities in West Africa.'] },
 ] as const
 
-export interface Project { title: string; description: string; category: string; stack: string[]; year: string; status: Status; sourceUrl?: string }
+export interface Project { title: LocalizedText; description: LocalizedText; category: LocalizedText; stack: string[]; year: LocalizedText; status: LocalizedText; sourceUrl?: string }
 export const projects: Project[] = [
   {
-    title: 'Mobile Money Application Security',
-    description: 'Joint PhD research on analysing and preventing security threats affecting mobile money applications, grounded in the Senegalese digital-finance context.',
-    category: 'Research',
+    title: { en: 'Mobile Money Application Security', fr: 'Sécurité des applications de mobile money' },
+    description: { en: 'Joint PhD research on analysing and preventing security threats affecting mobile money applications, grounded in the Senegalese digital-finance context.', fr: 'Recherche doctorale en cotutelle sur l’analyse et la prévention des menaces visant les applications de mobile money, ancrée dans le contexte sénégalais de la finance numérique.' },
+    category: { en: 'Research', fr: 'Recherche' },
     stack: ['Mobile security', 'Program analysis', 'Digital finance', 'SnT4Dev'],
-    year: 'Ongoing',
-    status: 'In progress',
+    year: { en: 'Ongoing', fr: 'En cours' },
+    status: { en: 'In progress', fr: 'En cours' },
     sourceUrl: 'https://jacquesklein2302.github.io/',
   },
 ]
@@ -56,13 +55,13 @@ export const publications: Publication[] = [
   },
 ]
 
-export interface Recognition { title: string; institution: string; year: string; category: string; url: string }
+export interface Recognition { title: LocalizedText; institution: string; year: string; category: LocalizedText; url: string }
 export const awards: Recognition[] = [
   {
-    title: 'SnT4Dev funding',
+    title: { en: 'SnT4Dev doctoral funding', fr: 'Financement doctoral SnT4Dev' },
     institution: 'SnT & LuxDev · University of Luxembourg',
     year: '2025',
-    category: 'PhD research support',
+    category: { en: 'PhD research support', fr: 'Soutien à la recherche doctorale' },
     url: 'https://www.uni.lu/snt-en/research-groups/trux/snt4dev/',
   },
 ]
@@ -84,14 +83,12 @@ export interface SupervisedStudent {
 export const supervisedStudents: SupervisedStudent[] = []
 
 export const timeline = {
-  experiences: [{ title: 'PhD Researcher — Mobile Money Application Security', org: 'SnT, University of Luxembourg · SnT4Dev', period: 'Current', description: 'Developing research on the analysis and prevention of security threats affecting mobile money applications, within the SnT4Dev programme.' }],
-  education: [{ title: 'PhD in Software Security — Joint supervision', org: 'University of Luxembourg & École Supérieure Polytechnique (ESP), UCAD', period: 'Current', description: 'Doctoral research on the analysis and prevention of security threats to mobile money applications. Supervision: Prof. Dr. Jacques Klein (SnT) and Prof. Gervais Mendy (ESP).' }],
-  teaching: [{ title: 'Teaching activities', org: 'To be added', period: 'Academic year', description: 'Add courses, level, teaching format, hours, and learning resources when available.' }],
+  experiences: [{ title: { en: 'PhD Researcher — Mobile Money Application Security', fr: 'Doctorant — Sécurité des applications de mobile money' }, org: { en: 'SnT, University of Luxembourg · SnT4Dev', fr: 'SnT, Université du Luxembourg · SnT4Dev' }, period: { en: 'Current', fr: 'En cours' }, description: { en: 'Developing research on the analysis and prevention of security threats affecting mobile money applications within the SnT4Dev programme.', fr: 'Recherche sur l’analyse et la prévention des menaces affectant les applications de mobile money dans le cadre du programme SnT4Dev.' } }],
+  education: [{ title: { en: 'PhD in Software Security — Joint supervision', fr: 'Doctorat en sécurité logicielle — Cotutelle' }, org: { en: 'University of Luxembourg & École Supérieure Polytechnique (ESP), UCAD', fr: 'Université du Luxembourg & École Supérieure Polytechnique (ESP), UCAD' }, period: { en: 'Current', fr: 'En cours' }, description: { en: 'Doctoral research on the analysis and prevention of threats to mobile money applications. Supervision: Prof. Dr. Jacques Klein (SnT) and Prof. Gervais Mendy (ESP).', fr: 'Recherche doctorale sur l’analyse et la prévention des menaces visant les applications de mobile money. Encadrement : Prof. Dr. Jacques Klein (SnT) et Prof. Gervais Mendy (ESP).' } }],
 }
 
 export const services = [
-  ['Software development', 'Design and implementation of reliable web applications and technical foundations.', ['Frontend development', 'REST APIs', 'Technical architecture']],
-  ['Cybersecurity', 'Security-minded design, application review, and architecture discussions.', ['Secure development', 'Code review', 'Threat modelling']],
-  ['Research collaboration', 'Applied research conversations at the intersection of security and digital financial services.', ['Research framing', 'Technical reports', 'Open collaboration']],
-  ['Technical training', 'Practical workshops and mentoring around software engineering and secure systems.', ['Programming', 'Web development', 'Security awareness']],
+  { title: { en: 'Research collaboration', fr: 'Collaboration de recherche' }, description: { en: 'Conversations around applied cybersecurity, mobile money security, and digital financial services.', fr: 'Échanges autour de la cybersécurité appliquée, de la sécurité du mobile money et des services financiers numériques.' }, themes: { en: ['Research framing', 'Joint proposals', 'Research exchange'], fr: ['Cadrage de recherche', 'Projets conjoints', 'Échange scientifique'] } },
+  { title: { en: 'Technical exchange', fr: 'Échange technique' }, description: { en: 'Discussion of software engineering and application-security questions within a clearly scoped context.', fr: 'Discussion de problématiques d’ingénierie logicielle et de sécurité applicative dans un cadre clairement défini.' }, themes: { en: ['Application security', 'Software quality', 'Technical architecture'], fr: ['Sécurité applicative', 'Qualité logicielle', 'Architecture technique'] } },
+  { title: { en: 'Talks & workshops', fr: 'Interventions & ateliers' }, description: { en: 'Possible contributions on secure software, mobile applications, and digital-security awareness, subject to mutual agreement.', fr: 'Contributions possibles sur le logiciel sécurisé, les applications mobiles et la sensibilisation à la sécurité numérique, sur accord mutuel.' }, themes: { en: ['Secure development', 'Mobile security', 'Digital awareness'], fr: ['Développement sécurisé', 'Sécurité mobile', 'Sensibilisation numérique'] } },
 ] as const

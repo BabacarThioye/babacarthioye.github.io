@@ -24,4 +24,8 @@ function requiredProperty_(name) {
   if (!value) throw new Error('Missing Script Property: ' + name);
   return value;
 }
-function confirmedCalendar_() { return CalendarApp.getCalendarById(requiredProperty_('CONFIRMED_CALENDAR_ID')); }
+function confirmedCalendar_() {
+  var calendar = CalendarApp.getCalendarById(requiredProperty_('CONFIRMED_CALENDAR_ID'));
+  if (!calendar) throw new Error('CONFIRMED_CALENDAR_ID does not identify an accessible calendar.');
+  return calendar;
+}

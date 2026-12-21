@@ -1,5 +1,5 @@
 import { bookingConfig } from '../config/bookingConfig'
-import type { ApiResponse, BookingRequest, TimeSlot } from '../types/booking'
+import type { ApiResponse, BookingConfirmation, BookingRequest, TimeSlot } from '../types/booking'
 
 const unavailable = <T>(): ApiResponse<T> => ({ success: false, error: { code: 'BOOKING_NOT_CONFIGURED', message: 'The booking service has not been configured yet.' } })
 
@@ -23,5 +23,5 @@ export function getAvailableSlots(date: string, meetingTypeId: string, timezone:
 }
 
 export function submitBooking(requestData: BookingRequest) {
-  return request<{ requestId: string; status: 'approved' }>({ action: 'submit', request: requestData })
+  return request<BookingConfirmation>({ action: 'submit', request: requestData })
 }

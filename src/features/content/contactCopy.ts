@@ -1,6 +1,6 @@
 export const contactCopy = {
   fr: {
-    locationDescription: 'Basé au Luxembourg · Disponible à distance',
+    locationDescription: 'Luxembourg · Sénégal',
     researchCenterLabel: 'Centre de recherche',
     senderNameLabel: 'Nom',
     senderEmailLabel: 'Adresse de réponse',
@@ -11,7 +11,7 @@ export const contactCopy = {
     emailSubjectPrefix: 'Contact via le portfolio',
   },
   en: {
-    locationDescription: 'Based in Luxembourg · Available remotely',
+    locationDescription: 'Luxembourg · Senegal',
     researchCenterLabel: 'Research centre',
     senderNameLabel: 'Name',
     senderEmailLabel: 'Reply-to address',

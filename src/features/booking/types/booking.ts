@@ -34,3 +34,9 @@ export interface ApiResponse<T> {
   data?: T
   error?: { code: string; message: string }
 }
+
+export interface BookingConfirmation {
+  requestId: string
+  status: 'approved'
+  notificationsSent: boolean
+}

@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes, Link } from 'react-router-dom'
 import { PortfolioLayout } from '../components/PortfolioLayout'
 import { OverviewPage } from '../pages/OverviewPage'
-import { BookingPage } from '../features/booking/BookingPage'
 import { useTranslation } from 'react-i18next'
 
 const ResearchPage = lazy(() => import('../pages/ResearchPage').then(({ ResearchPage }) => ({ default: ResearchPage })))
@@ -15,6 +14,7 @@ const ExperiencesPage = lazy(() => import('../pages/ExperiencesPage').then(({ Ex
 const EducationPage = lazy(() => import('../pages/EducationPage').then(({ EducationPage }) => ({ default: EducationPage })))
 const ContactsPage = lazy(() => import('../pages/ContactsPage').then(({ ContactsPage }) => ({ default: ContactsPage })))
 const StudentsPage = lazy(() => import('../pages/StudentsPage').then(({ StudentsPage }) => ({ default: StudentsPage })))
+const BookingPage = lazy(() => import('../features/booking/BookingPage').then(({ BookingPage }) => ({ default: BookingPage })))
 
 function NotFoundPage() {
   const { t } = useTranslation()
@@ -45,7 +45,7 @@ function PortfolioRoutes() {
         <Route path="/education" element={<Suspense fallback={null}><EducationPage /></Suspense>} />
         <Route path="/contacts" element={<Suspense fallback={null}><ContactsPage /></Suspense>} />
         <Route path="/publication" element={<Navigate to="/publications" replace />} />
-        <Route path="/booking" element={<BookingPage />} />
+        <Route path="/booking" element={<Suspense fallback={null}><BookingPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
