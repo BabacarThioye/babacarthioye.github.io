@@ -2,6 +2,11 @@ export const contactCopy = {
   fr: {
     locationDescription: 'Luxembourg · Sénégal',
     researchCenterLabel: 'Centre de recherche',
+    phoneLabel: 'Téléphone',
+    cotutelleLabel: 'Cotutelle',
+    directContactLabel: 'Me joindre directement',
+    affiliationsTitle: 'Cadre académique',
+    professionalProfileLabel: 'Profil professionnel',
     senderNameLabel: 'Nom',
     senderEmailLabel: 'Adresse de réponse',
     messageBodyLabel: 'Message',
@@ -13,6 +18,11 @@ export const contactCopy = {
   en: {
     locationDescription: 'Luxembourg · Senegal',
     researchCenterLabel: 'Research centre',
+    phoneLabel: 'Phone',
+    cotutelleLabel: 'Joint supervision',
+    directContactLabel: 'Contact me directly',
+    affiliationsTitle: 'Academic context',
+    professionalProfileLabel: 'Professional profile',
     senderNameLabel: 'Name',
     senderEmailLabel: 'Reply-to address',
     messageBodyLabel: 'Message',

@@ -1,4 +1,3 @@
-export type Status = 'In progress' | 'Selected work' | 'Open for collaboration'
 type LocalizedText = Record<'en' | 'fr', string>
 
 export const profile = {
@@ -17,8 +16,8 @@ export const profile = {
   partnerInstitution: 'École Supérieure Polytechnique (ESP), UCAD',
   partnerInstitutionUrl: 'https://esp.sn/',
   supervisors: [
-    { name: 'Prof. Dr. Jacques Klein', role: 'Supervisor · SnT, University of Luxembourg', url: 'https://jacquesklein2302.github.io/' },
-    { name: 'Prof. Gervais Mendy', role: 'Co-supervisor · ESP, Université Cheikh Anta Diop de Dakar', url: 'https://mysite.esp.sn/gervais-mendy/' },
+    { name: 'Prof. Dr. Jacques Klein', role: { en: 'Supervisor · SnT, University of Luxembourg', fr: 'Directeur de thèse · SnT, Université du Luxembourg' }, url: 'https://jacquesklein2302.github.io/' },
+    { name: 'Prof. Gervais Mendy', role: { en: 'Co-supervisor · ESP, Cheikh Anta Diop University', fr: 'Co-encadreur · ESP, Université Cheikh Anta Diop' }, url: 'https://mysite.esp.sn/gervais-mendy/' },
   ],
   linkedInUrl: 'https://lu.linkedin.com/in/babacar-thioye',
 }
@@ -42,15 +41,15 @@ export const projects: Project[] = [
   },
 ]
 
-export interface Publication { title: string; authors: string; venue: string; year: string; type: string; abstract: string; url: string }
+export interface Publication { title: string; authors: string; venue: string; year: string; type: LocalizedText; abstract: LocalizedText; url: string }
 export const publications: Publication[] = [
   {
     title: 'Mid@ndro: a Middleware Architecture for Malware Detection on Android',
     authors: 'Zakaria Sawadogo, Babacar Thioye, Ibrahima Gaye, Jean-Marie Dembélé, Gervais Mendy, Samuel Ouya',
     venue: 'IEEE CloudTech 2023',
     year: '2023',
-    type: 'Conference paper',
-    abstract: 'A middleware architecture that helps users understand Android application behaviour, permissions, and risks in order to support malware detection.',
+    type: { en: 'Conference paper', fr: 'Article de conférence' },
+    abstract: { en: 'A middleware architecture that helps users understand Android application behaviour, permissions, and risks in order to support malware detection.', fr: 'Une architecture middleware qui aide à comprendre le comportement, les permissions et les risques des applications Android afin de soutenir la détection de logiciels malveillants.' },
     url: 'https://doi.org/10.1109/CloudTech58737.2023.10366106',
   },
 ]
