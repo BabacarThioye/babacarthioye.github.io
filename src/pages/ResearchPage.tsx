@@ -1,4 +1,5 @@
-import { CalendarClock } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { BookOpen } from 'lucide-react'
 import { usePortfolioPreferences } from '../app/preferences'
 import { researchAreas } from '../data/portfolio'
 import { SectionLayout } from '../features/content/SectionLayout'
@@ -14,6 +15,7 @@ export function ResearchPage() {
         return <article className="area-card" key={area}><span>0{index + 1}</span><h3>{area}</h3><p>{description}</p></article>
       })}
     </div>
-    <div className="research-callout"><CalendarClock size={20} aria-hidden="true" /><div><h3>{copy.researchCallout}</h3><p>{copy.researchCalloutText}</p></div></div>
+    <div className="research-callout"><BookOpen size={20} aria-hidden="true" /><div><h3>{copy.researchCallout}</h3><p>{copy.researchCalloutText}</p>
+      <Link to="/publications" className="text-link">{copy.viewPublication}</Link></div></div>
   </>}</SectionLayout>
 }

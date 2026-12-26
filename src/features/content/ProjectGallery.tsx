@@ -1,8 +1,62 @@
-import { useDeferredValue, useMemo, useState } from 'react'
+import { useDeferredValue, useState } from 'react'
 import { ArrowUpRight, Search } from 'lucide-react'
-import { projects } from '../../data/portfolio'
+import { categories, organisationName, period, projects } from '../../data/career'
 import { usePortfolioPreferences } from '../../app/preferences'
 import type { ContentCopy } from './pageCopy'
-import { EmptyState } from './EmptyState'
+import { Technologies } from './Brand'
 
-export function ProjectGallery({ copy }: { copy: ContentCopy }) { const { language } = usePortfolioPreferences(); const [query, setQuery] = useState(''); const deferredQuery = useDeferredValue(query); const [category, setCategory] = useState<string>(copy.all); const categories = [copy.all, ...new Set(projects.map((project) => project.category[language]))]; const visible = useMemo(() => projects.filter((project) => (category === copy.all || project.category[language] === category) && `${project.title[language]} ${project.description[language]} ${project.stack.join(' ')}`.toLowerCase().includes(deferredQuery.toLowerCase())), [category, deferredQuery, copy.all, language]); if (!projects.length) return <EmptyState label={copy.empty} text={copy.emptyText} />; return <><div className="filter-bar"><label><span className="sr-only">{copy.search}</span><Search size={16} aria-hidden="true"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={copy.search} /></label><div>{categories.map((item) => <button className={category === item ? 'filter-active' : ''} type="button" onClick={() => setCategory(item)} key={item}>{item}</button>)}</div></div><p className="filter-status" aria-live="polite">{visible.length} {copy.searchResults}</p><div className="work-grid">{visible.map((project) => <article className="work-card" key={project.title.en}><span>{project.category[language]} · {project.year[language]}</span><h3>{project.title[language]}</h3><p>{project.description[language]}</p><div>{project.stack.map((item) => <b key={item}>{item}</b>)}</div><small>{project.status[language]}</small>{project.sourceUrl && <a className="text-link" href={project.sourceUrl} target="_blank" rel="noreferrer">{copy.source} <ArrowUpRight size={14} aria-hidden="true" /></a>}</article>)}</div></> }
+function normalize(value: string) {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+}
+
+export function ProjectGallery({ copy }: { copy: ContentCopy }) {
+  const { language } = usePortfolioPreferences()
+  const [query, setQuery] = useState('')
+  const deferredQuery = normalize(useDeferredValue(query))
+  const [category, setCategory] = useState('all')
+  const filters = [['all', copy.all], ...Object.entries(categories).map(([id, name]) => [id, name[language]])]
+  const visible = projects.filter(({ org, project, description, stack }) => {
+    if (category !== 'all' && project.category !== category) return false
+    const terms = [organisationName(org, language), ...Object.values(project.title), ...Object.values(description), ...stack]
+    return normalize(terms.join(' ')).includes(deferredQuery)
+  })
+
+  return (
+    <>
+      <div className="filter-bar">
+        <label>
+          <span className="sr-only">{copy.search}</span>
+          <Search size={16} aria-hidden="true" />
+          <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={copy.search} />
+        </label>
+        <div>
+          {filters.map(([id, label]) => (
+            <button type="button" className={category === id ? 'filter-active' : ''} aria-pressed={category === id}
+              onClick={() => setCategory(id)} key={id}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <p className="filter-status" aria-live="polite">
+        {visible.length ? visible.length + ' / ' + projects.length + ' ' + copy.projectsMetric.toLowerCase() : copy.noResults}
+      </p>
+      <div className="work-grid">
+        {visible.map(item => (
+          <article className="work-card flex flex-col" key={item.org + item.start}>
+            <span>{categories[item.project.category][language]} · {period(item, language)}</span>
+            <h3>{item.project.title[language]}</h3>
+            <strong className="mb-3 text-sm text-(--ink-soft)">{organisationName(item.org, language)}</strong>
+            <p>{item.description[language]}</p>
+            <footer className="mt-auto pt-5">
+              <Technologies items={item.stack} />
+              {item.project.url && (
+                <a className="text-link" href={item.project.url} target="_blank" rel="noreferrer">
+                  {item.org === 'snt' ? 'SnT4Dev' : copy.viewPublication} <ArrowUpRight size={14} aria-hidden="true" />
+                </a>
+              )}
+            </footer>
+          </article>
+        ))}
+      </div>
+    </>
+  )
+}

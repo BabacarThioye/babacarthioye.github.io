@@ -44,7 +44,7 @@ export function PortfolioLayout() {
         : t('notFound')
   const pageDescription = pathname === '/booking'
     ? language === 'fr' ? 'Demander un rendez-vous.' : 'Request a meeting.'
-    : section ? t(`pageTitles.${section.id}`) : t('siteDescription')
+    : section ? t(`content.${section.id}.1`) : t('siteDescription')
 
   const preferences: PortfolioPreferences = {
     language,
@@ -62,6 +62,10 @@ export function PortfolioLayout() {
       .querySelector<HTMLMetaElement>('meta[name="description"]')
       ?.setAttribute('content', pageDescription)
   }, [i18n, language, pageDescription, pageTitle])
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname])
 
   useEffect(() => {
     localStorage.setItem('portfolio-theme', theme)

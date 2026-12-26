@@ -2,7 +2,7 @@
 
 Portfolio bilingue (français/anglais) réalisé avec React, TypeScript, Vite,
 Tailwind CSS et Lucide React. Le contenu publiable est centralisé dans
-`src/data/portfolio.ts`.
+`src/data/`.
 
 ## Développement
 
@@ -15,6 +15,7 @@ npm run dev
 
 ```sh
 npm run lint
+npm run test
 npm run build
 npm run preview
 ```
@@ -25,10 +26,10 @@ npm run preview
 - `/research` — Recherche
 - `/projects` — Projets
 - `/publications` — Publications
-- `/teaching` — Contributions pédagogiques
+- `/teaching` — Enseignement et écoles d’été
 - `/students` — Étudiants encadrés
 - `/services` — Collaborations
-- `/awards` — Prix et distinctions
+- `/awards` — Financement doctoral
 - `/experiences` — Expériences
 - `/education` — Formation
 - `/contacts` — Contacts
@@ -46,10 +47,25 @@ npm run preview
 - `src/styles/` — styles de l’application
 
 Les traductions d’interface sont dans `src/app/translations.ts`, les textes de
-page dans `src/features/content/pageCopy.ts`, les données factuelles dans
-`src/data/portfolio.ts`, et les chemins dans `src/data/sections.ts`. Les
-contenus de la page « Contributions pédagogiques » sont des propositions
-d’atelier : ils ne constituent pas une liste de cours déjà dispensés.
+page dans `src/features/content/pageCopy.ts` et les chemins dans `src/data/sections.ts`.
+Les expériences et formations de `src/data/career.ts` alimentent les chronologies,
+les projets, les cours et les indicateurs. Une date de fin absente indique une
+activité en cours. Les écoles d’été sont dans `src/data/teachingCourses.ts`.
+Les publications, coordonnées et affiliations sont dans `src/data/portfolio.ts`.
+
+## Identité visuelle
+
+Les marques servent à identifier les outils et établissements. Le portrait
+provient du CV de Babacar Thioye. Le PDF, les coordonnées des références
+et l’adresse personnelle restent hors du site.
+
+- [Simple Icons 16.41.0](https://github.com/simple-icons/simple-icons/tree/16.41.0) — Odoo, OWASP et VMware, [licence](public/assets/simple-icons/LICENSE.md).
+- [Devicon 2.18.0](https://github.com/devicons/devicon/tree/v2.18.0) — sélection de SVG, [licence MIT](public/assets/devicon/LICENSE).
+- [UCAD](https://esp.sn/wp-content/uploads/2015/03/logo_ucad_bleu.png) — emblème utilisé par l’ESP.
+- [UN-CHK](https://www.unchk.sn/wp-content/uploads/2020/02/Logo_UN-Horizontal-300x71.png) et [Université Alioune Diop](https://www.uadb.edu.sn/images/logo-UADB.png) — logos institutionnels.
+- SnT — variantes fournies dans `public/assets/img/`.
+
+Les logos sont servis localement. Les composants de `src/features/content/Brand.tsx` utilisent `publicAsset` pour respecter le chemin de base de GitHub Pages.
 
 ## Réservations
 

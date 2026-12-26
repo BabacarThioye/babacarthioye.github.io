@@ -1,22 +1,24 @@
-import { BookOpen, FolderKanban, UsersRound } from 'lucide-react'
+import { BookOpen, FolderKanban, GraduationCap, UsersRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { publications, projects, supervisedStudents } from '../../data/portfolio'
+import { Link } from 'react-router-dom'
+import { projects, teaching } from '../../data/career'
+import { publications, supervisedStudents } from '../../data/portfolio'
 
 export function PortfolioMetrics() {
   const { t } = useTranslation()
   const metrics = [
-    { label: t('content.projectsMetric'), value: projects.length, icon: FolderKanban },
-    { label: t('content.publicationsMetric'), value: publications.length, icon: BookOpen },
-    { label: t('content.studentsMetric'), value: supervisedStudents.length, icon: UsersRound },
-  ].filter((metric) => metric.value !== undefined)
+    { label: t('content.projectsMetric'), value: projects.length, icon: FolderKanban, to: '/projects' },
+    { label: t('content.publicationsMetric', { count: publications.length }), value: publications.length, icon: BookOpen, to: '/publications' },
+    { label: t('content.teachingMetric'), value: new Set(teaching.map(item => item.org)).size, icon: GraduationCap, to: '/teaching' },
+    { label: t('content.studentsMetric'), value: supervisedStudents.length, icon: UsersRound, to: '/students' },
+  ].filter((metric) => metric.value > 0)
 
   return <section className="metrics-section" aria-label={t('content.metricsTitle')}>
     <div className="metrics-section-heading"><p className="page-eyebrow">{t('content.activityLabel')}</p><h2>{t('content.metricsTitle')}</h2></div>
     <div className="metrics-grid">
-      {metrics.map(({ label, value, icon: Icon }) => <article className="metric-card" key={label}>
-        <Icon size={20} aria-hidden="true" /><strong>{value ?? '—'}</strong><span>{label}</span>
-      </article>)}
+      {metrics.map(({ label, value, icon: Icon, to }) => <Link to={to} className="metric-card" key={label}>
+        <Icon size={20} aria-hidden="true" /><strong>{value}</strong><span>{label}</span>
+      </Link>)}
     </div>
-    <p className="metrics-note">{t('content.calculatedFrom')}</p>
   </section>
 }

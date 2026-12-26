@@ -1,11 +1,13 @@
+import { useTranslation } from 'react-i18next'
 import { ArrowUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-const revealSelector = '.section-page, .institutional-overview, .metrics-section, .presentation-section, .area-card, .work-card, .service-card, .publication-card, .recognition-card, .teaching-course-card, .contact-method, .contact-form-panel, .timeline-item, .booking-info, .booking-form'
-const tiltSelector = '.area-card, .work-card, .service-card, .publication-card, .recognition-card, .teaching-course-card, .metric-card'
+const revealSelector = '.institutional-overview, .metrics-section, .presentation-section, .area-card, .work-card, .service-card, .publication-card, .recognition-card, .contact-method, .contact-form-panel, .timeline-item, .booking-info, .booking-form'
+const tiltSelector = '.area-card, .work-card, .service-card, .publication-card, .recognition-card, .metric-card'
 const magneticSelector = '.primary-button, .toolbar-button, .back-to-top'
 
 export function InterfaceEffects({ routeKey }: { routeKey: string }) {
+  const { i18n } = useTranslation()
   const [showBackToTop, setShowBackToTop] = useState(false)
 
   useEffect(() => {
@@ -21,7 +23,7 @@ export function InterfaceEffects({ routeKey }: { routeKey: string }) {
         entry.target.classList.add('is-revealed')
         observer.unobserve(entry.target)
       }),
-      { threshold: 0.08 },
+      { threshold: 0 },
     )
     revealItems.forEach((item) => observer.observe(item))
 
@@ -96,7 +98,7 @@ export function InterfaceEffects({ routeKey }: { routeKey: string }) {
   return <>
     <span className="cursor-spotlight" aria-hidden="true" />
     <span className="custom-cursor" aria-hidden="true" />
-    <button className={`back-to-top${showBackToTop ? ' back-to-top-visible' : ''}`} type="button" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} tabIndex={showBackToTop ? 0 : -1} aria-label="Back to top">
+    <button className={`back-to-top${showBackToTop ? ' back-to-top-visible' : ''}`} type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })} tabIndex={showBackToTop ? 0 : -1} aria-label={i18n.resolvedLanguage === 'fr' ? 'Haut de page' : 'Back to top'}>
       <ArrowUp size={18} aria-hidden="true" />
     </button>
   </>

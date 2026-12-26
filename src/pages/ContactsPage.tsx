@@ -1,11 +1,12 @@
-import { BriefcaseBusiness, Building2, ExternalLink, Mail, MapPin, MessageSquare, Phone } from 'lucide-react'
+import { Building2, ExternalLink, Mail, MapPin, MessageSquare, Phone } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Brand } from '../features/content/Brand'
 import { profile } from '../data/portfolio'
 import { ContactForm } from '../features/content/ContactForm'
 import { SectionLayout } from '../features/content/SectionLayout'
 
 export function ContactsPage() {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   return (
     <SectionLayout section="contacts">
@@ -29,11 +30,16 @@ export function ContactsPage() {
                 </span>
               </a>
               <a className="contact-method contact-linkedin" href={profile.linkedInUrl} target="_blank" rel="noreferrer">
-                <BriefcaseBusiness size={20} aria-hidden="true" />
+                <Brand name="LinkedIn" />
                 <span>
                   <strong>{t('contact.professionalProfileLabel')}</strong>
                   <b>LinkedIn · Babacar Thioye</b>
                 </span>
+                <ExternalLink size={15} aria-hidden="true" />
+              </a>
+              <a className="contact-method" href={profile.githubUrl} target="_blank" rel="noreferrer">
+                <Brand name="GitHub" />
+                <span><strong>GitHub</strong><b>babacarThioye</b></span>
                 <ExternalLink size={15} aria-hidden="true" />
               </a>
               <div className="contact-phone-grid">
@@ -41,7 +47,7 @@ export function ContactsPage() {
                   <a className="contact-method" href={phone.href} key={phone.href}>
                     <Phone size={20} aria-hidden="true" />
                     <span>
-                      <strong>{t('contact.phoneLabel')} · {phone.label}</strong>
+                      <strong>{t('contact.phoneLabel')} · {phone.label[i18n.resolvedLanguage === 'fr' ? 'fr' : 'en']}</strong>
                       <b>{phone.number}</b>
                     </span>
                   </a>
@@ -75,7 +81,7 @@ export function ContactsPage() {
           <section className="contact-affiliations" aria-labelledby="contact-affiliations-title">
             <div className="contact-affiliations-heading"><p className="page-eyebrow">{copy.affiliationLabel}</p><h3 id="contact-affiliations-title">{t('contact.affiliationsTitle')}</h3></div>
             <div className="contact-affiliation-grid">
-              <a className="contact-affiliation" href={profile.institutionUrl} target="_blank" rel="noreferrer"><Building2 size={20} aria-hidden="true" /><span><strong>{copy.affiliationLabel}</strong><b>{profile.institution}</b></span><ExternalLink size={15} aria-hidden="true" /></a>
+              <a className="contact-affiliation" href={profile.institutionUrl} target="_blank" rel="noreferrer"><Building2 size={20} aria-hidden="true" /><span><strong>{copy.affiliationLabel}</strong><b>{t('content.universityLink')}</b></span><ExternalLink size={15} aria-hidden="true" /></a>
               <a className="contact-affiliation" href={profile.centreUrl} target="_blank" rel="noreferrer"><Building2 size={20} aria-hidden="true" /><span><strong>{t('contact.researchCenterLabel')}</strong><b>{profile.centre}</b></span><ExternalLink size={15} aria-hidden="true" /></a>
               <a className="contact-affiliation" href={profile.partnerInstitutionUrl} target="_blank" rel="noreferrer"><Building2 size={20} aria-hidden="true" /><span><strong>{t('contact.cotutelleLabel')}</strong><b>{profile.partnerInstitution}</b></span><ExternalLink size={15} aria-hidden="true" /></a>
             </div>
