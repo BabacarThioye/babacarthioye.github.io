@@ -11,8 +11,8 @@ export const contactCopy = {
     senderEmailLabel: 'Adresse de réponse',
     messageBodyLabel: 'Message',
     draftPrepared:
-      'Ton brouillon est prêt. Ouvre ton application de messagerie avec le bouton ci-dessous.',
-    openDraft: 'Ouvrir le brouillon dans mon application e-mail',
+      'Votre brouillon est prêt. Ouvrez votre messagerie avec le bouton ci-dessous.',
+    openDraft: 'Ouvrir le brouillon',
     emailSubjectPrefix: 'Contact via le portfolio',
   },
   en: {

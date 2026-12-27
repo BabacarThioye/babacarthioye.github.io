@@ -44,9 +44,9 @@ export function ProjectGallery({ copy }: { copy: ContentCopy }) {
           <article className="work-card flex flex-col" key={item.org + item.start}>
             <span>{categories[item.project.category][language]} · {period(item, language)}</span>
             <h3>{item.project.title[language]}</h3>
-            <strong className="mb-3 text-sm text-(--ink-soft)">{organisationName(item.org, language)}</strong>
+            <strong className="mb-f13 text-sm text-(--ink-soft)">{organisationName(item.org, language)}</strong>
             <p>{item.description[language]}</p>
-            <footer className="mt-auto pt-5">
+            <footer className="mt-auto pt-f21">
               <Technologies items={item.stack} />
               {item.project.url && (
                 <a className="text-link" href={item.project.url} target="_blank" rel="noreferrer">

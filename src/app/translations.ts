@@ -3,7 +3,7 @@ import type { Language } from './types'
 export const translations = {
   fr: {
     brand: 'Portfolio', sidebarDescription: 'Ingénierie logicielle · Cybersécurité', navigationLabel: 'Navigation principale', menuLabel: 'Ouvrir le menu', closeMenuLabel: 'Fermer le menu', languageLabel: 'Passer le site en anglais', themeLabel: 'Activer le mode sombre', lightThemeLabel: 'Activer le mode clair',
-    overview: 'Vue d’ensemble', research: 'Recherche', projects: 'Projets', publications: 'Publications', teaching: 'Enseignement', students: 'Étudiants encadrés', services: 'Collaborations', awards: 'Financement', experiences: 'Expériences', education: 'Formation', contacts: 'Contacts',
+    overview: 'Vue d’ensemble', research: 'Recherche', projects: 'Projets', publications: 'Publications', teaching: 'Enseignement', students: 'Étudiants encadrés', services: 'Collaborations', awards: 'Financement', experiences: 'Expériences', education: 'Formation', contacts: 'Contact',
     footer: 'Conçu avec soin.', notFound: 'Page introuvable', backToOverview: 'Retour à la vue d’ensemble', siteDescription: 'Babacar Thioye, doctorant au SnT. Sécurité du mobile money, détection de malwares Android et enseignement.',
     progress: { research: 'Préparation des axes de recherche', projects: 'Préparation des projets', publications: 'Préparation des publications', teaching: 'Préparation des contributions pédagogiques', students: 'Préparation des informations d’encadrement', services: 'Préparation des collaborations', awards: 'Présentation du financement', experiences: 'Préparation du parcours', education: 'Préparation de la formation', contacts: 'Préparation des coordonnées', booking: 'Préparation de la prise de rendez-vous' },
   },

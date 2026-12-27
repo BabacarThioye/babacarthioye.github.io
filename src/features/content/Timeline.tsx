@@ -10,7 +10,7 @@ export function Timeline({ kind }: { kind: keyof typeof timelines }) {
     <div className="timeline">
       {timelines[kind].map(item => (
         <article className="timeline-item" key={item.org + item.start}>
-          <div className="flex min-w-0 flex-wrap items-center gap-3 self-start text-sm text-(--ink-soft) lg:flex-col lg:items-start">
+          <div className="timeline-meta">
             <OrganisationMark org={item.org} />
             <span>{period(item, language)}</span>
           </div>
@@ -18,7 +18,7 @@ export function Timeline({ kind }: { kind: keyof typeof timelines }) {
             <h3>{item.title[language]}</h3>
             <strong>{organisationName(item.org, language)}</strong>
             <p>{item.description[language]}</p>
-            {item.stack.length > 0 && <div className="mt-4"><Technologies items={item.stack} /></div>}
+            {item.stack.length > 0 && <div className="mt-f13"><Technologies items={item.stack} /></div>}
           </div>
         </article>
       ))}

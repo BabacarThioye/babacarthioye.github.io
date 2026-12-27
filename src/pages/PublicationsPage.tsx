@@ -17,7 +17,7 @@ export function PublicationsPage() {
               <p className="publication-authors">{publication.authors}</p>
               <strong>{publication.venue}</strong>
               <p>{publication.abstract[language]}</p>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
+              <div className="flex flex-wrap gap-x-f21 gap-y-f8">
                 <a className="text-link" href={publication.url} target="_blank" rel="noreferrer">
                   {copy.viewPublication} <ArrowUpRight size={14} aria-hidden="true" />
                 </a>

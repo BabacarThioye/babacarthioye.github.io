@@ -15,12 +15,12 @@ export function Skills() {
   const { language } = usePortfolioPreferences()
   const { t } = useTranslation()
   return (
-    <section className="mt-12" aria-labelledby="skills-title">
-      <h2 id="skills-title" className="mb-6 text-2xl font-semibold tracking-tight">{t('content.skillsTitle')}</h2>
-      <div className="grid gap-4 lg:grid-cols-2">
+    <section aria-labelledby="skills-title">
+      <h2 id="skills-title">{t('content.skillsTitle')}</h2>
+      <div className="paired-grid">
         {groups.map(group => (
-          <article key={group.en} className="min-w-0 rounded-2xl border border-(--line) bg-(--surface-muted) p-5">
-            <h3 className="mb-3 text-base font-semibold">{group[language]}</h3>
+          <article key={group.en}>
+            <h3 className="mb-f13 font-semibold">{group[language]}</h3>
             <Technologies items={group.items} />
           </article>
         ))}

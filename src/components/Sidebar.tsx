@@ -1,4 +1,4 @@
-import { LayoutDashboard } from 'lucide-react'
+import { LayoutDashboard, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { portfolioSections } from '../data/sections'
@@ -22,6 +22,9 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
           <strong>Babacar Thioye</strong>
           <span>{t('sidebarDescription')}</span>
         </div>
+        <button className="sidebar-close" type="button" aria-label={t('closeMenuLabel')} onClick={onNavigate}>
+          <X size={20} aria-hidden="true" />
+        </button>
       </div>
 
       <nav className="sidebar-navigation">
@@ -34,7 +37,7 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
           onClick={onNavigate}
         >
           <span className="sidebar-icon" aria-hidden="true">
-            <LayoutDashboard size={16} strokeWidth={1.8} />
+            <LayoutDashboard size={20} />
           </span>
           <span>{t('overview')}</span>
         </NavLink>
@@ -50,7 +53,7 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
             onMouseEnter={() => preloadPage(section.path)}
             onFocus={() => preloadPage(section.path)}
           >
-            <span className="sidebar-icon" aria-hidden="true"><section.icon size={16} strokeWidth={1.8} /></span>
+            <span className="sidebar-icon" aria-hidden="true"><section.icon size={20} /></span>
             <span>{t(section.id)}</span>
           </NavLink>
         ))}

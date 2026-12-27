@@ -22,16 +22,16 @@ export function Brand({ name }: { name: string }) {
   const simple = simpleIcons[name]
   if (!logo && !simple) return null
   const file = simple ? 'simple-icons/icons/' + simple : 'devicon/' + (logo === 'django' ? 'django-plain' : logo + '-original')
-  return <img className="size-5 shrink-0 rounded bg-white object-contain p-0.5" alt=""
+  return <img className="size-5 shrink-0 rounded bg-white object-contain p-f2" alt=""
     src={publicAsset('assets/' + file + '.svg')} loading="lazy" width="20" height="20" />
 }
 
 export function Technologies({ items }: { items: string[] }) {
   if (!items.length) return null
   return (
-    <ul className="flex flex-wrap gap-1.5">
+    <ul className="flex flex-wrap gap-f8">
       {items.map(item => (
-        <li key={item} className="inline-flex max-w-full items-center gap-1.5 rounded-lg border border-(--line) bg-(--surface) px-2 py-1 text-[13px] font-medium text-(--ink-soft)">
+        <li key={item} className="inline-flex max-w-full items-center gap-f8 rounded-lg border border-(--line) bg-(--surface) px-f8 py-f5 text-sm font-medium text-(--ink-soft)">
           <Brand name={item} />{item}
         </li>
       ))}
@@ -54,5 +54,5 @@ export function OrganisationMark({ org }: { org: Organisation }) {
   if (!image) return <Icon size={28} className="shrink-0 text-(--accent)" aria-hidden="true" />
   const wide = org === 'snt' || org === 'unchk'
   return <img alt="" loading="lazy" width={wide ? 148 : 48} height="48"
-    className="h-12 max-w-full rounded-lg bg-white object-contain p-1" src={publicAsset('assets/' + image)} />
+    className="h-12 max-w-full rounded-lg bg-white object-contain p-f5" src={publicAsset('assets/' + image)} />
 }

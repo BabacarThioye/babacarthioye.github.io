@@ -1,6 +1,6 @@
 # Charte graphique — Portfolio Academic Tech
 
-**Version 1.0 · Octobre 2026**  
+**Version 1.1 · Décembre 2026**
 **Direction artistique :** minimaliste, académique, technologique et professionnelle.
 
 ## 1. Couleurs
@@ -78,15 +78,22 @@ Polices de secours : `sans-serif` pour Manrope et Inter ; `monospace` pour JetBr
 | Propriété | Valeur |
 |---|---|
 | Largeur maximale du contenu | `1200px` |
-| Marges latérales desktop | `32px` |
-| Marges latérales mobile | `20px` |
-| Hauteur de la navigation | `76px` |
-| Espacement entre grandes sections | `96px` desktop / `64px` mobile |
-| Espacement entre cartes | `24px` |
-| Padding interne des cartes | `24px` |
-| Échelle d'espacement | multiples de `4px` (8, 12, 16, 24, 32, 48, 64, 96) |
+| Marges latérales | 34 px dès 720 px disponibles, 21 px en dessous et 13 px sous 384 px |
+| Hauteur de la navigation | 76 px au repos, 68 px sur mobile et 62 px après défilement |
+| Espacement entre grandes sections | 55 px sur grand écran, 34 px sur écran étroit |
+| Espacement entre cartes | 21 px ou 13 px |
+| Padding interne des cartes | 21 px ou 13 px |
+| Échelle de Fibonacci | 2, 3, 5, 8, 13, 21, 34, 55 et 89 px |
 
-**Grille :** 12 colonnes sur desktop ; cartes en 3 colonnes maximum, 2 sur tablette et 1 sur mobile selon le contenu.
+Les valeurs sont définies en rem pour une taille par défaut de 16 px. Les
+utilitaires Tailwind et les composants partagent les variables `--spacing-f*`
+de `src/index.css`. Les petits intervalles séparent icônes et libellés, les
+grands structurent les sections et la fin de page.
+
+La barre latérale passe en tiroir sous 64 rem. La largeur disponible dans
+l’espace de travail détermine ensuite les grilles. Les projets passent à deux
+colonnes dès 43 rem et à trois dès 62 rem. Les formulaires s’adaptent à leur
+propre largeur. Les boutons conservent une hauteur minimale de 44 px.
 
 ## 4. Composants
 
@@ -124,12 +131,12 @@ Polices de secours : `sans-serif` pour Manrope et Inter ; `monospace` pour JetBr
 
 ## 7. Tokens CSS — Tailwind CSS v4
 
-À placer dans `src/index.css` :
+Exemple de correspondance avec le thème. Les valeurs utilisées par le site se trouvent dans `src/index.css` et `src/styles/portfolio.css`.
 
 ```css
 @import "tailwindcss";
 
-@custom-variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
   --color-primary: #2C3E50;
@@ -154,7 +161,7 @@ Polices de secours : `sans-serif` pour Manrope et Inter ; `monospace` pour JetBr
   --ui-accent-foreground: #FFFFFF;
 }
 
-.dark {
+[data-theme='dark'] {
   color-scheme: dark;
   --ui-bg: #111B25;
   --ui-surface: #172330;

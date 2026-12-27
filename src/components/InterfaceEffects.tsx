@@ -12,11 +12,10 @@ export function InterfaceEffects({ routeKey }: { routeKey: string }) {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const finePointer = window.matchMedia('(any-pointer: fine)')
+    const finePointer = window.matchMedia('(pointer: fine)')
     if (reducedMotion.matches) return
 
     const revealItems = Array.from(document.querySelectorAll<HTMLElement>(revealSelector))
-    revealItems.forEach((item) => item.classList.add('scroll-reveal'))
     const observer = new IntersectionObserver(
       (entries) => entries.forEach((entry) => {
         if (!entry.isIntersecting) return
@@ -76,6 +75,7 @@ export function InterfaceEffects({ routeKey }: { routeKey: string }) {
     return () => {
       observer.disconnect()
       cancelAnimationFrame(frame)
+      document.documentElement.classList.remove('has-custom-cursor')
       window.removeEventListener('pointermove', onPointerMove)
       tiltCards.forEach((card) => {
         card.removeEventListener('pointermove', onTilt)
@@ -89,16 +89,24 @@ export function InterfaceEffects({ routeKey }: { routeKey: string }) {
   }, [routeKey])
 
   useEffect(() => {
-    const onScroll = () => setShowBackToTop(window.scrollY > 480)
+    const onScroll = () => {
+      const y = window.scrollY
+      setShowBackToTop(visible => y > (visible ? 0 : 480))
+    }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  function backToTop() {
+    document.getElementById('main-content')?.focus({ preventScroll: true })
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
+  }
+
   return <>
     <span className="cursor-spotlight" aria-hidden="true" />
     <span className="custom-cursor" aria-hidden="true" />
-    <button className={`back-to-top${showBackToTop ? ' back-to-top-visible' : ''}`} type="button" onClick={() => window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })} tabIndex={showBackToTop ? 0 : -1} aria-label={i18n.resolvedLanguage === 'fr' ? 'Haut de page' : 'Back to top'}>
+    <button className={`back-to-top${showBackToTop ? ' back-to-top-visible' : ''}`} type="button" onClick={backToTop} tabIndex={showBackToTop ? 0 : -1} aria-label={i18n.resolvedLanguage === 'fr' ? 'Haut de page' : 'Back to top'}>
       <ArrowUp size={18} aria-hidden="true" />
     </button>
   </>
