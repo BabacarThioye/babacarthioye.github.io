@@ -9,8 +9,8 @@ import { Skills } from '../features/content/Skills'
 import { profile } from '../data/portfolio'
 
 const copy = {
-  fr: { role: 'Doctorant · Ingénierie logicielle & cybersécurité', thesisLabel: 'Sujet de thèse', thesis: 'Analyse et prévention des menaces de sécurité visant les applications de mobile money', institution: 'Université du Luxembourg', photoAlt: 'Portrait de Babacar Thioye', programme: 'Programme doctoral', supervision: 'Encadrement de thèse', cotutelle: 'Cotutelle académique' },
-  en: { role: 'PhD Researcher · Software Engineering & Cybersecurity', thesisLabel: 'PhD research topic', thesis: 'Analysis and Prevention of Security Threats to Mobile Money Applications', institution: 'University of Luxembourg', photoAlt: 'Portrait of Babacar Thioye', programme: 'Doctoral programme', supervision: 'PhD supervision', cotutelle: 'Joint doctoral supervision' },
+  fr: { role: 'Doctorant en cybersécurité · CTO', thesisLabel: 'Sujet de thèse', thesis: 'Analyse et prévention des menaces de sécurité visant les applications de mobile money', institution: 'Université du Luxembourg', photoAlt: 'Portrait de Babacar Thioye', programme: 'Programme doctoral', supervision: 'Encadrement de thèse', cotutelle: 'Cotutelle académique' },
+  en: { role: 'PhD Researcher in Cybersecurity · CTO', thesisLabel: 'PhD research topic', thesis: 'Analysis and Prevention of Security Threats to Mobile Money Applications', institution: 'University of Luxembourg', photoAlt: 'Portrait of Babacar Thioye', programme: 'Doctoral programme', supervision: 'PhD supervision', cotutelle: 'Joint doctoral supervision' },
 } as const
 
 export function OverviewPage() {
@@ -45,6 +45,7 @@ export function OverviewPage() {
           <h2 id="presentation-title">{translate('content.presentationTitle')}</h2>
           <div className="presentation-copy">
             <p>{translate('content.presentationFirst')}</p>
+            <p>{translate('content.presentationLeadership')}</p>
             <p>{translate('content.presentationSecond')}</p>
           </div>
           <div className="academic-context">

@@ -3,6 +3,7 @@ function doPost(e) {
   try {
     if (!e.postData || !e.postData.contents || e.postData.contents.length > 12000) return json_(fail_('INVALID_INPUT', 'Request payload is invalid.'));
     var payload = JSON.parse((e.postData && e.postData.contents) || '{}');
+    if (payload.action === 'contact') return json_(sendContact_(payload.request));
     var result = payload.action === 'availability'
       ? getPublicAvailability_(payload)
       : payload.action === 'submit'

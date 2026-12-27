@@ -11,7 +11,7 @@ describe('Portfolio content', () => {
 
   it('uses valid periods and translated text throughout the timeline', () => {
     for (const entry of entries) {
-      expect(entry.start).toMatch(/^\d{4}-(0[1-9]|1[012])$/)
+      if (entry.start !== null) expect(entry.start).toMatch(/^\d{4}-(0[1-9]|1[012])$/)
       if (entry.end) {
         expect(entry.end).toMatch(/^\d{4}-(0[1-9]|1[012])$/)
         expect(entry.start <= entry.end).toBe(true)
@@ -32,6 +32,20 @@ describe('Portfolio content', () => {
     expect(teaching.map(item => item.org)).toEqual(expect.arrayContaining(['esp', 'unchk', 'ucao']))
     expect(projects.find(item => item.org === 'lita')?.project.url).toBe(midandro.url)
     expect(experiences.filter(item => item.org === 'msae')).toHaveLength(2)
+  })
+
+  it.each(['givee', 'podplaytv'])('lists the current CTO role and platform for %s without inventing dates', org => {
+    const roles = experiences.filter(entry => entry.org === org)
+    expect(roles).toHaveLength(1)
+    const role = roles[0]
+    expect(period(role, 'en')).toBe('Current')
+    expect(period(role, 'fr')).toBe('En cours')
+    expect(projects.filter(entry => entry.org === org)).toHaveLength(1)
+    expect(role.project?.category).toBe('platforms')
+    for (const language of ['en', 'fr'] as const) {
+      expect(role.title[language]).toContain('CTO')
+      expect(role.project?.title[language]).toBe(organisationName(role.org, language))
+    }
   })
 
   it('ships local assets for the timeline logos', () => {

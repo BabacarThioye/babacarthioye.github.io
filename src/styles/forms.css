@@ -32,7 +32,7 @@
 .contact-form-panel { background: var(--surface-muted); }
 .contact-form-panel > div:first-child { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: var(--spacing-f8) var(--spacing-f13); margin-bottom: var(--spacing-f21); }
 .contact-form-panel > div:first-child p { grid-column: 1 / -1; font-size: var(--small); }
-.contact-direct, .contact-intro, .contact-draft-notice { display: grid; gap: var(--spacing-f13); }
+.contact-direct, .contact-intro { display: grid; gap: var(--spacing-f13); }
 .contact-direct, .contact-topics { margin-top: var(--spacing-f8); }
 .contact-direct > p, .contact-topics > p { font-weight: 600; }
 .contact-method, .contact-affiliation, .contact-location {
@@ -51,7 +51,10 @@
 .contact-topics span { padding: var(--spacing-f5) var(--spacing-f13); border-radius: 999px; background: var(--surface-muted); font-size: var(--small); }
 .contact-affiliations { grid-column: 1 / -1; padding-top: var(--block); border-top: 1px solid var(--line); }
 .contact-affiliations-heading h3 { margin-top: var(--spacing-f5); }
-.contact-draft-notice { margin-top: var(--spacing-f21); }
+.contact-feedback { margin-top: var(--spacing-f13); font-size: var(--small); font-weight: 500; }
+.contact-feedback[data-state="sent"] { color: var(--teal); }
+.contact-feedback[role="alert"] { color: var(--danger); }
+.contact-form input[hidden] { display: none; }
 @container workspace (width >= 58rem) {
   .contact-layout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .booking-layout { grid-template-columns: minmax(15rem, 1fr) minmax(0, 2fr); }

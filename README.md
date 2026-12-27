@@ -67,6 +67,16 @@ et l’adresse personnelle restent hors du site.
 
 Les logos sont servis localement. Les composants de `src/features/content/Brand.tsx` utilisent `publicAsset` pour respecter le chemin de base de GitHub Pages.
 
+## Formulaire de contact
+
+La page `/contacts` utilise le même service Apps Script que les réservations.
+Le bouton envoie le message à l’adresse Gmail définie dans `OWNER_EMAIL` et à
+l’adresse universitaire. Le lien de contact direct reste accessible si le
+service est indisponible. Pour activer l’envoi, suivre les
+[instructions de mise à jour](apps-script/README.md#contact-form).
+Pour tester localement, renseigner l’URL publique dans `VITE_BOOKING_API_URL`
+dans un fichier `.env.local` et redémarrer Vite.
+
 ## Réservations
 
 La page `/booking` n’affiche jamais de faux créneaux. Son interface est prête,

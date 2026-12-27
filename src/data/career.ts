@@ -5,6 +5,8 @@ const text = (en: string, fr: string): LocalizedText => ({ en, fr })
 
 export const organisations = {
   snt: text('SnT · University of Luxembourg', 'SnT · Université du Luxembourg'),
+  givee: 'Givee',
+  podplaytv: 'PodPlayTV',
   unchk: 'Université numérique Cheikh Hamidou Kane (UN-CHK)',
   msae: 'Mutuelle de Santé des Agents de l’État (MSAE)',
   ucao: 'UCAO · ISG',
@@ -28,15 +30,16 @@ export function organisationName(id: Organisation, language: Language) {
 
 export const categories = {
   research: text('Research', 'Recherche'),
+  platforms: text('Platforms', 'Plateformes'),
   software: text('Software', 'Logiciel'),
   web: text('Web', 'Web'),
 }
 
-export interface Entry {
+type Period = { start: string; end?: string } | { start: null; end?: never }
+
+export type Entry = Period & {
   org: Organisation
   title: LocalizedText
-  start: string
-  end?: string
   description: LocalizedText
   stack: string[]
   teaching?: boolean
@@ -48,6 +51,7 @@ export interface Entry {
 }
 
 export function period({ start, end }: Entry, language: Language) {
+  if (start === null) return language === 'fr' ? 'En cours' : 'Current'
   const formatter = new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', timeZone: 'UTC' })
   const format = (month: string) => formatter.format(new Date(month + '-01T00:00:00Z'))
   return format(start) + ' – ' + (end ? format(end) : language === 'fr' ? 'aujourd’hui' : 'present')
@@ -56,6 +60,21 @@ export function period({ start, end }: Entry, language: Language) {
 const lecturer = text('Part-time lecturer', 'Enseignant vacataire')
 const freelance = text('Freelance developer', 'Développeur indépendant')
 const phdStart = '2026-04'
+
+function platformCTO(org: 'givee' | 'podplaytv'): Entry {
+  const name = organisations[org]
+  return {
+    org,
+    start: null,
+    title: text('Chief Technology Officer (CTO)', 'Directeur technique (CTO)'),
+    description: text(
+      `I lead development of the ${name} platform.`,
+      `Je pilote le développement de la plateforme ${name}.`,
+    ),
+    stack: [],
+    project: { category: 'platforms', title: text(name, name) },
+  }
+}
 
 export const experiences: Entry[] = [
   {
@@ -68,6 +87,8 @@ export const experiences: Entry[] = [
     stack: [],
     project: { title: text('Mobile money application security', 'Sécurité des applications de mobile money'), category: 'research', url: profile.programmeUrl },
   },
+  platformCTO('givee'),
+  platformCTO('podplaytv'),
   {
     org: 'unchk', start: '2024-06', title: lecturer, teaching: true,
     description: text('I teach algorithms, C programming, XML and microservice architectures.', 'J’enseigne l’algorithmique, la programmation en C, le langage XML et les architectures à base de microservices.'),
