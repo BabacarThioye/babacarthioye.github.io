@@ -1,19 +1,19 @@
 import { ArrowUpRight } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { profile } from '../data/portfolio'
 import { usePortfolio } from '../app/i18n'
 import { OrganisationMark } from '../features/content/Brand'
 
 export default function AwardsPage() {
-  const { language, copy } = usePortfolio()
+  const { copy } = usePortfolio()
   return (
     <article className="recognition-card">
       <OrganisationMark org="snt" />
-      <h3>{profile.programme}</h3>
-      <p>{language === 'fr'
-        ? 'SnT4Dev finance ma thèse sur la sécurité des applications de mobile money, menée en cotutelle entre l’Université du Luxembourg et l’ESP de l’Université Cheikh Anta Diop de Dakar.'
-        : 'SnT4Dev supports my PhD on mobile money application security, jointly supervised by the University of Luxembourg and ESP at Cheikh Anta Diop University in Dakar.'}</p>
+      <h2>{profile.programme}</h2>
+      <p>{copy.fundingIntro}</p>
       <p>{copy.programmeContext}</p>
       <div className="flex flex-wrap gap-x-f21">
+        <Link className="text-link" to="/research">{copy.research[0]}</Link>
         <a className="text-link" href={profile.programmeUrl} target="_blank" rel="noreferrer">
           {profile.programme} · SnT <ArrowUpRight size={14} aria-hidden="true" />
         </a>

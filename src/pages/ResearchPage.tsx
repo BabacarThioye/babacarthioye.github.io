@@ -10,7 +10,7 @@ export default function ResearchPage() {
     <>
       <section className="research-focus">
         <p className="page-eyebrow"><GraduationCap size={20} aria-hidden="true" />{copy.thesisLabel} · {profile.programme}</p>
-        <h3>{profile.thesis[language]}</h3>
+        <h2>{profile.thesis[language]}</h2>
         <div className="flex flex-wrap gap-x-f21">
           <Link to="/awards" className="text-link">{copy.awards[0]} <ArrowRight size={16} aria-hidden="true" /></Link>
           <Link to="/projects?category=research" className="text-link">
@@ -19,7 +19,7 @@ export default function ResearchPage() {
         </div>
         <AcademicTeam />
       </section>
-      <h3 className="content-label">{copy.researchIntro}</h3>
+      <h2 className="content-label">{copy.researchIntro}</h2>
       <div className="area-grid">
         {researchAreas.map((item, index) => {
           const [area, description] = item[language]
@@ -35,7 +35,7 @@ export default function ResearchPage() {
       <div className="research-callout">
         <BookOpen size={20} aria-hidden="true" />
         <div>
-          <h3>{copy.researchCallout}</h3>
+          <h2>{copy.researchCallout}</h2>
           <p>{copy.researchCalloutText}</p>
           <Link to="/publications" className="text-link">{copy.viewPublication} <ArrowRight size={16} aria-hidden="true" /></Link>
         </div>

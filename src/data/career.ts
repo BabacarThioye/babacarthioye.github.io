@@ -47,6 +47,7 @@ export type Entry = Period & {
     title: LocalizedText
     category: keyof typeof categories
     url?: string
+    featured?: { objective: LocalizedText; status: LocalizedText; context: string; to: '/research' | '/publications' }
   }
 }
 
@@ -85,7 +86,18 @@ export const experiences: Entry[] = [
       'J’étudie les menaces qui visent les applications de mobile money et les moyens de les prévenir. Ces travaux s’inscrivent dans le programme SnT4Dev, en cotutelle avec l’ESP de l’Université Cheikh Anta Diop de Dakar.',
     ),
     stack: [],
-    project: { title: text('Mobile money application security', 'Sécurité des applications de mobile money'), category: 'research', url: profile.programmeUrl },
+    project: {
+      title: text('Mobile money application security', 'Sécurité des applications de mobile money'),
+      category: 'research', url: profile.programmeUrl,
+      featured: {
+        to: '/research', context: profile.programme,
+        status: text('PhD in progress', 'Thèse en cours'),
+        objective: text(
+          'Identify threats to mobile money users and study how apps can prevent unauthorised transfers.',
+          'Identifier les menaces qui pèsent sur les utilisateurs du mobile money et étudier comment les applications peuvent empêcher les transferts non autorisés.',
+        ),
+      },
+    },
   },
   platformCTO('givee'),
   platformCTO('podplaytv'),
@@ -134,7 +146,17 @@ export const experiences: Entry[] = [
     title: text('Master’s research internship', 'Stage de recherche de master'),
     description: text('I worked on middleware for Android malware detection using Flutter and AI. I co-authored the Mid@ndro paper published at IEEE CloudTech 2023.', 'J’ai travaillé sur un intergiciel de détection de logiciels malveillants sur Android avec Flutter et l’IA. J’ai cosigné l’article Mid@ndro publié à IEEE CloudTech 2023.'),
     stack: ['Android', 'Flutter'],
-    project: { category: 'research', title: text('Mid@ndro · Android malware detection', 'Mid@ndro · Détection de logiciels malveillants sur Android'), url: midandro.url },
+    project: {
+      category: 'research', title: text('Mid@ndro · Android malware detection', 'Mid@ndro · Détection de logiciels malveillants sur Android'), url: midandro.url,
+      featured: {
+        to: '/publications', context: midandro.venue,
+        status: text('Published', 'Article publié'),
+        objective: text(
+          'Help users spot potentially malicious Android apps by explaining their behaviour and the permissions they request.',
+          'Aider les utilisateurs à repérer les applications Android potentiellement malveillantes en expliquant leur comportement et les permissions demandées.',
+        ),
+      },
+    },
   },
   {
     org: 'msae', start: '2023-01', end: '2023-07',
@@ -186,5 +208,9 @@ export const education: Entry[] = [
 
 export const projects = experiences.flatMap(entry =>
   entry.project ? [{ ...entry, project: entry.project }] : [],
+)
+
+export const featuredResearch = projects.flatMap(({ project }) =>
+  project.category === 'research' && project.featured ? [{ title: project.title, ...project.featured }] : [],
 )
 export const teaching = experiences.filter(entry => entry.teaching)

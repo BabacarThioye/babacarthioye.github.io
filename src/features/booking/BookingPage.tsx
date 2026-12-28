@@ -1,53 +1,14 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, Globe2, ShieldCheck } from 'lucide-react'
 import { usePortfolio } from '../../app/i18n'
+import { Link } from 'react-router-dom'
+import { appsScriptEndpoint } from '../../lib/appsScript'
+import { bookingWindow, isBookableDate } from './lib/availabilityRules'
+import { bookingCopy } from './bookingCopy'
 import { bookingConfig } from './config/bookingConfig'
 import { meetingTypes } from './config/meetingTypes'
 import { getAvailableSlots, submitBooking } from './services/bookingApi'
 import type { TimeSlot } from './types/booking'
-
-const labels = {
-  en: {
-    title: 'Schedule a conversation',
-    intro: 'Select a meeting type and an available time. A confirmed event is created immediately after the final availability check.',
-    type: '1. Meeting type',
-    date: '2. Date', time: '3. Time', details: '4. Your details',
-    privacy: 'Your data is used only to arrange this meeting. Confirmation emails are sent when delivery succeeds.',
-    selectDate: 'Select a date first', unavailable: 'Availability is not configured yet.',
-    submit: 'Confirm meeting', confirming: 'Creating the confirmed calendar event',
-    pending: 'Meeting confirmed',
-    pendingText: 'Your meeting has been confirmed. Confirmation emails have been sent to both participants.',
-    pendingWithoutEmail: 'Your meeting has been confirmed. Email delivery could not be confirmed; please keep this page’s confirmation as your reference.',
-    consent: 'I consent to the processing of these details to arrange this meeting.',
-    name: 'Full name', email: 'Email address', organization: 'Organization (optional)',
-    subject: 'Meeting subject', description: 'What would you like to discuss?',
-    back: 'Back', next: 'Next',
-    loading: 'Checking the calendar for available times',
-    noSlots: 'No available time is currently returned for this date.',
-    format: 'Video call or agreed format',
-    review: 'Availability checked before confirmation',
-  },
-  fr: {
-    title: 'Planifier un échange',
-    intro: 'Choisissez un type de rendez-vous et un créneau disponible. Un événement confirmé est créé après la vérification finale de disponibilité.',
-    type: '1. Type de rendez-vous',
-    date: '2. Date', time: '3. Heure', details: '4. Vos coordonnées',
-    privacy: 'Vos données sont utilisées uniquement pour organiser ce rendez-vous. Des e-mails de confirmation sont envoyés lorsque leur envoi aboutit.',
-    selectDate: 'Sélectionnez d’abord une date', unavailable: 'Le service de disponibilité n’est pas encore configuré.',
-    submit: 'Confirmer le rendez-vous', confirming: 'Création de l’événement confirmé dans le calendrier',
-    pending: 'Rendez-vous confirmé',
-    pendingText: 'Votre rendez-vous est confirmé. Des e-mails de confirmation ont été envoyés aux deux participants.',
-    pendingWithoutEmail: 'Votre rendez-vous est confirmé. L’envoi des e-mails n’a pas pu être confirmé ; conservez cette confirmation comme référence.',
-    consent: 'J’accepte le traitement de ces informations afin d’organiser ce rendez-vous.',
-    name: 'Nom complet', email: 'Adresse e-mail', organization: 'Organisation (facultatif)',
-    subject: 'Objet du rendez-vous', description: 'De quoi souhaitez-vous discuter ?',
-    back: 'Retour', next: 'Suivant',
-    loading: 'Vérification du calendrier pour trouver les créneaux libres',
-    noSlots: 'Aucun créneau disponible n’est actuellement renvoyé pour cette date.',
-    format: 'Visioconférence ou format convenu',
-    review: 'Disponibilité vérifiée avant confirmation',
-  },
-} as const
 
 const meetings = meetingTypes.filter(item => item.enabled)
 const fields = [
@@ -64,14 +25,17 @@ function localDate(date: Date) {
 
 function Calendar({ date, select }: { date: string; select: (date: string) => void }) {
   const { language } = usePortfolio()
-  const t = labels[language]
-  const [now] = useState(() => new Date())
-  const [month, setMonth] = useState(now)
+  const t = bookingCopy[language]
+  const [range] = useState(() => bookingWindow(new Date(), bookingConfig))
+  const [month, setMonth] = useState(() => new Date(range.first + 'T12:00:00'))
+  function changeMonth(value: Date) {
+    setMonth(value)
+    if (date) select('')
+  }
   const day = (number: number, offset = 0) => new Date(month.getFullYear(), month.getMonth() + offset, number)
   const start = (day(1).getDay() + 6) % 7
   const total = day(0, 1).getDate()
-  const today = localDate(now)
-  const latest = localDate(new Date(now.getTime() + bookingConfig.maximumBookingDays * 86400000))
+  const dates = new Intl.DateTimeFormat(language, { dateStyle: 'full' })
   const weekdays = language === 'fr' ? 'LMMJVSD' : 'MTWTFSS'
 
   return (
@@ -79,9 +43,9 @@ function Calendar({ date, select }: { date: string; select: (date: string) => vo
       <legend>{t.date}</legend>
       <div className="calendar">
         <div className="calendar-header">
-          <button type="button" onClick={() => setMonth(day(1, -1))} aria-label={t.back}><ArrowLeft size={18} /></button>
+          <button type="button" disabled={localDate(day(1)) <= range.first} onClick={() => changeMonth(day(1, -1))} aria-label={t.back}><ArrowLeft size={18} /></button>
           <strong>{month.toLocaleDateString(language, { month: 'long', year: 'numeric' })}</strong>
-          <button type="button" onClick={() => setMonth(day(1, 1))} aria-label={t.next}><ArrowRight size={18} /></button>
+          <button type="button" disabled={localDate(day(1, 1)) > range.last} onClick={() => changeMonth(day(1, 1))} aria-label={t.next}><ArrowRight size={18} /></button>
         </div>
         <div className="calendar-grid" aria-label={t.date}>
           {Array.from(weekdays, (letter, i) => <span key={i}>{letter}</span>)}
@@ -89,7 +53,8 @@ function Calendar({ date, select }: { date: string; select: (date: string) => vo
           {Array.from({ length: total }, (_, i) => {
             const value = localDate(day(i + 1))
             return (
-              <button type="button" key={value} disabled={value < today || value > latest}
+              <button type="button" key={value} disabled={!isBookableDate(value, range, bookingConfig)}
+                aria-label={dates.format(day(i + 1))}
                 aria-pressed={date === value} className={date === value ? 'calendar-selected' : ''}
                 onClick={() => select(value)}>{i + 1}</button>
             )
@@ -101,8 +66,8 @@ function Calendar({ date, select }: { date: string; select: (date: string) => vo
 }
 
 export default function BookingPage() {
-  const { language, t: translate } = usePortfolio()
-  const t = labels[language]
+  const { language, t: translate, copy } = usePortfolio()
+  const t = bookingCopy[language]
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || bookingConfig.ownerTimezone
   const [type, setType] = useState(meetings[0])
   const [date, setDate] = useState('')
@@ -110,7 +75,10 @@ export default function BookingPage() {
   const [slots, setSlots] = useState<TimeSlot[]>([])
   const [loading, setLoading] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const [notice, setNotice] = useState('')
+  const [error, setError] = useState('')
+  const notice = error === 'BOOKING_NOT_CONFIGURED' ? t.unavailable
+    : error === 'SLOT_UNAVAILABLE' ? t.conflict
+    : error === 'RATE_LIMITED' || error === 'BUSY' ? t.busy : error ? t.failed : ''
   const [submitted, setSubmitted] = useState<'email-sent' | 'email-unconfirmed'>()
   const disabled = !slot || isSubmitting
   const availabilityRequest = useRef(0)
@@ -121,16 +89,14 @@ export default function BookingPage() {
     const request = ++availabilityRequest.current
     setDate(value)
     setSlot(undefined)
-    setNotice('')
+    setError('')
     setSlots([])
+    setLoading(Boolean(type && value))
     if (!type || !value) return
-    setLoading(true)
     const result = await getAvailableSlots(value, type.id, timezone)
     if (request !== availabilityRequest.current) return
     setSlots(result.data ?? [])
-    if (!result.success) {
-      setNotice(result.error?.code === 'BOOKING_NOT_CONFIGURED' ? t.unavailable : result.error?.message ?? t.noSlots)
-    }
+    if (!result.success) setError(result.error?.code || 'SERVICE_UNAVAILABLE')
     setLoading(false)
   }
 
@@ -149,14 +115,35 @@ export default function BookingPage() {
     })
     if (result.success === true && result.data?.status === 'approved' && result.data.requestId) {
       setSubmitted(result.data.notificationsSent === true ? 'email-sent' : 'email-unconfirmed')
-    } else setNotice(result.error?.message ?? t.unavailable)
+      document.getElementById('main-content')?.focus()
+    } else {
+      const code = result.error?.code || 'SERVICE_UNAVAILABLE'
+      if (code === 'SLOT_UNAVAILABLE') {
+        setSlots(current => current.filter(item => item.start !== slot.start))
+        setSlot(undefined)
+        requestId.current = null
+      }
+      setError(code)
+    }
     setIsSubmitting(false)
   }
 
+  if (!appsScriptEndpoint) return (
+    <article className="booking-page booking-success">
+      <CalendarDays size={28} aria-hidden="true" />
+      <h1>{t.title}</h1>
+      <p>{t.offline}</p>
+      <Link className="primary-button" to="/contacts">{copy.contactAction}</Link>
+    </article>
+  )
+
   if (submitted) return (
     <article className="booking-page">
-      <section className="booking-success">
-        <Check size={32} /><h2>{t.pending}</h2>
+      <section className="booking-success" role="status">
+        <Check size={32} /><h1>{t.pending}</h1>
+        {slot && <strong>{type.title[language]} · {new Date(slot.start).toLocaleString(language, {
+          dateStyle: 'full', timeStyle: 'short', timeZone: timezone,
+        })} ({timezone})</strong>}
         <p>{submitted === 'email-sent' ? t.pendingText : t.pendingWithoutEmail}</p>
       </section>
     </article>
@@ -166,13 +153,13 @@ export default function BookingPage() {
     <article className="booking-page">
       <header className="booking-heading">
         <p className="page-eyebrow"><CalendarDays size={16} />{translate('booking')}</p>
-        <h2>{t.title}</h2><p>{t.intro}</p>
+        <h1>{t.title}</h1><p>{t.intro}</p>
       </header>
       <div className="booking-layout">
         <aside className="booking-info">
           <div className="booking-avatar" aria-hidden="true">BT</div>
-          <h3>Babacar Thioye</h3>
-          <p>{language === 'fr' ? 'Doctorant · Cybersécurité et ingénierie logicielle' : 'PhD Researcher · Cybersecurity & Software Engineering'}</p>
+          <h2>Babacar Thioye</h2>
+          <p>{t.role}</p>
           <dl>
             <div><dt><Clock3 size={16} /></dt><dd>{type?.durationMinutes ?? 0} min</dd></div>
             <div><dt><Globe2 size={16} /></dt><dd>{timezone}</dd></div>
@@ -203,12 +190,16 @@ export default function BookingPage() {
             ) : (
               <div className="slot-list">
                 {slots.map(item => (
-                  <button type="button" key={item.start} onClick={() => { requestId.current = null; setSlot(item) }}
+                  <button type="button" key={item.start} aria-pressed={slot?.start === item.start}
+                    onClick={() => { requestId.current = null; setSlot(item); setError('') }}
                     className={slot?.start === item.start ? 'slot-selected' : ''}>
-                    {new Date(item.start).toLocaleTimeString(language, { timeZone: timezone, hour: '2-digit', minute: '2-digit' })}
+                    {new Date(item.start).toLocaleString(language, {
+                      ...(localDate(new Date(item.start)) !== date && { day: 'numeric', month: 'short' }),
+                      timeZone: timezone, hour: '2-digit', minute: '2-digit',
+                    })}
                   </button>
                 ))}
-                {!slots.length && <p className="booking-empty">{notice || t.noSlots}</p>}
+                {(!slots.length || (notice && !slot)) && <p className="booking-empty" role="status">{notice || t.noSlots}</p>}
               </div>
             )}
           </fieldset>

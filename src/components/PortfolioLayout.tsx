@@ -1,7 +1,10 @@
-import { ChevronDown, Menu, Moon, Settings2, Sun } from 'lucide-react'
+import { ChevronDown, ChevronRight, Mail, Menu, Moon, Settings2, Sun } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { usePortfolio } from '../app/i18n'
+import { updatePageMeta } from '../lib/pageMeta'
+import { preference } from '../app/preferences'
+import { PageBoundary } from './PageBoundary'
 import { PageSkeleton } from './PageSkeleton'
 import type { Theme } from '../app/types'
 import { portfolioSections } from '../data/sections'
@@ -9,7 +12,7 @@ import { Sidebar } from './Sidebar'
 import { InterfaceEffects } from './InterfaceEffects'
 
 function initialTheme(): Theme {
-  const stored = localStorage.getItem('portfolio-theme')
+  const stored = preference('theme')
   if (stored === 'light' || stored === 'dark') return stored
   return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
@@ -35,20 +38,24 @@ export function PortfolioLayout() {
   const ThemeIcon = theme === 'light' ? Moon : Sun
 
   useEffect(() => {
-    localStorage.setItem('portfolio-language', language)
+    preference('language', language)
     document.documentElement.lang = language
-    document.title = `${pageTitle} — Babacar Thioye`
-    document
-      .querySelector<HTMLMetaElement>('meta[name="description"]')
-      ?.setAttribute('content', pageDescription)
-  }, [language, pageDescription, pageTitle])
+  }, [language])
 
   useEffect(() => {
+    updatePageMeta(heading || pageTitle, pageDescription, path, Boolean(section) || path === '/')
+  }, [heading, pageDescription, pageTitle, path, section])
+
+  const previousPath = useRef(pathname)
+  useEffect(() => {
+    if (previousPath.current === pathname) return
+    previousPath.current = pathname
     window.scrollTo({ top: 0, behavior: 'instant' })
+    document.getElementById('main-content')?.focus({ preventScroll: true })
   }, [pathname])
 
   useEffect(() => {
-    localStorage.setItem('portfolio-theme', theme)
+    preference('theme', theme)
     document.documentElement.style.colorScheme = theme
     document
       .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
@@ -103,9 +110,9 @@ export function PortfolioLayout() {
   return (
     <div className="portfolio-shell" data-theme={theme}>
       <div inert={isMobileMenuOpen}>
-        <InterfaceEffects routeKey={pathname} />
+        <InterfaceEffects />
       </div>
-      <a inert={isMobileMenuOpen} className="skip-link" href="#main-content">{language === 'fr' ? 'Aller au contenu' : 'Skip to content'}</a>
+      <a inert={isMobileMenuOpen} className="skip-link" href="#main-content">{t('skip')}</a>
       <Sidebar
         isOpen={isMobileMenuOpen}
         onNavigate={() => setIsMobileMenuOpen(false)}
@@ -136,41 +143,50 @@ export function PortfolioLayout() {
             >
               <Menu size={20} aria-hidden="true" />
             </button>
-            <div>
-              <p className="workspace-breadcrumb">{t('brand')}</p>
-              <h1 className="workspace-title">{pageTitle}</h1>
+            <div className="workspace-trail">
+              <NavLink className="workspace-breadcrumb" to="/">{t('brand')}</NavLink>
+              <ChevronRight size={15} aria-hidden="true" />
+              <span className="workspace-title" aria-current="page">{pageTitle}</span>
             </div>
           </div>
 
-          <div className="workspace-actions" ref={preferencesRef}>
-            <button className="toolbar-button preferences-trigger" type="button" aria-label={language === 'fr' ? 'Préférences d’affichage' : 'Display preferences'} aria-expanded={isPreferencesOpen} aria-controls="display-preferences" onClick={() => setIsPreferencesOpen((open) => !open)}>
-              <Settings2 size={20} aria-hidden="true" /><ChevronDown className={isPreferencesOpen ? 'preferences-chevron-open' : ''} size={14} aria-hidden="true" />
-            </button>
-            {isPreferencesOpen && <div id="display-preferences" className="preferences-menu">
-              <button type="button" onClick={() => i18n.changeLanguage(nextLanguage)}>
-                <span>{nextLanguage === 'en' ? 'English' : 'Français'}</span>
-                <b>{nextLanguage.toUpperCase()}</b>
+          <div className="workspace-tools">
+            {pageId !== 'contacts' && <NavLink className="header-contact" to="/contacts">
+              <Mail size={16} aria-hidden="true" />{copy.contactAction}
+            </NavLink>}
+            <div className="workspace-actions" ref={preferencesRef}
+              onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsPreferencesOpen(false) }}>
+              <button className="toolbar-button preferences-trigger" type="button" aria-label={t('preferences')} aria-expanded={isPreferencesOpen} aria-controls="display-preferences" onClick={() => setIsPreferencesOpen((open) => !open)}>
+                <Settings2 size={20} aria-hidden="true" /><ChevronDown className={isPreferencesOpen ? 'preferences-chevron-open' : ''} size={14} aria-hidden="true" />
               </button>
-              <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
-                <span>{t(theme === 'light' ? 'themeLabel' : 'lightThemeLabel')}</span>
-                <ThemeIcon size={16} aria-hidden="true" />
-              </button>
-            </div>}
+              {isPreferencesOpen && <div id="display-preferences" className="preferences-menu">
+                <button type="button" onClick={() => i18n.changeLanguage(nextLanguage)}>
+                  <span>{nextLanguage === 'en' ? 'English' : 'Français'}</span>
+                  <b>{nextLanguage.toUpperCase()}</b>
+                </button>
+                <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
+                  <span>{t(theme === 'light' ? 'themeLabel' : 'lightThemeLabel')}</span>
+                  <ThemeIcon size={16} aria-hidden="true" />
+                </button>
+              </div>}
+            </div>
           </div>
         </header>
 
         <main id="main-content" className="page-content" tabIndex={-1}>
-          <Suspense key={pathname} fallback={section || isBooking ? <PageSkeleton label={t('progress.' + pageId)} /> : null}>
-            {section ? (
-              <article className="section-page">
-                <header className="section-page-heading">
-                  <h2>{heading}</h2>
-                  <p>{pageDescription}</p>
-                </header>
-                <Outlet />
-              </article>
-            ) : <Outlet />}
-          </Suspense>
+          <PageBoundary key={pathname}>
+            <Suspense fallback={section || isBooking ? <PageSkeleton label={t('progress.' + pageId)} /> : null}>
+              {section ? (
+                <article className="section-page">
+                  <header className="section-page-heading">
+                    <h1>{heading}</h1>
+                    <p>{pageDescription}</p>
+                  </header>
+                  <Outlet />
+                </article>
+              ) : <Outlet />}
+            </Suspense>
+          </PageBoundary>
         </main>
 
         <footer className="workspace-footer">

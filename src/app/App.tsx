@@ -13,7 +13,7 @@ function NotFoundPage() {
   return (
     <section className="not-found-page">
       <p className="page-eyebrow">404</p>
-      <h2>{t('notFound')}</h2>
+      <h1>{t('notFound')}</h1>
       <Link className="primary-button" to="/">{t('backToOverview')}</Link>
     </section>
   )

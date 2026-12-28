@@ -1,7 +1,9 @@
-import type { Language } from './types'
+import type { Language } from './types.ts'
 
 export const translations = {
   fr: {
+    career: 'Parcours', connect: 'Échanges', preferences: 'Préférences d’affichage', skip: 'Aller au contenu',
+    reload: 'Recharger la page', pageError: 'Impossible d’afficher cette page.',
     brand: 'Portfolio', sidebarDescription: 'Ingénierie logicielle · Cybersécurité',
     navigationLabel: 'Navigation principale', menuLabel: 'Ouvrir le menu', closeMenuLabel: 'Fermer le menu',
     themeLabel: 'Activer le mode sombre', lightThemeLabel: 'Activer le mode clair',
@@ -14,6 +16,7 @@ export const translations = {
       projects: 'Préparation des projets',
       publications: 'Préparation des publications',
       teaching: 'Préparation des contributions pédagogiques',
+      labs: 'Préparation des exercices de programmation',
       students: 'Préparation des informations d’encadrement',
       services: 'Préparation des collaborations',
       awards: 'Présentation du financement',
@@ -24,6 +27,8 @@ export const translations = {
     },
   },
   en: {
+    career: 'Background', connect: 'Connect', preferences: 'Display preferences', skip: 'Skip to content',
+    reload: 'Reload page', pageError: 'This page could not be displayed.',
     brand: 'Portfolio', sidebarDescription: 'Software engineering · Cybersecurity',
     navigationLabel: 'Main navigation', menuLabel: 'Open menu', closeMenuLabel: 'Close menu',
     themeLabel: 'Enable dark mode', lightThemeLabel: 'Enable light mode',
@@ -36,6 +41,7 @@ export const translations = {
       projects: 'Preparing projects',
       publications: 'Preparing publications',
       teaching: 'Preparing teaching contributions',
+      labs: 'Preparing programming exercises',
       students: 'Preparing supervision information',
       services: 'Preparing collaboration options',
       awards: 'Preparing funding details',

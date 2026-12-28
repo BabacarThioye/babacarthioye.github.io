@@ -1,5 +1,6 @@
 import { defineConfig, loadEnv } from 'vite'
 
+import { writePages } from './build/pages.ts'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
@@ -14,19 +15,23 @@ export default defineConfig(({ mode }) => {
   if (endpoint && !/^https:\/\/script\.google\.com\/macros\/(?:a\/[a-z\d.-]+\/)?s\/[\w-]+\/exec$/.test(endpoint)) {
     throw new Error('VITE_BOOKING_API_URL must be a public Google Apps Script HTTPS /exec URL.')
   }
+  const base = (process.env.VITE_BASE_PATH || defaultBase).replace(/\/*$/, '/')
+  if (!/^\/(?:[\w.-]+\/)*$/.test(base)) throw new Error('Invalid Pages base path')
   const policy = [
     "default-src 'none'", "base-uri 'none'", "form-action 'none'",
-    "script-src 'self'", "style-src 'self' https://fonts.googleapis.com",
+    "script-src 'self'", "worker-src 'self'", "style-src 'self' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data:",
     endpoint ? `connect-src ${endpoint} https://script.googleusercontent.com` : "connect-src 'none'",
   ].join('; ')
 
   return {
+    worker: { format: 'es' },
     plugins: [
       react(),
       tailwindcss(),
       {
-        name: 'pages-csp',
+        name: 'portfolio-pages',
+        writeBundle({ dir }) { if (dir) writePages(dir, base) },
         apply: 'build',
         transformIndexHtml: () => [{
           tag: 'meta', injectTo: 'head-prepend',
@@ -34,6 +39,6 @@ export default defineConfig(({ mode }) => {
         }],
       },
     ],
-    base: process.env.VITE_BASE_PATH ?? defaultBase,
+    base,
   }
 })

@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://babacarthioye.github.io/sitemap.xml

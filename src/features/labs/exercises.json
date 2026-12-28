@@ -1,0 +1,82 @@
+[
+  {
+    "id": "sum",
+    "topic": "arrays",
+    "difficulty": "easy",
+    "title": {"en":"Array sum","fr":"Somme d’un tableau"},
+    "statement": {"en":"Return the sum of all the integers. An empty array sums to 0.","fr":"Renvoie la somme des entiers. La somme d’un tableau vide vaut 0."},
+    "input": {"en":"One line of space-separated integers, or an empty line.","fr":"Une ligne d’entiers séparés par des espaces, éventuellement vide."},
+    "constraints": "0 ≤ n ≤ 10⁴ · −10⁶ ≤ aᵢ ≤ 10⁶",
+    "tests": [["2 4 6","12"],["-3 7 -2","2"],["","0"],["0","0"],["-5 -2","-7"],["1000000 1000000 -1","1999999"]]
+  },
+  {
+    "id": "palindrome",
+    "topic": "strings",
+    "difficulty": "easy",
+    "title": {"en":"Palindrome check","fr":"Test de palindrome"},
+    "statement": {"en":"Return YES if the word reads the same forwards and backwards, otherwise NO. Ignore letter case.","fr":"Renvoie YES si le mot se lit dans les deux sens, sinon NO. Ignore la casse."},
+    "input": {"en":"One word using the letters A–Z and a–z.","fr":"Un mot composé des lettres A–Z et a–z."},
+    "constraints": "1 ≤ n ≤ 10⁴",
+    "tests": [["Radar","YES"],["hello","NO"],["a","YES"],["Aa","YES"],["abab","NO"],["aBccBa","YES"]]
+  },
+  {
+    "id": "frequency",
+    "topic": "maps",
+    "difficulty": "easy",
+    "title": {"en":"First unique letter","fr":"Première lettre unique"},
+    "statement": {"en":"Return the first letter that occurs exactly once. Return -1 if there is none.","fr":"Renvoie la première lettre qui apparaît une seule fois. Si aucune ne convient, renvoie -1."},
+    "input": {"en":"One lowercase word.","fr":"Un mot en lettres minuscules."},
+    "constraints": "1 ≤ n ≤ 10⁵ · a–z",
+    "tests": [["swiss","w"],["abba","-1"],["a","a"],["aabbc","c"],["aabbcc","-1"],["abacbd","c"]]
+  },
+  {
+    "id": "brackets",
+    "topic": "stacks",
+    "difficulty": "medium",
+    "title": {"en":"Balanced brackets","fr":"Parenthèses équilibrées"},
+    "statement": {"en":"Return YES if every opening bracket is closed in the correct order by a matching bracket, otherwise NO.","fr":"Renvoie YES si chaque symbole ouvrant possède une fermeture du même type dans le bon ordre, sinon NO."},
+    "input": {"en":"A sequence of brackets. The empty sequence is valid.","fr":"Une suite de symboles. La suite vide est valide."},
+    "constraints": "0 ≤ n ≤ 10⁵ · ( ) [ ] { }",
+    "tests": [["{[()]}","YES"],["([)]","NO"],["","YES"],[")","NO"],["((()","NO"],["[]{}(())","YES"]]
+  },
+  {
+    "id": "search",
+    "topic": "search",
+    "difficulty": "medium",
+    "title": {"en":"First occurrence","fr":"Première occurrence"},
+    "statement": {"en":"Find the first index of the target in a sorted array. Indices start at 0. Return -1 if the target is missing. Aim for logarithmic search after parsing.","fr":"Trouve le premier indice de la cible dans un tableau trié. Les indices commencent à 0. Renvoie -1 si la cible est absente. Vise une recherche logarithmique après lecture."},
+    "input": {"en":"The target on the first line, then a line of integers in nondecreasing order.","fr":"La cible sur la première ligne, puis une ligne d’entiers triés par ordre croissant au sens large."},
+    "constraints": "1 ≤ n ≤ 10⁵ · −10⁶ ≤ aᵢ ≤ 10⁶",
+    "tests": [["4\n1 2 4 4 7","2"],["3\n1 2 4","-1"],["-1\n-1 -1 0","0"],["7\n7","0"],["9\n1 4 9","2"],["0\n1 2","-1"]]
+  },
+  {
+    "id": "subarray",
+    "topic": "arrays",
+    "difficulty": "medium",
+    "title": {"en":"Maximum subarray sum","fr":"Somme maximale contiguë"},
+    "statement": {"en":"Return the largest sum of a nonempty contiguous part of the array.","fr":"Renvoie la plus grande somme d’une portion contiguë non vide du tableau."},
+    "input": {"en":"One line of space-separated integers.","fr":"Une ligne d’entiers séparés par des espaces."},
+    "constraints": "1 ≤ n ≤ 10⁵ · −10⁴ ≤ aᵢ ≤ 10⁴",
+    "tests": [["-2 1 -3 4 -1 2 1 -5 4","6"],["-5 -2 -7","-2"],["0","0"],["3 -1 2","4"],["-4 9","9"],["1 2 3","6"]]
+  },
+  {
+    "id": "window",
+    "topic": "strings",
+    "difficulty": "hard",
+    "title": {"en":"Smallest covering substring","fr":"Plus courte sous-chaîne couvrante"},
+    "statement": {"en":"Return the length of the shortest substring of the first word containing every letter of the second, including repeated letters. Return -1 if impossible.","fr":"Renvoie la longueur de la plus courte sous-chaîne du premier mot qui contient toutes les lettres du second, répétitions comprises. Renvoie -1 si c’est impossible."},
+    "input": {"en":"Two lowercase words, one per line.","fr":"Deux mots en minuscules, un par ligne."},
+    "constraints": "1 ≤ n, m ≤ 10⁴ · a–z",
+    "tests": [["adobecodebanc\nabc","4"],["ab\naa","-1"],["aaaa\naa","2"],["baac\naba","3"],["az\nz","1"],["xyz\nzyx","3"]]
+  },
+  {
+    "id": "histogram",
+    "topic": "stacks",
+    "difficulty": "hard",
+    "title": {"en":"Largest rectangle","fr":"Plus grand rectangle"},
+    "statement": {"en":"Find the largest rectangular area that fits under a histogram of adjacent bars, each one unit wide. Return the area.","fr":"Calcule l’aire du plus grand rectangle sous un histogramme de barres adjacentes de largeur 1. Renvoie cette aire."},
+    "input": {"en":"One line of space-separated bar heights.","fr":"Une ligne de hauteurs séparées par des espaces."},
+    "constraints": "1 ≤ n ≤ 10⁴ · 0 ≤ hᵢ ≤ 10⁵",
+    "tests": [["2 1 5 6 2 3","10"],["2 4","4"],["0","0"],["1 1 1 1","4"],["5 4 3 2 1","9"],["2 0 2","2"]]
+  }
+]

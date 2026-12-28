@@ -7,7 +7,7 @@ ses composants, ses styles et ses tests.
 ## Développement
 
 ```sh
-npm install
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -19,6 +19,15 @@ npm run test
 npm run build
 npm run preview
 ```
+
+## Learning Labs
+
+Ouvrir `/labs/` pour parcourir les exercices ou `/labs/?exercise=sum` pour démarrer.
+Écrire une fonction JavaScript synchrone `solve(input)` qui renvoie la réponse.
+**Run** utilise l’entrée personnalisée et **Submit** vérifie tous les cas de l’exercice.
+Le moteur QuickJS s’exécute dans un Web Worker, sans serveur supplémentaire.
+Les tests sont publics. Les brouillons et les réussites restent dans le navigateur.
+Voir la [carte du module](docs/cartographie.md#learning-labs) pour ajouter un exercice.
 
 ## Organisation du code
 
@@ -83,9 +92,12 @@ ce préfixe ne peut pas être supprimé depuis Vite ou GitHub Actions.
 2. Pousser la branche `main`.
 3. Dans **Settings → Pages**, choisir **GitHub Actions** comme source.
 
-Le workflow inclus construit le site, publie l’artefact Pages et ajoute une
-copie `404.html` pour que les routes React soient rendues lors d’un accès
-direct. Il détecte automatiquement le nom du dépôt : le dépôt actuel produit
-les assets sous `/portfolio-babacar/`, tandis que le dépôt
-`babacarthioye.github.io` les produira à la racine. Pour un build local qui
-reproduit le site de projet actuel : `VITE_BASE_PATH=/portfolio-babacar/ npm run build`.
+La compilation génère un fichier HTML par page et un sitemap adapté au chemin
+de publication. Les pages utilisent les mêmes fichiers JavaScript et CSS.
+La page de réservation, les anciens chemins et la page introuvable sont exclus
+du sitemap. Le contenu des pages est rendu par React dans le navigateur.
+
+Pour vérifier un dépôt de projet en local, lancer
+`VITE_BASE_PATH=/portfolio-babacar/ npm run build` puis
+`VITE_BASE_PATH=/portfolio-babacar/ npm run preview`. Ouvrir directement
+`/portfolio-babacar/research/` et vérifier son titre et ses ressources.

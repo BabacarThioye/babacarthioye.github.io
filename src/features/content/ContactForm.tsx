@@ -1,25 +1,24 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Send } from 'lucide-react'
 import { usePortfolio } from '../../app/i18n'
-import { appsScriptEndpoint } from '../../lib/appsScript'
 import { sendContact, type ContactStatus } from './contactApi'
 
-export function ContactForm() {
+export function ContactForm({ initialTopic }: { initialTopic: string }) {
   const { t, copy } = usePortfolio()
-  const [status, setStatus] = useState<ContactStatus>(appsScriptEndpoint ? 'idle' : 'unavailable')
+  const topics = Object.entries(copy.contactTopics)
+  const [status, setStatus] = useState<ContactStatus>('idle')
   const requestId = useRef<string | null>(null)
   const pending = useRef(false)
   const sending = status === 'sending'
-  const disabled = sending || !appsScriptEndpoint
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (pending.current || disabled) return
+    if (pending.current || sending) return
     const form = event.currentTarget
     const fields = new FormData(form)
     const value = (key: string) => String(fields.get(key) ?? '').trim()
-    const subject = copy.contactTopics[Number(value('subject'))]
-    if (!value('name') || !value('message') || !subject || !value('subject')) {
+    const subject = topics.find(([id]) => id === value('subject'))?.[1]
+    if (!value('name') || !value('message') || !subject) {
       setStatus('invalid')
       return
     }
@@ -54,33 +53,33 @@ export function ContactForm() {
       <form className="contact-form" onSubmit={submit} aria-busy={sending}
         onInput={() => {
           requestId.current = null
-          if (appsScriptEndpoint) setStatus('idle')
+          setStatus('idle')
         }}
       >
         <label htmlFor="contact-name">
           {copy.name}
-          <input id="contact-name" name="name" autoComplete="name" maxLength={100} disabled={disabled} required />
+          <input id="contact-name" name="name" autoComplete="name" maxLength={100} disabled={sending} required />
         </label>
         <label htmlFor="contact-email">
           {copy.email}
-          <input id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} disabled={disabled} required />
+          <input id="contact-email" name="email" type="email" autoComplete="email" maxLength={254} disabled={sending} required />
         </label>
         <label htmlFor="contact-subject">
           {copy.subject}
-          <select id="contact-subject" name="subject" defaultValue="" disabled={disabled} required>
+          <select id="contact-subject" name="subject" defaultValue={initialTopic} disabled={sending} required>
             <option value="" disabled>{copy.subjectPlaceholder}</option>
-            {copy.contactTopics.map((topic, index) => (
-              <option key={index} value={index}>{topic}</option>
+            {topics.map(([id, topic]) => (
+              <option key={id} value={id}>{topic}</option>
             ))}
           </select>
         </label>
         <label className="full-width" htmlFor="contact-message">
           {copy.message}
           <textarea id="contact-message" name="message" rows={6} maxLength={4000}
-            disabled={disabled} required placeholder={copy.messagePlaceholder} />
+            disabled={sending} required placeholder={copy.messagePlaceholder} />
         </label>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />
-        <button className="primary-button" type="submit" disabled={disabled}>
+        <button className="primary-button" type="submit" disabled={sending}>
           <Send size={18} aria-hidden="true" />
           {sending ? t('contact.sending') : copy.send}
         </button>

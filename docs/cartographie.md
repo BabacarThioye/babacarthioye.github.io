@@ -6,9 +6,10 @@ Pour une page, chercher son URL dans le tableau. Pour un fait partagé, commence
 
 ```mermaid
 flowchart TD
-  HTML["index.html"] --> Main["main.tsx · BrowserRouter"]
+  Headings["headings.ts · titres et descriptions"] --> Build["build/pages.ts · chemins publics et sitemap"]
+  Build --> HTML["index.html"] --> Main["main.tsx · BrowserRouter"]
   Main --> App["App.tsx · Routes"]
-  Registry["sections.ts · 10 sections"] --> App
+  Registry["sections.ts · 11 sections"] --> App
   Registry --> Sidebar["Sidebar.tsx · menu et préchargement"]
   App --> Layout["PortfolioLayout.tsx · préférences et contenu"]
   Layout --> Sidebar
@@ -16,6 +17,8 @@ flowchart TD
   Data["src/data · données du portfolio"] --> Pages
   Text["i18n.ts · anglais et français"] --> Pages
   Pages --> Forms["ContactForm et BookingPage"]
+  Pages --> Labs["Learning Labs · exercices JSON"]
+  Labs --> Worker["Web Worker · QuickJS WebAssembly"]
   Forms --> HTTP["lib/appsScript.ts · POST"]
   HTTP --> API["Code.gs · doPost"]
   API --> Contact["Contact.gs"]
@@ -31,26 +34,34 @@ flowchart TD
 
 ## Pages
 
-[main.tsx](../src/main.tsx) monte React avec la base Vite. [App.tsx](../src/app/App.tsx) déclare l’accueil, les sections, la réservation, les redirections et la page introuvable. [sections.ts](../src/data/sections.ts) associe chaque identifiant de section à une icône Lucide, un chemin et un import dynamique. [Sidebar.tsx](../src/components/Sidebar.tsx) ajoute l’accueil et précharge les sections au survol ou au focus.
+[main.tsx](../src/main.tsx) monte React avec la base Vite. [App.tsx](../src/app/App.tsx) déclare l’accueil, les sections, la réservation, les redirections et la page introuvable. [sections.ts](../src/data/sections.ts) associe chaque identifiant de section à une icône Lucide, un chemin et un import dynamique. [Sidebar.tsx](../src/components/Sidebar.tsx) regroupe les liens en trois rubriques, ajoute l’accueil et précharge les sections au survol ou au focus.
 
 | URL | Vue à ouvrir | Données et interactions |
 | --- | --- | --- |
-| `/` | [OverviewPage](../src/pages/OverviewPage.tsx) | Portrait, logos SnT, thèse, présentation, encadrement, chiffres, temps forts et compétences. Le tableau de bord est intégré ici. |
+| `/` | [OverviewPage](../src/pages/OverviewPage.tsx) | Portrait, logos SnT, thèse, chiffres, projets de recherche, présentation, encadrement, temps forts et compétences. Le tableau de bord est intégré ici. |
 | `/research` | [ResearchPage](../src/pages/ResearchPage.tsx) | `profile`, `researchAreas`, `AcademicTeam`. Liens vers financement, projets filtrés et publications. |
-| `/projects` | [ProjectsPage](../src/pages/ProjectsPage.tsx) | `projects`, `categories`, `Technologies`. Filtre partageable `?category=research`, recherche locale bilingue sans accents avec `useDeferredValue`. |
-| `/publications` | [PublicationsPage](../src/pages/PublicationsPage.tsx) | `publications`, DOI, citations Crossref et copie du [BibTeX](../src/lib/publication.ts). Lien vers la recherche pour `midandro`. |
+| `/projects` | [ProjectsPage](../src/pages/ProjectsPage.tsx) | `projects`, `categories`, `Technologies`. Catégorie et recherche partageables via `?category=research&q=Android`. Recherche bilingue sans accents et remise à zéro. |
+| `/publications` | [PublicationsPage](../src/pages/PublicationsPage.tsx) | `publications`, DOI, citations Crossref et copie et téléchargement du [BibTeX](../src/lib/publication.ts). Lien vers la recherche pour `midandro`. |
 | `/teaching` | [TeachingPage](../src/pages/TeachingPage.tsx) | `Timeline` pour les enseignements et `summerSchools` pour les écoles d’été. |
-| `/students` | [StudentsPage](../src/pages/StudentsPage.tsx) | `supervisedStudents`. État vide prévu quand aucun encadrement n’est publiable. |
-| `/services` | [ServicesPage](../src/pages/ServicesPage.tsx) | `services`, icônes par position et lien vers le contact. |
+| `/labs` | [LabsPage](../src/pages/LabsPage.tsx) | [Learning Labs](#learning-labs) · catalogue filtré par `topic`, `level` et `q`. Un exercice peut être ouvert directement avec `?exercise=sum`. |
+| `/students` | [StudentsPage](../src/pages/StudentsPage.tsx) | `supervisedStudents`. Lien vers le contact avec `topic=supervision` dans l’état vide. |
+| `/services` | [ServicesPage](../src/pages/ServicesPage.tsx) | `services`, icônes et liens de contact selon `service.topic`. |
 | `/awards` | [AwardsPage](../src/pages/AwardsPage.tsx) | Financement doctoral SnT4Dev, cotutelle, liens vers le programme et le rapport LuxDev. |
-| `/experiences` | [ExperiencesPage](../src/pages/ExperiencesPage.tsx) | `Timeline` avec `experiences`, y compris les responsabilités de CTO. |
+| `/experiences` | [ExperiencesPage](../src/pages/ExperiencesPage.tsx) | `Timeline` avec `experiences`, avec liens vers les projets correspondants. |
 | `/education` | [EducationPage](../src/pages/EducationPage.tsx) | `Timeline` avec `education`. |
-| `/contacts` | [ContactsPage](../src/pages/ContactsPage.tsx) | `profile`, coordonnées, affiliations, liens professionnels et `ContactForm`. |
-| `/booking` | [BookingPage](../src/features/booking/BookingPage.tsx) | Route chargée à la demande, hors menu et hors sitemap. Calendrier, créneaux, formulaire et confirmation. |
+| `/contacts` | [ContactsPage](../src/pages/ContactsPage.tsx) | `profile`, coordonnées, affiliations, motif `?topic=`, `ContactForm` et lien de réservation si le service est configuré. |
+| `/booking` | [BookingPage](../src/features/booking/BookingPage.tsx) | Route chargée à la demande, hors menu et hors sitemap. Calendrier, créneaux et confirmation. Sans URL de service, renvoi au contact. |
 
 **Compatibilité** — `/overview` redirige vers `/`, `/publication` vers `/publications`. Les autres chemins inconnus affichent `NotFoundPage` dans `App.tsx`.
 
-**Ajouter une section** — créer une vue avec export par défaut, ajouter une entrée à `portfolioSections`, puis renseigner dans les deux langues `pageCopy[langue][id]` et `progress[id]`. Le cadre commun fournit le titre et l’introduction. Vérifier les liens entrants et le [sitemap](../public/sitemap.xml) si la page doit être indexée.
+**Ajouter une section** — créer une vue avec export par défaut, ajouter une entrée à `portfolioSections`, puis renseigner dans les deux langues le titre et l’introduction dans [headings.ts](../src/data/headings.ts) ainsi que `progress[id]` dans `translations.ts`. Le cadre commun affiche ces textes. Le build génère automatiquement l’entrée HTML et l’URL du sitemap. Vérifier les liens entrants et la rubrique du menu.
+
+## Learning Labs
+
+- [Catalogue](../src/features/labs/catalog.ts) et [exercices JSON](../src/features/labs/exercises.json) — identifier chaque exercice par un `id` stable. Les deux premières paires entrée/sortie de `tests` servent d’exemples. Les énoncés sont bilingues. Les thèmes et niveaux sont traduits dans [copy.ts](../src/features/labs/copy.ts).
+- [Espace de travail](../src/features/labs/Workspace.tsx) — [éditeur](../src/features/labs/Editor.tsx) avec coloration Lezer, entrée libre, console et [styles](../src/styles/labs.css). Les clés locales `portfolio-labs-code-<id>` et `portfolio-labs-solved-<id>` conservent le brouillon et les réussites lorsque le navigateur le permet.
+- [Exécution](../src/features/labs/useRunner.ts) — chaque clic lance un [Worker](../src/features/labs/runner.worker.ts) qui charge [QuickJS](../src/features/labs/engine.ts) depuis les ressources du site. Une entrée par contexte, 16 Mio pour le moteur et 1 s par cas, avec arrêt de secours du Worker après 1,5 s sans réponse une fois prêt. Un arrêt manuel ou la sortie de l’exercice termine le Worker.
+- **Run** appelle `solve(input)` avec la chaîne saisie. **Submit** utilise les cas JSON, compare les résultats après suppression des espaces de bord et interrompt la série en cas d’erreur d’exécution. Les tests sont publics et la progression est locale. Ce mode convient à l’entraînement individuel.
 
 ## Données
 
@@ -61,14 +72,15 @@ flowchart TD
 | Projets et cours | [career.ts](../src/data/career.ts) → `Entry.project`, `Entry.teaching` | `projects` et `teaching` dérivent de `experiences`. Ajouter le projet au poste associé. `platformCTO` construit les entrées Givee et PodPlayTV. |
 | Écoles d’été | [teachingCourses.ts](../src/data/teachingCourses.ts) → `summerSchools` | Vérifier aussi les [temps forts](../src/features/content/Highlights.tsx), dont la liste est sélectionnée manuellement. |
 | Articles, citations, étudiants, recherche, collaborations | [portfolio.ts](../src/data/portfolio.ts) → `publications`, `supervisedStudents`, `researchAreas`, `services` | Les citations sont un relevé daté avec source. Mettre à jour ensemble `count`, `indexed` et `source`. `midandro` est aussi référencé dans le parcours et les temps forts. |
-| Chiffres de l’accueil | [PortfolioMetrics](../src/features/content/PortfolioMetrics.tsx) | Compte les projets, articles, citations cumulées, établissements d’enseignement distincts et étudiants publiés. Les valeurs nulles sont masquées. |
+| Projets scientifiques de l’accueil | `featuredResearch` dans [career.ts](../src/data/career.ts) | Deux ou trois projets de catégorie `research` avec `project.featured` (objectif, statut, contexte, destination). |
+| Chiffres et profils de l’accueil | [PortfolioMetrics](../src/features/content/PortfolioMetrics.tsx) | Compte les projets, articles, établissements d’enseignement distincts et étudiants publiés. Les valeurs nulles sont masquées. Renseigner uniquement les URL confirmées de Google Scholar et ORCID dans `profile.academicProfiles`. Les citations restent sur la page Publications. |
 | Compétences, technologies et marques | [Skills](../src/features/content/Skills.tsx) et [Brand](../src/features/content/Brand.tsx) | Les groupes de compétences sont éditoriaux. Les piles techniques des postes viennent de `Entry.stack`. `Brand`, `Technologies` et `OrganisationMark` assurent le rendu. |
 
 ## Interface
 
 - **Traduction** — [i18n.ts](../src/app/i18n.ts) initialise i18next et expose `usePortfolio()`. Anglais par défaut, préférence `portfolio-language`. [types.ts](../src/app/types.ts) définit `Language`, `Theme` et `LocalizedText`.
-- **Texte à modifier** — [translations.ts](../src/app/translations.ts) pour la navigation et la progression, [pageCopy.ts](../src/features/content/pageCopy.ts) pour les titres, introductions et textes éditoriaux, [contactCopy.ts](../src/features/content/contactCopy.ts) pour les libellés et retours du formulaire. `pageTitle(id)` cherche d’abord la clé courte puis `content.<id>.0`. Certains textes restent locaux dans `AwardsPage` et `BookingPage`.
-- **Cadre partagé** — [PortfolioLayout](../src/components/PortfolioLayout.tsx) gère le titre du document, la description, le thème système ou mémorisé sous `portfolio-theme`, le tiroir mobile, le focus, les préférences et le pied de page. `Suspense` affiche [PageSkeleton](../src/components/PageSkeleton.tsx) pendant l’import d’une vue.
+- **Texte à modifier** — [translations.ts](../src/app/translations.ts) pour la navigation et la progression, [pageCopy.ts](../src/features/content/pageCopy.ts) pour les titres, introductions et textes éditoriaux, [contactCopy.ts](../src/features/content/contactCopy.ts) pour les libellés et retours du formulaire. `pageTitle(id)` cherche d’abord la clé courte puis `content.<id>.0`. Les textes de réservation sont isolés dans [bookingCopy.ts](../src/features/booking/bookingCopy.ts), chargé avec la page.
+- **Cadre partagé** — [PortfolioLayout](../src/components/PortfolioLayout.tsx) gère le titre du document, la description, le thème système ou mémorisé sous `portfolio-theme`, le tiroir mobile, le focus, les préférences et le pied de page. `Suspense` affiche [PageSkeleton](../src/components/PageSkeleton.tsx) pendant l’import d’une vue. [PageBoundary](../src/components/PageBoundary.tsx) préserve la navigation en cas d’erreur. [preferences.ts](../src/app/preferences.ts) gère les navigateurs qui bloquent le stockage.
 - **Styles** — [index.css](../src/index.css) charge Tailwind v4 et définit les espacements Fibonacci, la palette et les polices. [portfolio.css](../src/styles/portfolio.css) porte les thèmes `data-theme`, le menu sous 64 rem et les marges. [content.css](../src/styles/content.css) porte les pages et cartes. [forms.css](../src/styles/forms.css) porte le contact et le calendrier. Les grilles suivent la largeur du conteneur `workspace`.
 - **Interactions** — [InterfaceEffects](../src/components/InterfaceEffects.tsx) et [motion.css](../src/styles/motion.css) gèrent les effets au pointeur, les apparitions, les animations et le retour en haut. Vérifier les sélecteurs lors d’un renommage de classe et conserver `prefers-reduced-motion`.
 - **Images** — [publicAsset](../src/lib/assets.ts) préfixe les chemins selon la base Vite. [img](../public/assets/img) contient le portrait et les variantes SnT. Les autres marques sont dans [institutions](../public/assets/institutions), [devicon](../public/assets/devicon) et [simple-icons](../public/assets/simple-icons). Les fichiers de `public/` sont diffusés tels quels.
@@ -85,7 +97,7 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navi
 | `availability` | `BookingPage` → [bookingApi.ts](../src/features/booking/services/bookingApi.ts) | [Availability.gs](../apps-script/Availability.gs) calcule les créneaux libres et ne renvoie que les heures. Le cache des intervalles occupés dure jusqu’à 30 secondes. |
 | `submit` | Même client, [types de requêtes et réponses](../src/features/booking/types/booking.ts) | [Booking.gs](../apps-script/Booking.gs) revérifie le calendrier sous verrou, crée un événement privé et appelle [Notifications.gs](../apps-script/Notifications.gs). Confirmation automatique et statut d’envoi distincts. |
 
-**Changer les créneaux** — aligner [bookingConfig.ts](../src/features/booking/config/bookingConfig.ts) et [meetingTypes.ts](../src/features/booking/config/meetingTypes.ts) avec `BOOKING_CONFIG` dans `Config.gs`. Vérifier les identifiants, durées, fuseau et horizon. Le serveur décide de la disponibilité. Les fonctions de [availabilityRules.ts](../src/features/booking/lib/availabilityRules.ts) sont utilisées par les tests uniquement.
+**Changer les créneaux** — aligner [bookingConfig.ts](../src/features/booking/config/bookingConfig.ts) et [meetingTypes.ts](../src/features/booking/config/meetingTypes.ts) avec `BOOKING_CONFIG` dans `Config.gs`. Vérifier les identifiants, durées, fuseau et horizon. Le serveur décide de la disponibilité. Le calendrier utilise `bookingWindow` et `isBookableDate` de [availabilityRules.ts](../src/features/booking/lib/availabilityRules.ts) pour exclure les jours fermés et les dates hors du délai de 24 h à 30 jours. Changer de mois efface le créneau sélectionné. Le choix du jour suit le fuseau du Luxembourg, les heures sont affichées dans le fuseau du visiteur.
 
 **Exploitation** — `OWNER_EMAIL` et `CONFIRMED_CALENDAR_ID` restent dans les propriétés du script. Les contrôles de fréquence et de répétition reposent sur un cache temporaire. La variable publique pointe vers le déploiement HTTPS `/exec`. Voir le [guide Apps Script](../apps-script/README.md) pour les autorisations, les anciennes clés et la mise à jour des fichiers `.gs` et du [manifeste](../apps-script/appsscript.json).
 
@@ -95,13 +107,15 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navi
 | --- | --- |
 | Installation et compilation | [package.json](../package.json), [verrou npm](../package-lock.json), [TypeScript](../tsconfig.json) pour [React](../tsconfig.app.json) et [Vite](../tsconfig.node.json), [ESLint](../eslint.config.js). `npm ci --ignore-scripts`, puis `npm run dev`. |
 | Routage et sécurité | [vite.config.ts](../vite.config.ts) calcule la base à partir de `GITHUB_REPOSITORY` ou de `VITE_BASE_PATH`, valide l’URL Apps Script et injecte la politique de sécurité lors du build. Tester la racine et un sous-chemin lors d’un changement de base. |
-| Référencement | [index.html](../index.html), [favicon](../public/favicon.svg), [robots.txt](../public/robots.txt) et [sitemap.xml](../public/sitemap.xml). Les URL absolues sont écrites pour le domaine à la racine. Vérifier ces fichiers si l’adresse publique change. |
-| Publication | [deploy.yml](../.github/workflows/deploy.yml) sur `main` · Node 22, installation, audit npm, tests, build, copie de `index.html` vers `404.html` et livraison de `dist/` à GitHub Pages. Apps Script a son propre déploiement. |
+| Référencement | [index.html](../index.html) et [favicon](../public/favicon.svg). [build/pages.ts](../build/pages.ts) crée les entrées HTML, `dist/404.html`, `dist/robots.txt` et `dist/sitemap.xml` selon la base Vite. [pageMeta.ts](../src/lib/pageMeta.ts) synchronise les métadonnées pendant la navigation. Vérifier le domaine si l’hébergement change. |
+| Publication | [deploy.yml](../.github/workflows/deploy.yml) sur `main` · Node 22, installation, audit npm, ESLint, tests, build, vérification des fichiers produits et livraison de `dist/` à GitHub Pages. Apps Script a son propre déploiement. |
 
 ### Vérifications ciblées
 
 | Changement | Commande depuis la racine |
 | --- | --- |
+| [Routes et traductions](../src/data/sections.test.ts) | `npm test -- src/data/sections.test.ts` |
+| [Exercices et moteur JavaScript](../src/features/labs/engine.test.ts) | `npm test -- src/features/labs` · ajouter une solution de référence à chaque nouvel exercice. |
 | Données, chronologies et logos | `npm test -- src/data/career.test.tsx` |
 | BibTeX et références | `npm test -- src/lib/publication.test.ts` |
 | Contact et réservation, services Google simulés | `npm test -- src/features/content/contactApi.test.ts` |

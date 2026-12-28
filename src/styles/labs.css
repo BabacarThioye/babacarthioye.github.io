@@ -1,0 +1,63 @@
+@layer components {
+  .labs { scroll-margin-block-start: var(--spacing-f13); }
+  .labs:focus { outline: none; }
+  .lab-panel, .lab-control, .lab-action, .lab-tracks > div {
+    border: 1px solid var(--line); border-radius: var(--radius-button); background: var(--surface);
+  }
+  .lab-panel { border-radius: var(--radius-card); }
+  .lab-panel:empty { display: none; }
+  .lab-tracks, .lab-workspace { display: grid; gap: var(--gap); align-items: start; }
+  .lab-tracks { align-items: stretch; gap: var(--spacing-f8); }
+  .lab-tracks > div {
+    display: flex; align-items: center; gap: var(--spacing-f13); padding: var(--spacing-f13);
+    font-size: var(--small); font-weight: 600; color: var(--muted);
+  }
+  .lab-tracks small { display: block; font-weight: 400; }
+  .lab-tracks .lab-active { color: var(--accent-strong); background: var(--accent-soft); border-color: var(--accent); }
+  .lab-control, .lab-action { min-height: var(--target); padding: var(--spacing-f8) var(--spacing-f13); font-size: var(--small); max-width: 100%; }
+  .lab-control:focus-within { outline: 2px solid var(--accent); }
+  .lab-row {
+    display: grid; align-items: center; gap: var(--spacing-f8); padding: var(--spacing-f13);
+    grid-template-columns: minmax(0, 1fr) auto; border-radius: var(--radius-button);
+  }
+  .lab-row > :first-child { grid-column: 1 / -1; }
+  .lab-row > :last-child { grid-area: 2 / 2 / 4; justify-self: end; }
+  .page-content .lab-row:hover { background: var(--accent-soft); text-decoration: none; }
+  .lab-level { --tone: var(--teal); color: var(--tone); background: color-mix(in srgb, var(--tone) 9%, transparent);
+    font-weight: 600; font-size: var(--caption); width: fit-content; padding: var(--spacing-f5) var(--spacing-f8); border-radius: var(--radius-button); }
+  .lab-level[data-level="medium"] { --tone: var(--violet); }
+  .lab-level[data-level="hard"] { --tone: var(--danger); }
+  .lab-action { display: flex; align-items: center; gap: var(--spacing-f8); font-weight: 600; color: var(--accent-strong); }
+  .lab-action:hover { border-color: var(--accent); }
+  .lab-submit { background: var(--accent); color: var(--accent-foreground); border-color: var(--accent); }
+  .lab-submit:hover { background: var(--accent-strong); }
+  .lab-workspace pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .lab-console pre { padding: var(--spacing-f8); background: var(--surface-muted); max-height: 12rem; overflow: auto; }
+  .lab-editor { display: grid; grid-template-columns: auto 1fr; background: #111b25; color: #e2e8f0; }
+  .lab-editor:focus-within { outline: 2px solid var(--accent); }
+  .lab-editor pre, .lab-editor textarea {
+    font: 400 .9375rem/1.65 ui-monospace, monospace; font-variant-ligatures: none; white-space: pre;
+    padding: var(--spacing-f13); margin: 0; tab-size: 2; border: 0; overflow: hidden; height: 100%;
+  }
+  .lab-editor > pre { color: #94a3b8; text-align: right; background: #172635; width: 4.5em; padding-inline: var(--spacing-f8); max-height: clamp(14rem, 32vh, 26rem); }
+  .lab-editor div { height: clamp(14rem, 32vh, 26rem); }
+  .lab-editor textarea { position: absolute; inset: 0; width: 100%; overflow: auto; resize: none; color: transparent;
+    caret-color: white; background: transparent; outline: none; }
+  .portfolio-shell .lab-editor textarea::selection { color: transparent; background: #60a5fa55; }
+  .labs progress { border: 0; border-radius: 1rem; overflow: hidden; background: var(--surface-muted); }
+  .labs progress::-webkit-progress-bar { background: var(--surface-muted); }
+  .labs progress::-webkit-progress-value { background: var(--teal); }
+  .lab-editor .tok-keyword { color: #c4b5fd; }
+  .lab-editor :is(.tok-number, .tok-bool) { color: #fdba74; }
+  .lab-editor :is(.tok-string, .tok-string2) { color: #86efac; }
+  .lab-editor .tok-comment { color: #94a3b8; }
+  .lab-editor :is(.tok-definition, .tok-propertyName) { color: #7dd3fc; }
+  @container workspace (width >= 45rem) {
+    .lab-tracks { grid-template-columns: 1.4fr 1.1fr 1fr; }
+    .lab-row { grid-template-columns: 2fr 1fr 1fr auto; padding: var(--spacing-f21); }
+    .lab-row > :first-child, .lab-row > :last-child { grid-area: auto; }
+  }
+  @container workspace (width >= 53rem) {
+    .lab-workspace { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+  }
+}

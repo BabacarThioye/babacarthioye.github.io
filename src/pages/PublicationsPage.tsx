@@ -1,5 +1,5 @@
 import { Fragment, useState } from 'react'
-import { ArrowUpRight, Check, Copy, Quote } from 'lucide-react'
+import { ArrowUpRight, Check, Copy, Download, Quote } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { publications, midandro, type Publication } from '../data/portfolio'
@@ -24,10 +24,16 @@ function CitePaper({ paper }: { paper: Publication }) {
     <details className="citation" onToggle={event => { if (!event.currentTarget.open) setStatus('copyBib') }}>
       <summary>{t('content.cite')} · BibTeX</summary>
       <pre><code>{reference}</code></pre>
-      <button type="button" className="text-link" onClick={copyReference}>
-        {status === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-        <span aria-live="polite">{t('content.' + status)}</span>
-      </button>
+      <div className="flex flex-wrap gap-x-f21">
+        <button type="button" className="text-link" onClick={copyReference}>
+          {status === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          <span aria-live="polite">{t('content.' + status)}</span>
+        </button>
+        <a className="text-link" href={'data:application/x-bibtex;charset=utf-8,' + encodeURIComponent(reference)}
+          download={paper.url.split('/').pop() + '.bib'}>
+          <Download size={16} aria-hidden="true" />{t('content.downloadBib')}
+        </a>
+      </div>
     </details>
   )
 }
@@ -40,7 +46,7 @@ export default function PublicationsPage() {
       {publications.map(paper => (
         <article className="publication-card" key={paper.url}>
           <span>{paper.type[language]} · {dates.format(new Date(paper.published))}</span>
-          <h3 lang="en">{paper.title}</h3>
+          <h2 lang="en">{paper.title}</h2>
           <p className="publication-authors">
             {paper.authors.map((name, index) => (
               <Fragment key={name}>

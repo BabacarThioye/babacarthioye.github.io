@@ -33,15 +33,13 @@ jobs:
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - run: npm ci --ignore-scripts
       - run: npm audit --audit-level=high
+      - run: npm run lint
       - run: npm test
       - run: npm run build
         env:
           # Public Apps Script /exec URL only. Never put credentials in GitHub Variables.
           VITE_BOOKING_API_URL: ${{ vars.VITE_BOOKING_API_URL }}
-      # Lets the React router render a route reached directly on GitHub Pages.
-      - run: |
-          cp dist/index.html dist/404.html
-          touch dist/.nojekyll
+      - run: test -s dist/404.html && test -s dist/sitemap.xml
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
         with:
           path: dist

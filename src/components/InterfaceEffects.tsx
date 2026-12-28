@@ -6,87 +6,94 @@ const revealSelector = '.institutional-overview, .metrics-section, .presentation
 const tiltSelector = '.area-card, .work-card, .service-card, .publication-card, .recognition-card, .metric-card'
 const magneticSelector = '.primary-button, .toolbar-button, .back-to-top'
 
-export function InterfaceEffects({ routeKey }: { routeKey: string }) {
+export function InterfaceEffects() {
   const { t } = useTranslation()
   const [showBackToTop, setShowBackToTop] = useState(false)
 
   useEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const finePointer = window.matchMedia('(pointer: fine)')
-    if (reducedMotion.matches) return
-
-    const revealItems = Array.from(document.querySelectorAll<HTMLElement>(revealSelector))
-    const observer = new IntersectionObserver(
-      (entries) => entries.forEach((entry) => {
-        if (!entry.isIntersecting) return
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+    const pointer = matchMedia('(pointer: fine)')
+    const root = document.documentElement
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
         entry.target.classList.add('is-revealed')
-        observer.unobserve(entry.target)
-      }),
-      { threshold: 0 },
-    )
-    revealItems.forEach((item) => observer.observe(item))
-
-    if (!finePointer.matches) return () => observer.disconnect()
-
+        reveal.unobserve(entry.target)
+      }
+    })
+    function watch(node: Element) {
+      if (node.matches(revealSelector)) reveal.observe(node)
+      node.querySelectorAll(revealSelector).forEach(item => reveal.observe(item))
+    }
+    const changes = new MutationObserver(records => {
+      for (const record of records) {
+        record.addedNodes.forEach(node => { if (node instanceof Element) watch(node) })
+        record.removedNodes.forEach(node => {
+          if (!(node instanceof Element)) return
+          reveal.unobserve(node)
+          node.querySelectorAll(revealSelector).forEach(item => reveal.unobserve(item))
+        })
+      }
+    })
     let frame = 0
-    const onPointerMove = (event: PointerEvent) => {
+    let active: HTMLElement | null = null
+    function reset() {
+      cancelAnimationFrame(frame)
+      active?.classList.remove('is-tilting')
+      active?.style.removeProperty('--tilt-transform')
+      active?.style.removeProperty('transform')
+      active = null
+    }
+    function move(event: PointerEvent) {
+      if (event.pointerType === 'touch' || !(event.target instanceof Element)) return
+      const next = event.target.closest<HTMLElement>(tiltSelector + ', ' + magneticSelector)
+      if (next !== active) reset()
+      active = next
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        document.documentElement.style.setProperty('--cursor-x', `${event.clientX}px`)
-        document.documentElement.style.setProperty('--cursor-y', `${event.clientY}px`)
-        document.documentElement.classList.add('has-custom-cursor')
+        root.style.setProperty('--cursor-x', event.clientX + 'px')
+        root.style.setProperty('--cursor-y', event.clientY + 'px')
+        root.classList.add('has-custom-cursor')
+        if (!active) return
+        const rect = active.getBoundingClientRect()
+        const x = event.clientX - rect.left - rect.width / 2
+        const y = event.clientY - rect.top - rect.height / 2
+        if (active.matches(magneticSelector)) {
+          active.style.transform = `translate(${x * 0.16}px, ${y * 0.16}px)`
+        } else {
+          active.style.setProperty('--tilt-transform',
+            `perspective(800px) rotateX(${-5 * y / rect.height}deg) rotateY(${5 * x / rect.width}deg) translateY(-3px)`)
+          active.classList.add('is-tilting')
+        }
       })
     }
-    window.addEventListener('pointermove', onPointerMove, { passive: true })
-
-    const tiltCards = Array.from(document.querySelectorAll<HTMLElement>(tiltSelector))
-    const onTilt = (event: PointerEvent) => {
-      const card = event.currentTarget as HTMLElement
-      const rect = card.getBoundingClientRect()
-      const rotateX = ((event.clientY - rect.top) / rect.height - 0.5) * -5
-      const rotateY = ((event.clientX - rect.left) / rect.width - 0.5) * 5
-      card.style.setProperty('--tilt-transform', `perspective(800px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-3px)`)
-      card.classList.add('is-tilting')
+    function stop() {
+      reset()
+      reveal.disconnect()
+      changes.disconnect()
+      root.classList.remove('has-custom-cursor')
+      window.removeEventListener('pointermove', move)
+      root.removeEventListener('pointerleave', reset)
     }
-    const resetTilt = (event: PointerEvent) => {
-      const card = event.currentTarget as HTMLElement
-      card.classList.remove('is-tilting')
-      card.style.removeProperty('--tilt-transform')
+    function start() {
+      stop()
+      const main = document.querySelector('main')
+      if (reduced.matches || !main) return
+      watch(main)
+      changes.observe(main, { childList: true, subtree: true })
+      if (!pointer.matches) return
+      window.addEventListener('pointermove', move, { passive: true })
+      root.addEventListener('pointerleave', reset)
     }
-    tiltCards.forEach((card) => {
-      card.addEventListener('pointermove', onTilt)
-      card.addEventListener('pointerleave', resetTilt)
-    })
-
-    const magneticItems = Array.from(document.querySelectorAll<HTMLElement>(magneticSelector))
-    const onMagneticMove = (event: PointerEvent) => {
-      const element = event.currentTarget as HTMLElement
-      const rect = element.getBoundingClientRect()
-      const x = (event.clientX - rect.left - rect.width / 2) * 0.16
-      const y = (event.clientY - rect.top - rect.height / 2) * 0.16
-      element.style.transform = `translate(${x}px, ${y}px)`
-    }
-    const resetMagnetic = (event: PointerEvent) => { (event.currentTarget as HTMLElement).style.removeProperty('transform') }
-    magneticItems.forEach((item) => {
-      item.addEventListener('pointermove', onMagneticMove)
-      item.addEventListener('pointerleave', resetMagnetic)
-    })
-
+    start()
+    reduced.addEventListener('change', start)
+    pointer.addEventListener('change', start)
     return () => {
-      observer.disconnect()
-      cancelAnimationFrame(frame)
-      document.documentElement.classList.remove('has-custom-cursor')
-      window.removeEventListener('pointermove', onPointerMove)
-      tiltCards.forEach((card) => {
-        card.removeEventListener('pointermove', onTilt)
-        card.removeEventListener('pointerleave', resetTilt)
-      })
-      magneticItems.forEach((item) => {
-        item.removeEventListener('pointermove', onMagneticMove)
-        item.removeEventListener('pointerleave', resetMagnetic)
-      })
+      stop()
+      reduced.removeEventListener('change', start)
+      pointer.removeEventListener('change', start)
     }
-  }, [routeKey])
+  }, [])
 
   useEffect(() => {
     const onScroll = () => {

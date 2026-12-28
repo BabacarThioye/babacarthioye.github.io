@@ -1,4 +1,5 @@
-import { ShieldCheck } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { ArrowRight, ShieldCheck } from 'lucide-react'
 import { usePortfolio } from '../app/i18n'
 import { summerSchools } from '../data/teachingCourses'
 import { Timeline } from '../features/content/Timeline'
@@ -22,6 +23,9 @@ export default function TeachingPage() {
             </article>
           ))}
         </div>
+        <Link className="text-link mt-f13" to="/contacts?topic=teaching">
+          {copy.contactTopics.teaching} <ArrowRight size={15} aria-hidden="true" />
+        </Link>
       </section>
     </>
   )

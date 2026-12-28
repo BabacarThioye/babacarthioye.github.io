@@ -1,6 +1,6 @@
-import { useDeferredValue, useState } from 'react'
+import { useDeferredValue } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Search } from 'lucide-react'
+import { ArrowUpRight, RotateCcw, Search } from 'lucide-react'
 import { categories, organisationName, period, projects } from '../data/career'
 import { usePortfolio } from '../app/i18n'
 import { Technologies } from '../features/content/Brand'
@@ -11,9 +11,15 @@ function normalize(value: string) {
 
 export default function ProjectsPage() {
   const { language, copy } = usePortfolio()
-  const [query, setQuery] = useState('')
-  const deferredQuery = normalize(useDeferredValue(query))
   const [params, setParams] = useSearchParams()
+  const query = params.get('q')?.slice(0, 200) ?? ''
+  const deferredQuery = normalize(useDeferredValue(query))
+  function update(key: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    setParams(next, { replace: true })
+  }
   const selected = params.get('category')
   const category = selected && Object.hasOwn(categories, selected) ? selected : 'all'
   const filters = [['all', copy.all], ...Object.entries(categories).map(([id, name]) => [id, name[language]])]
@@ -35,23 +41,30 @@ export default function ProjectsPage() {
         <label>
           <span className="sr-only">{copy.search}</span>
           <Search size={16} aria-hidden="true" />
-          <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={copy.search} />
+          <input type="search" maxLength={200} value={query} onChange={event => update('q', event.target.value)} placeholder={copy.search} />
         </label>
         <div>
           {filters.map(([id, label]) => (
             <button type="button" className={category === id ? 'filter-active' : ''} aria-pressed={category === id}
-              onClick={() => setParams(id === 'all' ? {} : { category: id }, { replace: true })} key={id}>{label}</button>
+              onClick={() => update('category', id === 'all' ? '' : id)} key={id}>{label}</button>
           ))}
         </div>
       </div>
-      <p className="filter-status" aria-live="polite">
-        {visible.length ? visible.length + ' / ' + projects.length + ' ' + copy.projects[0].toLowerCase() : copy.noResults}
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-x-f13 mt-f8 min-h-11">
+        <p className="filter-status" role="status">
+          {visible.length ? visible.length + ' / ' + projects.length + ' ' + copy.projects[0].toLowerCase() : copy.noResults}
+        </p>
+        {(query || selected) && (
+          <button type="button" className="text-link" onClick={() => setParams({}, { replace: true })}>
+            <RotateCcw size={15} aria-hidden="true" />{copy.reset}
+          </button>
+        )}
+      </div>
       <div className="work-grid">
         {visible.map(item => (
           <article className="work-card flex flex-col" key={item.org + item.start}>
             <span>{categories[item.project.category][language]} · {period(item, language)}</span>
-            <h3>{item.project.title[language]}</h3>
+            <h2>{item.project.title[language]}</h2>
             <strong className="mb-f13 text-sm text-(--ink-soft)">{item.project.category === 'platforms' ? item.title[language] : organisationName(item.org, language)}</strong>
             <p>{item.description[language]}</p>
             {(item.stack.length > 0 || item.project.url) && <footer className="mt-auto pt-f21">

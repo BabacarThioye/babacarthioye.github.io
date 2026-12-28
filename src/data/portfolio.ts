@@ -31,10 +31,15 @@ export const profile = {
   ],
   githubUrl: 'https://github.com/babacarThioye',
   linkedInUrl: 'https://lu.linkedin.com/in/babacar-thioye',
+  academicProfiles: { 'Google Scholar': '', ORCID: '' },
 }
 
 export const researchAreas = [
   { fr: ['Sécurité des applications de mobile money', 'Analyse et prévention des menaces qui affectent les applications de paiement mobile et les services financiers numériques.'], en: ['Mobile money application security', 'Analysing and preventing threats that affect mobile payment applications and digital financial services.'] },
+  {
+    en: ['Agentic AI and Mobile Money Security', 'How can an AI agent help with a mobile money transfer while keeping the sender in control of the recipient, amount and final approval?'],
+    fr: ['IA agentique et sécurité du mobile money', 'Comment un agent d’IA peut-il aider à effectuer un transfert de mobile money tout en laissant à l’expéditeur le choix du destinataire, du montant et la validation finale ?'],
+  },
   { fr: ['Analyse de sécurité des applications mobiles', 'Étude des comportements, des permissions et des mécanismes de protection des applications Android.'], en: ['Mobile application security analysis', 'Studying Android application behaviour, permissions, and protection mechanisms.'] },
   { fr: ['Cybersécurité pour le développement numérique', 'Recherche appliquée à l’intersection de la cybersécurité, des services financiers numériques et des priorités de développement en Afrique de l’Ouest.'], en: ['Cybersecurity for digital development', 'Applied research at the intersection of cybersecurity, digital financial services, and development priorities in West Africa.'] },
 ] as const
@@ -87,6 +92,7 @@ export const supervisedStudents: SupervisedStudent[] = []
 
 export const services = [
   {
+    topic: 'research',
     title: { en: 'Applied research', fr: 'Recherche appliquée' },
     description: {
       en: 'My research connects Android malware detection with the security of mobile financial services.',
@@ -95,6 +101,7 @@ export const services = [
     themes: { en: ['Mobile money', 'Android app analysis', 'Digital finance in Senegal'], fr: ['Mobile money', 'Analyse d’applications Android', 'Finance numérique au Sénégal'] },
   },
   {
+    topic: 'software',
     title: { en: 'Software engineering', fr: 'Ingénierie logicielle' },
     description: {
       en: 'My work on health and payment platforms covers API security, payment integration and deployment.',
@@ -103,6 +110,7 @@ export const services = [
     themes: { en: ['REST APIs', 'Payment gateways', 'CI/CD with Java and Angular'], fr: ['API REST', 'Passerelles de paiement', 'CI/CD avec Java et Angular'] },
   },
   {
+    topic: 'teaching',
     title: { en: 'Teaching and workshops', fr: 'Cours et ateliers' },
     description: {
       en: 'I draw on my university courses and two cybersecurity summer schools to teach programming and application security.',

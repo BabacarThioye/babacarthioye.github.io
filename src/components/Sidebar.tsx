@@ -1,10 +1,11 @@
+import { Fragment } from 'react'
 import { LayoutDashboard, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
 import { usePortfolio } from '../app/i18n'
 import { portfolioSections } from '../data/sections'
 
 const navigation = [
-  { id: 'overview', path: '/', icon: LayoutDashboard, preload: undefined },
+  { id: 'overview', group: 'brand', path: '/', icon: LayoutDashboard, preload: undefined },
   ...portfolioSections,
 ]
 
@@ -32,27 +33,18 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
       </div>
 
       <nav className="sidebar-navigation">
-        <span className="sidebar-caption">{t('brand')}</span>
-        {navigation.map(({ id, path, icon: Icon, preload }) => (
-          <NavLink
-            key={id}
-            to={path}
-            className={({ isActive }) =>
-              `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
-            }
-            onClick={onNavigate}
-            onMouseEnter={preload}
-            onFocus={preload}
-          >
-            <span className="sidebar-icon" aria-hidden="true"><Icon size={20} /></span>
-            <span>{pageTitle(id)}</span>
-          </NavLink>
+        {navigation.map(({ id, path, group, icon: Icon, preload }, index) => (
+          <Fragment key={id}>
+            {navigation[index - 1]?.group !== group && <span className="sidebar-caption">{t(group)}</span>}
+            <NavLink to={path} onClick={onNavigate} onMouseEnter={preload} onFocus={preload}
+              className={({ isActive }) => isActive ? 'sidebar-link sidebar-link-active' : 'sidebar-link'}>
+              <Icon size={19} aria-hidden="true" />
+              <span>{pageTitle(id)}</span>
+            </NavLink>
+          </Fragment>
         ))}
       </nav>
 
-      <div className="sidebar-footer">
-        <span className="sidebar-footer-note">© {new Date().getFullYear()}</span>
-      </div>
     </aside>
   )
 }
