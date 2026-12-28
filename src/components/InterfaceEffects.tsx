@@ -7,7 +7,7 @@ const tiltSelector = '.area-card, .work-card, .service-card, .publication-card, 
 const magneticSelector = '.primary-button, .toolbar-button, .back-to-top'
 
 export function InterfaceEffects({ routeKey }: { routeKey: string }) {
-  const { i18n } = useTranslation()
+  const { t } = useTranslation()
   const [showBackToTop, setShowBackToTop] = useState(false)
 
   useEffect(() => {
@@ -106,7 +106,7 @@ export function InterfaceEffects({ routeKey }: { routeKey: string }) {
   return <>
     <span className="cursor-spotlight" aria-hidden="true" />
     <span className="custom-cursor" aria-hidden="true" />
-    <button className={`back-to-top${showBackToTop ? ' back-to-top-visible' : ''}`} type="button" onClick={backToTop} tabIndex={showBackToTop ? 0 : -1} aria-label={i18n.resolvedLanguage === 'fr' ? 'Haut de page' : 'Back to top'}>
+    <button className={`back-to-top${showBackToTop ? ' back-to-top-visible' : ''}`} type="button" onClick={backToTop} tabIndex={showBackToTop ? 0 : -1} aria-label={t('backToTop')}>
       <ArrowUp size={18} aria-hidden="true" />
     </button>
   </>

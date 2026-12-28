@@ -1,28 +1,231 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, Globe2, ShieldCheck } from 'lucide-react'
-import { usePortfolioPreferences } from '../../app/preferences'
+import { usePortfolio } from '../../app/i18n'
 import { bookingConfig } from './config/bookingConfig'
 import { meetingTypes } from './config/meetingTypes'
 import { getAvailableSlots, submitBooking } from './services/bookingApi'
-import type { BookingRequest, MeetingType, TimeSlot } from './types/booking'
+import type { TimeSlot } from './types/booking'
 
 const labels = {
-  en: { eyebrow: 'Booking', title: 'Schedule a conversation', intro: 'Select a meeting type and an available time. A confirmed event is created immediately after the final availability check.', type: '1. Meeting type', date: '2. Date', time: '3. Time', details: '4. Your details', privacy: 'Your data is used only to arrange this meeting. Confirmation emails are sent when delivery succeeds.', selectDate: 'Select a date first', unavailable: 'Availability is not configured yet.', timezone: 'Your timezone', submit: 'Confirm meeting', confirming: 'Creating the confirmed calendar event', pending: 'Meeting confirmed', pendingText: 'Your meeting has been confirmed. Confirmation emails have been sent to both participants.', pendingWithoutEmail: 'Your meeting has been confirmed. Email delivery could not be confirmed; please keep this page’s confirmation as your reference.', consent: 'I consent to the processing of these details to arrange this meeting.', name: 'Full name', email: 'Email address', organization: 'Organization (optional)', subject: 'Meeting subject', description: 'What would you like to discuss?', back: 'Back', next: 'Next', slots: 'Available times', loading: 'Checking the calendar for available times', noSlots: 'No available time is currently returned for this date.', format: 'Video call or agreed format', review: 'Availability checked before confirmation', today: 'Today' },
-  fr: { eyebrow: 'Rendez-vous', title: 'Planifier un échange', intro: 'Choisissez un type de rendez-vous et un créneau disponible. Un événement confirmé est créé après la vérification finale de disponibilité.', type: '1. Type de rendez-vous', date: '2. Date', time: '3. Heure', details: '4. Vos coordonnées', privacy: 'Vos données sont utilisées uniquement pour organiser ce rendez-vous. Des e-mails de confirmation sont envoyés lorsque leur envoi aboutit.', selectDate: 'Sélectionnez d’abord une date', unavailable: 'Le service de disponibilité n’est pas encore configuré.', timezone: 'Votre fuseau horaire', submit: 'Confirmer le rendez-vous', confirming: 'Création de l’événement confirmé dans le calendrier', pending: 'Rendez-vous confirmé', pendingText: 'Votre rendez-vous est confirmé. Des e-mails de confirmation ont été envoyés aux deux participants.', pendingWithoutEmail: 'Votre rendez-vous est confirmé. L’envoi des e-mails n’a pas pu être confirmé ; conservez cette confirmation comme référence.', consent: 'J’accepte le traitement de ces informations afin d’organiser ce rendez-vous.', name: 'Nom complet', email: 'Adresse e-mail', organization: 'Organisation (facultatif)', subject: 'Objet du rendez-vous', description: 'De quoi souhaitez-vous discuter ?', back: 'Retour', next: 'Suivant', slots: 'Créneaux disponibles', loading: 'Vérification du calendrier pour trouver les créneaux libres', noSlots: 'Aucun créneau disponible n’est actuellement renvoyé pour cette date.', format: 'Visioconférence ou format convenu', review: 'Disponibilité vérifiée avant confirmation', today: 'Aujourd’hui' },
+  en: {
+    title: 'Schedule a conversation',
+    intro: 'Select a meeting type and an available time. A confirmed event is created immediately after the final availability check.',
+    type: '1. Meeting type',
+    date: '2. Date', time: '3. Time', details: '4. Your details',
+    privacy: 'Your data is used only to arrange this meeting. Confirmation emails are sent when delivery succeeds.',
+    selectDate: 'Select a date first', unavailable: 'Availability is not configured yet.',
+    submit: 'Confirm meeting', confirming: 'Creating the confirmed calendar event',
+    pending: 'Meeting confirmed',
+    pendingText: 'Your meeting has been confirmed. Confirmation emails have been sent to both participants.',
+    pendingWithoutEmail: 'Your meeting has been confirmed. Email delivery could not be confirmed; please keep this page’s confirmation as your reference.',
+    consent: 'I consent to the processing of these details to arrange this meeting.',
+    name: 'Full name', email: 'Email address', organization: 'Organization (optional)',
+    subject: 'Meeting subject', description: 'What would you like to discuss?',
+    back: 'Back', next: 'Next',
+    loading: 'Checking the calendar for available times',
+    noSlots: 'No available time is currently returned for this date.',
+    format: 'Video call or agreed format',
+    review: 'Availability checked before confirmation',
+  },
+  fr: {
+    title: 'Planifier un échange',
+    intro: 'Choisissez un type de rendez-vous et un créneau disponible. Un événement confirmé est créé après la vérification finale de disponibilité.',
+    type: '1. Type de rendez-vous',
+    date: '2. Date', time: '3. Heure', details: '4. Vos coordonnées',
+    privacy: 'Vos données sont utilisées uniquement pour organiser ce rendez-vous. Des e-mails de confirmation sont envoyés lorsque leur envoi aboutit.',
+    selectDate: 'Sélectionnez d’abord une date', unavailable: 'Le service de disponibilité n’est pas encore configuré.',
+    submit: 'Confirmer le rendez-vous', confirming: 'Création de l’événement confirmé dans le calendrier',
+    pending: 'Rendez-vous confirmé',
+    pendingText: 'Votre rendez-vous est confirmé. Des e-mails de confirmation ont été envoyés aux deux participants.',
+    pendingWithoutEmail: 'Votre rendez-vous est confirmé. L’envoi des e-mails n’a pas pu être confirmé ; conservez cette confirmation comme référence.',
+    consent: 'J’accepte le traitement de ces informations afin d’organiser ce rendez-vous.',
+    name: 'Nom complet', email: 'Adresse e-mail', organization: 'Organisation (facultatif)',
+    subject: 'Objet du rendez-vous', description: 'De quoi souhaitez-vous discuter ?',
+    back: 'Retour', next: 'Suivant',
+    loading: 'Vérification du calendrier pour trouver les créneaux libres',
+    noSlots: 'Aucun créneau disponible n’est actuellement renvoyé pour cette date.',
+    format: 'Visioconférence ou format convenu',
+    review: 'Disponibilité vérifiée avant confirmation',
+  },
 } as const
 
-function localDate(value: Date) { return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}-${String(value.getDate()).padStart(2, '0')}` }
-function getMonthDays(month: Date) { const first = new Date(month.getFullYear(), month.getMonth(), 1); const start = (first.getDay() + 6) % 7; const total = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate(); return { start, total } }
+const meetings = meetingTypes.filter(item => item.enabled)
+const fields = [
+  { name: 'name', maxLength: 100 },
+  { name: 'email', maxLength: 254 },
+  { name: 'organization', maxLength: 120 },
+  { name: 'subject', maxLength: 160 },
+] as const
 
-export function BookingPage() {
-  const { language } = usePortfolioPreferences(); const t = labels[language]
+function localDate(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+}
+
+function Calendar({ date, select }: { date: string; select: (date: string) => void }) {
+  const { language } = usePortfolio()
+  const t = labels[language]
+  const [now] = useState(() => new Date())
+  const [month, setMonth] = useState(now)
+  const day = (number: number, offset = 0) => new Date(month.getFullYear(), month.getMonth() + offset, number)
+  const start = (day(1).getDay() + 6) % 7
+  const total = day(0, 1).getDate()
+  const today = localDate(now)
+  const latest = localDate(new Date(now.getTime() + bookingConfig.maximumBookingDays * 86400000))
+  const weekdays = language === 'fr' ? 'LMMJVSD' : 'MTWTFSS'
+
+  return (
+    <fieldset>
+      <legend>{t.date}</legend>
+      <div className="calendar">
+        <div className="calendar-header">
+          <button type="button" onClick={() => setMonth(day(1, -1))} aria-label={t.back}><ArrowLeft size={18} /></button>
+          <strong>{month.toLocaleDateString(language, { month: 'long', year: 'numeric' })}</strong>
+          <button type="button" onClick={() => setMonth(day(1, 1))} aria-label={t.next}><ArrowRight size={18} /></button>
+        </div>
+        <div className="calendar-grid" aria-label={t.date}>
+          {Array.from(weekdays, (letter, i) => <span key={i}>{letter}</span>)}
+          {Array.from({ length: start }, (_, i) => <i key={i} />)}
+          {Array.from({ length: total }, (_, i) => {
+            const value = localDate(day(i + 1))
+            return (
+              <button type="button" key={value} disabled={value < today || value > latest}
+                aria-pressed={date === value} className={date === value ? 'calendar-selected' : ''}
+                onClick={() => select(value)}>{i + 1}</button>
+            )
+          })}
+        </div>
+      </div>
+    </fieldset>
+  )
+}
+
+export default function BookingPage() {
+  const { language, t: translate } = usePortfolio()
+  const t = labels[language]
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || bookingConfig.ownerTimezone
-  const [type, setType] = useState<MeetingType | undefined>(meetingTypes.find((item) => item.enabled))
-  const [month, setMonth] = useState(() => new Date()); const [date, setDate] = useState(''); const [slot, setSlot] = useState<TimeSlot | undefined>(); const [slots, setSlots] = useState<TimeSlot[]>([]); const [loading, setLoading] = useState(false); const [isSubmitting, setIsSubmitting] = useState(false); const [notice, setNotice] = useState(''); const [submitted, setSubmitted] = useState<false | 'email-sent' | 'email-unconfirmed'>(false)
-  const [bookingBounds] = useState(() => { const current = new Date(); return { today: localDate(current), latest: localDate(new Date(current.getTime() + bookingConfig.maximumBookingDays * 86400000)) } }); const { start, total } = getMonthDays(month)
-  const days = Array.from({ length: total }, (_, index) => { const value = localDate(new Date(month.getFullYear(), month.getMonth(), index + 1)); return { number: index + 1, value, disabled: value < bookingBounds.today || value > bookingBounds.latest } })
-  async function selectDate(value: string) { if (!type) return; setDate(value); setSlot(undefined); setLoading(true); setNotice(''); const result = await getAvailableSlots(value, type.id, timezone); setSlots(result.data ?? []); if (!result.success) setNotice(result.error?.code === 'BOOKING_NOT_CONFIGURED' ? t.unavailable : result.error?.message ?? t.noSlots); setLoading(false) }
-  async function onSubmit(event: FormEvent<HTMLFormElement>) { event.preventDefault(); if (!type || !date || !slot || isSubmitting) return; const form = new FormData(event.currentTarget); const request: BookingRequest = { meetingTypeId: type.id, date, start: slot.start, timezone, name: String(form.get('name')), email: String(form.get('email')), organization: String(form.get('organization') || ''), subject: String(form.get('subject')), description: String(form.get('description')), language, consent: form.get('consent') === 'on', website: String(form.get('website') || ''), idempotencyKey: crypto.randomUUID() }; setIsSubmitting(true); const result = await submitBooking(request); if (result.success) setSubmitted(result.data?.notificationsSent !== false ? 'email-sent' : 'email-unconfirmed'); else setNotice(result.error?.message ?? t.unavailable); setIsSubmitting(false) }
-  if (submitted) return <article className="booking-page"><section className="booking-success"><Check size={32}/><h2>{t.pending}</h2><p>{submitted === 'email-sent' ? t.pendingText : t.pendingWithoutEmail}</p></section></article>
-  return <article className="booking-page"><header className="booking-heading"><p className="page-eyebrow"><CalendarDays size={16}/>{t.eyebrow}</p><h2>{t.title}</h2><p>{t.intro}</p></header><div className="booking-layout"><aside className="booking-info"><div className="booking-avatar" aria-hidden="true">BT</div><h3>Babacar Thioye</h3><p>{language === 'fr' ? 'Doctorant · Cybersécurité et ingénierie logicielle' : 'PhD Researcher · Cybersecurity & Software Engineering'}</p><dl><div><dt><Clock3 size={16}/></dt><dd>{type?.durationMinutes ?? 0} min</dd></div><div><dt><Globe2 size={16}/></dt><dd>{timezone}</dd></div><div><dt><ShieldCheck size={16}/></dt><dd>{t.review}</dd></div></dl><p className="booking-format">{t.format}</p></aside><form className="booking-form" onSubmit={onSubmit}><fieldset><legend>{t.type}</legend><div className="meeting-type-list">{meetingTypes.filter((item) => item.enabled).map((item) => <label className={type?.id === item.id ? 'meeting-type selected' : 'meeting-type'} key={item.id}><input type="radio" name="meeting-type" checked={type?.id === item.id} onChange={() => { setType(item); setDate(''); setSlot(undefined); setSlots([]); setNotice('') }} /><span><strong>{item.title[language]}</strong><small>{item.description[language]}</small></span><b>{item.durationMinutes} min</b></label>)}</div></fieldset><fieldset><legend>{t.date}</legend><div className="calendar"><div className="calendar-header"><button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label={t.back}><ArrowLeft size={18}/></button><strong>{month.toLocaleDateString(language, { month: 'long', year: 'numeric' })}</strong><button type="button" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label={t.next}><ArrowRight size={18}/></button></div><div className="calendar-grid" aria-label={t.date}>{(language === 'fr' ? ['L','M','M','J','V','S','D'] : ['M','T','W','T','F','S','S']).map((day, index) => <span key={`${day}-${index}`}>{day}</span>)}{Array.from({ length: start }).map((_, index) => <i key={index}/>)}{days.map((day) => <button type="button" key={day.value} disabled={day.disabled} aria-pressed={date === day.value} className={date === day.value ? 'calendar-selected' : ''} onClick={() => selectDate(day.value)}>{day.number}</button>)}</div></div></fieldset><fieldset><legend>{t.time}</legend>{!date ? <p className="booking-empty">{t.selectDate}</p> : loading ? <div className="booking-slot-skeleton" aria-live="polite"><p>{t.loading}</p><i/><i/><i/></div> : <div className="slot-list">{slots.map((item) => <button type="button" className={slot?.start === item.start ? 'slot-selected' : ''} onClick={() => setSlot(item)} key={item.start}>{new Date(item.start).toLocaleTimeString(language, { timeZone: timezone, hour: '2-digit', minute: '2-digit' })}</button>)}{!slots.length && <p className="booking-empty">{notice || t.noSlots}</p>}</div>}</fieldset><fieldset disabled={!slot || isSubmitting}><legend>{t.details}</legend><label>{t.name}<input name="name" required maxLength={100}/></label><label>{t.email}<input name="email" type="email" required maxLength={254}/></label><label>{t.organization}<input name="organization" maxLength={120}/></label><label>{t.subject}<input name="subject" required maxLength={160}/></label><label className="booking-full">{t.description}<textarea name="description" required maxLength={2000} rows={5}/></label><label className="honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off"/></label><label className="booking-consent"><input name="consent" type="checkbox" required/>{t.consent}</label></fieldset><p className="booking-privacy"><ShieldCheck size={16}/>{t.privacy}</p>{notice && slot && <p className="booking-error" role="alert">{notice}</p>}{isSubmitting && <div className="booking-progress" role="status"><span>{t.confirming}</span><i /></div>}<button className="primary-button" type="submit" disabled={!slot || isSubmitting}>{isSubmitting ? t.confirming : t.submit}<ArrowRight size={16}/></button></form></div></article>
+  const [type, setType] = useState(meetings[0])
+  const [date, setDate] = useState('')
+  const [slot, setSlot] = useState<TimeSlot>()
+  const [slots, setSlots] = useState<TimeSlot[]>([])
+  const [loading, setLoading] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [notice, setNotice] = useState('')
+  const [submitted, setSubmitted] = useState<'email-sent' | 'email-unconfirmed'>()
+  const disabled = !slot || isSubmitting
+  const availabilityRequest = useRef(0)
+
+  async function selectDate(value: string) {
+    const request = ++availabilityRequest.current
+    setDate(value)
+    setSlot(undefined)
+    setNotice('')
+    setSlots([])
+    if (!type || !value) return
+    setLoading(true)
+    const result = await getAvailableSlots(value, type.id, timezone)
+    if (request !== availabilityRequest.current) return
+    setSlots(result.data ?? [])
+    if (!result.success) {
+      setNotice(result.error?.code === 'BOOKING_NOT_CONFIGURED' ? t.unavailable : result.error?.message ?? t.noSlots)
+    }
+    setLoading(false)
+  }
+
+  async function onSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!type || !date || !slot || isSubmitting) return
+    const form = new FormData(event.currentTarget)
+    const value = (key: string) => String(form.get(key) ?? '')
+    setIsSubmitting(true)
+    const result = await submitBooking({
+      meetingTypeId: type.id, date, start: slot.start, timezone, language,
+      name: value('name'), email: value('email'), organization: value('organization'),
+      subject: value('subject'), description: value('description'), website: value('website'),
+      consent: value('consent') === 'on', idempotencyKey: crypto.randomUUID(),
+    })
+    if (result.success) setSubmitted(result.data?.notificationsSent === false ? 'email-unconfirmed' : 'email-sent')
+    else setNotice(result.error?.message ?? t.unavailable)
+    setIsSubmitting(false)
+  }
+
+  if (submitted) return (
+    <article className="booking-page">
+      <section className="booking-success">
+        <Check size={32} /><h2>{t.pending}</h2>
+        <p>{submitted === 'email-sent' ? t.pendingText : t.pendingWithoutEmail}</p>
+      </section>
+    </article>
+  )
+
+  return (
+    <article className="booking-page">
+      <header className="booking-heading">
+        <p className="page-eyebrow"><CalendarDays size={16} />{translate('booking')}</p>
+        <h2>{t.title}</h2><p>{t.intro}</p>
+      </header>
+      <div className="booking-layout">
+        <aside className="booking-info">
+          <div className="booking-avatar" aria-hidden="true">BT</div>
+          <h3>Babacar Thioye</h3>
+          <p>{language === 'fr' ? 'Doctorant · Cybersécurité et ingénierie logicielle' : 'PhD Researcher · Cybersecurity & Software Engineering'}</p>
+          <dl>
+            <div><dt><Clock3 size={16} /></dt><dd>{type?.durationMinutes ?? 0} min</dd></div>
+            <div><dt><Globe2 size={16} /></dt><dd>{timezone}</dd></div>
+            <div><dt><ShieldCheck size={16} /></dt><dd>{t.review}</dd></div>
+          </dl>
+          <p className="booking-format">{t.format}</p>
+        </aside>
+        <form className="booking-form" onSubmit={onSubmit}>
+          <fieldset>
+            <legend>{t.type}</legend>
+            <div className="meeting-type-list">
+              {meetings.map(item => (
+                <label className={type === item ? 'meeting-type selected' : 'meeting-type'} key={item.id}>
+                  <input type="radio" name="meeting-type" checked={type === item}
+                    onChange={() => { setType(item); void selectDate('') }} />
+                  <span><strong>{item.title[language]}</strong><small>{item.description[language]}</small></span>
+                  <b>{item.durationMinutes} min</b>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <Calendar date={date} select={selectDate} />
+          <fieldset>
+            <legend>{t.time}</legend>
+            {!date ? <p className="booking-empty">{t.selectDate}</p> : loading ? (
+              <div className="booking-slot-skeleton" aria-live="polite"><p>{t.loading}</p><i /><i /><i /></div>
+            ) : (
+              <div className="slot-list">
+                {slots.map(item => (
+                  <button type="button" key={item.start} onClick={() => setSlot(item)}
+                    className={slot?.start === item.start ? 'slot-selected' : ''}>
+                    {new Date(item.start).toLocaleTimeString(language, { timeZone: timezone, hour: '2-digit', minute: '2-digit' })}
+                  </button>
+                ))}
+                {!slots.length && <p className="booking-empty">{notice || t.noSlots}</p>}
+              </div>
+            )}
+          </fieldset>
+          <fieldset disabled={disabled}>
+            <legend>{t.details}</legend>
+            {fields.map(({ name, maxLength }) => (
+              <label key={name}>{t[name]}
+                <input name={name} type={name === 'email' ? 'email' : 'text'} required={name !== 'organization'} maxLength={maxLength} />
+              </label>
+            ))}
+            <label className="booking-full">{t.description}<textarea name="description" required maxLength={2000} rows={5} /></label>
+            <label className="honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+            <label className="booking-consent"><input name="consent" type="checkbox" required />{t.consent}</label>
+          </fieldset>
+          <p className="booking-privacy"><ShieldCheck size={16} />{t.privacy}</p>
+          {notice && slot && <p className="booking-error" role="alert">{notice}</p>}
+          {isSubmitting && <div className="booking-progress" role="status"><span>{t.confirming}</span><i /></div>}
+          <button className="primary-button" type="submit" disabled={disabled}>
+            {isSubmitting ? t.confirming : t.submit}<ArrowRight size={16} />
+          </button>
+        </form>
+      </div>
+    </article>
+  )
 }

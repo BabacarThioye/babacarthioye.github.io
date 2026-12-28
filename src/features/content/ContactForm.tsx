@@ -1,12 +1,11 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { Send } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
+import { usePortfolio } from '../../app/i18n'
 import { appsScriptEndpoint } from '../../lib/appsScript'
 import { sendContact, type ContactStatus } from './contactApi'
-import type { ContentCopy } from './pageCopy'
 
-export function ContactForm({ copy }: { copy: ContentCopy }) {
-  const { t } = useTranslation()
+export function ContactForm() {
+  const { t, copy } = usePortfolio()
   const [status, setStatus] = useState<ContactStatus>(appsScriptEndpoint ? 'idle' : 'unavailable')
   const requestId = useRef<string | null>(null)
   const pending = useRef(false)

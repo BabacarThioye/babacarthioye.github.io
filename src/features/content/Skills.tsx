@@ -1,5 +1,4 @@
-import { useTranslation } from 'react-i18next'
-import { usePortfolioPreferences } from '../../app/preferences'
+import { usePortfolio } from '../../app/i18n'
 import { Technologies } from './Brand'
 
 const groups = [
@@ -12,8 +11,7 @@ const groups = [
 ]
 
 export function Skills() {
-  const { language } = usePortfolioPreferences()
-  const { t } = useTranslation()
+  const { t, language } = usePortfolio()
   return (
     <section aria-labelledby="skills-title">
       <h2 id="skills-title">{t('content.skillsTitle')}</h2>

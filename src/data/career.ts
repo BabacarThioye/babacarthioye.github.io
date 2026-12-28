@@ -1,5 +1,5 @@
-import type { Language } from '../app/types'
-import { profile, midandro, type LocalizedText } from './portfolio'
+import type { Language, LocalizedText } from '../app/types'
+import { profile, midandro } from './portfolio'
 
 const text = (en: string, fr: string): LocalizedText => ({ en, fr })
 

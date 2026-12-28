@@ -1,5 +1,6 @@
 import i18n from 'i18next'
-import { initReactI18next } from 'react-i18next'
+import { initReactI18next, useTranslation } from 'react-i18next'
+import type { Language } from './types'
 import { translations } from './translations'
 import { pageCopy } from '../features/content/pageCopy'
 import { contactCopy } from '../features/content/contactCopy'
@@ -17,4 +18,10 @@ void i18n.use(initReactI18next).init({
   returnNull: false,
 })
 
-export default i18n
+export function usePortfolio() {
+  const { t, i18n } = useTranslation()
+  const language: Language = i18n.resolvedLanguage === 'fr' ? 'fr' : 'en'
+  const copy = pageCopy[language]
+  const pageTitle = (id: string) => t([id, `content.${id}.0`])
+  return { t, i18n, language, copy, pageTitle }
+}

@@ -1,4 +1,4 @@
-export type LocalizedText = Record<'en' | 'fr', string>
+import type { LocalizedText } from '../app/types'
 
 export const profile = {
   email: 'babacar.thioye@uni.lu',
@@ -6,7 +6,6 @@ export const profile = {
     { label: { en: 'Luxembourg', fr: 'Luxembourg' }, number: '+352 621 397383', href: 'tel:+352621397383' },
     { label: { en: 'Senegal', fr: 'Sénégal' }, number: '+221 78 471 61 17', href: 'tel:+221784716117' },
   ],
-  institution: 'University of Luxembourg',
   institutionUrl: 'https://www.uni.lu/en/',
   centre: 'Interdisciplinary Centre for Security, Reliability and Trust (SnT)',
   centreUrl: 'https://www.uni.lu/snt-en/',

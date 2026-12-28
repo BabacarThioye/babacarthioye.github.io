@@ -1,11 +1,9 @@
 import { ArrowUpRight } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-import { usePortfolioPreferences } from '../../app/preferences'
+import { usePortfolio } from '../../app/i18n'
 import { profile } from '../../data/portfolio'
 
 export function AcademicTeam() {
-  const { language } = usePortfolioPreferences()
-  const { t } = useTranslation()
+  const { t, language } = usePortfolio()
   return (
     <section className="academic-team" aria-label={t('content.supervision')}>
       <h3>{t('content.supervision')}</h3>

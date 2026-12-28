@@ -1,5 +1,3 @@
-import type { SectionId } from '../../data/sections'
-
 const baseFr = {
   research: ['Mes recherches', 'J’étudie la sécurité des applications Android et les risques pour les utilisateurs de services de paiement mobile.'],
   projects: ['Projets', 'Une sélection de travaux en ingénierie logicielle, cybersécurité et recherche.'],
@@ -29,6 +27,10 @@ const baseEn = {
 export const pageCopy = {
   fr: {
     ...baseFr,
+    role: 'Doctorant en cybersécurité · CTO',
+    photoAlt: 'Portrait de Babacar Thioye',
+    programme: 'Programme doctoral',
+    cotutelle: 'Cotutelle académique',
     advisingSource: 'Voir ma fiche d’encadrement sur le site de Jordan Samhi',
     thesisLabel: 'Sujet de thèse',
     supervision: 'Encadrement de thèse',
@@ -60,7 +62,6 @@ export const pageCopy = {
     researchCalloutText: 'L’article Mid@ndro décrit comment un intergiciel aide à comprendre les permissions et le comportement des applications Android. Ma thèse prolonge ce travail sur la sécurité mobile dans le domaine des services financiers.',
     search: 'Rechercher un projet',
     all: 'Tous',
-    source: 'Voir la source',
     viewPublication: 'Voir la publication',
     collaboration: 'Discuter d’une collaboration',
     available: 'Disponible pour échanger',
@@ -79,10 +80,8 @@ export const pageCopy = {
     message: 'Message',
     messagePlaceholder: 'Décrivez brièvement le contexte et votre demande.',
     send: 'Envoyer le message',
-    projectsMetric: 'Projets',
     publicationsMetric_one: 'Publication',
     publicationsMetric_other: 'Publications',
-    studentsMetric: 'Étudiants encadrés',
     metricsTitle: 'Mon parcours en chiffres',
     activityLabel: 'Activité',
     presentationLabel: 'Présentation',
@@ -99,6 +98,10 @@ export const pageCopy = {
   },
   en: {
     ...baseEn,
+    role: 'PhD Researcher in Cybersecurity · CTO',
+    photoAlt: 'Portrait of Babacar Thioye',
+    programme: 'Doctoral programme',
+    cotutelle: 'Joint doctoral supervision',
     advisingSource: 'Jordan Samhi’s advising record',
     thesisLabel: 'PhD research topic',
     supervision: 'PhD supervision',
@@ -130,7 +133,6 @@ export const pageCopy = {
     researchCalloutText: 'The Mid@ndro paper describes how middleware can help users understand the permissions and behaviour of Android apps. My PhD extends this interest in mobile security to financial services.',
     search: 'Search projects',
     all: 'All',
-    source: 'View source',
     viewPublication: 'View publication',
     collaboration: 'Discuss a collaboration',
     available: 'Available for conversation',
@@ -149,10 +151,8 @@ export const pageCopy = {
     message: 'Message',
     messagePlaceholder: 'Briefly describe the context and your request.',
     send: 'Send message',
-    projectsMetric: 'Projects',
     publicationsMetric_one: 'Publication',
     publicationsMetric_other: 'Publications',
-    studentsMetric: 'Supervised students',
     metricsTitle: 'At a glance',
     activityLabel: 'Activity',
     presentationLabel: 'Profile',
@@ -168,9 +168,3 @@ export const pageCopy = {
     completed: 'Completed',
   },
 } as const
-
-export type ContentCopy = typeof pageCopy.en | typeof pageCopy.fr
-
-export function heading(copy: ContentCopy, page: SectionId): readonly [string, string] {
-  return copy[page] as readonly [string, string]
-}

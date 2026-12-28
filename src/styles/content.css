@@ -27,8 +27,7 @@
   border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--inset);
   --marker: var(--accent);
 }
-.metric-card:nth-child(2) { --marker: var(--teal); }
-.metric-card:nth-child(4) { --marker: var(--teal); }
+.metric-card:nth-child(even) { --marker: var(--teal); }
 .metric-card:nth-child(3) { --marker: var(--violet); }
 .metric-card svg {
   grid-area: 1 / 2; box-sizing: content-box; padding: var(--spacing-f8);
@@ -40,11 +39,10 @@
 .presentation-section { padding: var(--block); border-radius: var(--radius-card); background: var(--surface-muted); }
 .presentation-copy { display: grid; gap: var(--spacing-f13); margin-top: var(--spacing-f21); }
 .academic-context { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-f13); }
-.academic-context { margin-top: var(--spacing-f21); }
+.academic-context, .academic-team { margin-top: var(--spacing-f21); }
 .academic-context > div { background: var(--surface); border-radius: var(--radius-button); padding: var(--spacing-f13) var(--spacing-f21); }
 .academic-context > div > span { display: block; color: var(--muted); font-size: var(--small); }
 .academic-context a { display: flex; align-items: center; gap: var(--spacing-f8); min-height: var(--target); font-weight: 600; }
-.academic-team { margin-top: var(--spacing-f21); }
 .academic-team h3 { font-size: 1.125rem; }
 .academic-supervisors { margin-top: var(--spacing-f13); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-f13); }
 .academic-supervisors a {

@@ -1,8 +1,12 @@
 import { LayoutDashboard, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
+import { usePortfolio } from '../app/i18n'
 import { portfolioSections } from '../data/sections'
-import { preloadPage } from '../app/pageLoaders'
+
+const navigation = [
+  { id: 'overview', path: '/', icon: LayoutDashboard, preload: undefined },
+  ...portfolioSections,
+]
 
 interface SidebarProps {
   isOpen: boolean
@@ -10,7 +14,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
-  const { t } = useTranslation()
+  const { t, pageTitle } = usePortfolio()
 
   return (
     <aside id="main-navigation" className={`sidebar${isOpen ? ' sidebar-open' : ''}`} aria-label={t('navigationLabel')}>
@@ -29,32 +33,19 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
 
       <nav className="sidebar-navigation">
         <span className="sidebar-caption">{t('brand')}</span>
-        <NavLink
-          to="/"
-          className={({ isActive }) =>
-            `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
-          }
-          onClick={onNavigate}
-        >
-          <span className="sidebar-icon" aria-hidden="true">
-            <LayoutDashboard size={20} />
-          </span>
-          <span>{t('overview')}</span>
-        </NavLink>
-
-        {portfolioSections.map((section) => (
+        {navigation.map(({ id, path, icon: Icon, preload }) => (
           <NavLink
-            key={section.id}
-            to={section.path}
+            key={id}
+            to={path}
             className={({ isActive }) =>
               `sidebar-link${isActive ? ' sidebar-link-active' : ''}`
             }
             onClick={onNavigate}
-            onMouseEnter={() => preloadPage(section.path)}
-            onFocus={() => preloadPage(section.path)}
+            onMouseEnter={preload}
+            onFocus={preload}
           >
-            <span className="sidebar-icon" aria-hidden="true"><section.icon size={20} /></span>
-            <span>{t(section.id)}</span>
+            <span className="sidebar-icon" aria-hidden="true"><Icon size={20} /></span>
+            <span>{pageTitle(id)}</span>
           </NavLink>
         ))}
       </nav>

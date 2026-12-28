@@ -1,9 +1,9 @@
-export type BookingStatus = 'pending' | 'approved' | 'rejected' | 'cancelled' | 'expired'
+import type { Language, LocalizedText } from '../../../app/types'
 
 export interface MeetingType {
   id: string
-  title: Record<'en' | 'fr', string>
-  description: Record<'en' | 'fr', string>
+  title: LocalizedText
+  description: LocalizedText
   durationMinutes: number
   enabled: boolean
 }
@@ -23,7 +23,7 @@ export interface BookingRequest {
   organization?: string
   subject: string
   description: string
-  language: 'en' | 'fr'
+  language: Language
   consent: boolean
   website?: string
   idempotencyKey: string

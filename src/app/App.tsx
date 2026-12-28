@@ -1,27 +1,14 @@
-import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes, Link } from 'react-router-dom'
+import { lazy } from 'react'
+import { Link, Navigate, Route, Routes } from 'react-router-dom'
 import { PortfolioLayout } from '../components/PortfolioLayout'
+import { portfolioSections } from '../data/sections'
 import { OverviewPage } from '../pages/OverviewPage'
-import { useTranslation } from 'react-i18next'
-import { PageSkeleton } from '../components/PageSkeleton'
-import { pageLoaders } from './pageLoaders'
+import { usePortfolio } from './i18n'
 
-const ResearchPage = lazy(pageLoaders.research)
-const ProjectsPage = lazy(pageLoaders.projects)
-const PublicationsPage = lazy(pageLoaders.publications)
-const TeachingPage = lazy(pageLoaders.teaching)
-const ServicesPage = lazy(pageLoaders.services)
-const AwardsPage = lazy(pageLoaders.awards)
-const ExperiencesPage = lazy(pageLoaders.experiences)
-const EducationPage = lazy(pageLoaders.education)
-const ContactsPage = lazy(pageLoaders.contacts)
-const StudentsPage = lazy(pageLoaders.students)
-const BookingPage = lazy(pageLoaders.booking)
-
-function RouteSkeleton({ label }: { label: string }) { return <PageSkeleton label={label} /> }
+const BookingPage = lazy(() => import('../features/booking/BookingPage'))
 
 function NotFoundPage() {
-  const { t } = useTranslation()
+  const { t } = usePortfolio()
 
   return (
     <section className="not-found-page">
@@ -32,29 +19,19 @@ function NotFoundPage() {
   )
 }
 
-function PortfolioRoutes() {
-  const { t } = useTranslation()
+export default function App() {
   return (
     <Routes>
       <Route element={<PortfolioLayout />}>
         <Route index element={<OverviewPage />} />
+        {portfolioSections.map(({ path, Page }) => (
+          <Route key={path} path={path} element={<Page />} />
+        ))}
+        <Route path="/booking" element={<BookingPage />} />
         <Route path="/overview" element={<Navigate to="/" replace />} />
-        <Route path="/research" element={<Suspense fallback={<RouteSkeleton label={t('progress.research')} />}><ResearchPage /></Suspense>} />
-        <Route path="/projects" element={<Suspense fallback={<RouteSkeleton label={t('progress.projects')} />}><ProjectsPage /></Suspense>} />
-        <Route path="/publications" element={<Suspense fallback={<RouteSkeleton label={t('progress.publications')} />}><PublicationsPage /></Suspense>} />
-        <Route path="/teaching" element={<Suspense fallback={<RouteSkeleton label={t('progress.teaching')} />}><TeachingPage /></Suspense>} />
-        <Route path="/students" element={<Suspense fallback={<RouteSkeleton label={t('progress.students')} />}><StudentsPage /></Suspense>} />
-        <Route path="/services" element={<Suspense fallback={<RouteSkeleton label={t('progress.services')} />}><ServicesPage /></Suspense>} />
-        <Route path="/awards" element={<Suspense fallback={<RouteSkeleton label={t('progress.awards')} />}><AwardsPage /></Suspense>} />
-        <Route path="/experiences" element={<Suspense fallback={<RouteSkeleton label={t('progress.experiences')} />}><ExperiencesPage /></Suspense>} />
-        <Route path="/education" element={<Suspense fallback={<RouteSkeleton label={t('progress.education')} />}><EducationPage /></Suspense>} />
-        <Route path="/contacts" element={<Suspense fallback={<RouteSkeleton label={t('progress.contacts')} />}><ContactsPage /></Suspense>} />
         <Route path="/publication" element={<Navigate to="/publications" replace />} />
-        <Route path="/booking" element={<Suspense fallback={<RouteSkeleton label={t('progress.booking')} />}><BookingPage /></Suspense>} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
   )
 }
-
-export default PortfolioRoutes

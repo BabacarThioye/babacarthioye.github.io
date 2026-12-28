@@ -1,11 +1,11 @@
 import { education, experiences, organisationName, period, teaching } from '../../data/career'
-import { usePortfolioPreferences } from '../../app/preferences'
+import { usePortfolio } from '../../app/i18n'
 import { OrganisationMark, Technologies } from './Brand'
 
 const timelines = { education, experiences, teaching }
 
 export function Timeline({ kind }: { kind: keyof typeof timelines }) {
-  const { language } = usePortfolioPreferences()
+  const { language } = usePortfolio()
   return (
     <div className="timeline">
       {timelines[kind].map(item => (

@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, BookOpen, ChevronDown, GraduationCap, Presentation } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-import { usePortfolioPreferences } from '../../app/preferences'
+import { usePortfolio } from '../../app/i18n'
 import { midandro, profile } from '../../data/portfolio'
 import { teaching } from '../../data/career'
 
@@ -14,8 +13,7 @@ const highlights = [
 ].filter(item => item.date)
 
 export function Highlights() {
-  const { t } = useTranslation()
-  const { language } = usePortfolioPreferences()
+  const { t, language } = usePortfolio()
   const [expanded, setExpanded] = useState(false)
   const formatter = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   return (
