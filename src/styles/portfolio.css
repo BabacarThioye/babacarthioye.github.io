@@ -184,7 +184,7 @@
   display: inline-flex; align-items: center; gap: var(--spacing-f8); min-height: var(--target);
   color: var(--accent-strong); font-size: var(--small); font-weight: 600;
 }
-.page-content a:not(.metric-card, .primary-button, .contact-method, .contact-affiliation):hover {
+.page-content a:not(.metric-card, .primary-button):hover {
   text-decoration: underline; text-underline-offset: .2em;
 }
 @media (width < 64rem) {

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { ArrowUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-const revealSelector = '.institutional-overview, .metrics-section, .presentation-section, .area-card, .work-card, .service-card, .publication-card, .recognition-card, .contact-method, .contact-form-panel, .timeline-item, .booking-info, .booking-form'
+const revealSelector = '.institutional-overview, .metrics-section, .presentation-section, .area-card, .work-card, .service-card, .publication-card, .recognition-card, .contact-direct, .contact-form-panel, .timeline-item, .booking-info, .booking-form'
 const tiltSelector = '.area-card, .work-card, .service-card, .publication-card, .recognition-card, .metric-card'
 const magneticSelector = '.primary-button, .toolbar-button, .back-to-top'
 

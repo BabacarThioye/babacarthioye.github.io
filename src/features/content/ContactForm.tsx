@@ -75,8 +75,8 @@ export function ContactForm({ initialTopic }: { initialTopic: string }) {
         </label>
         <label className="full-width" htmlFor="contact-message">
           {copy.message}
-          <textarea id="contact-message" name="message" rows={6} maxLength={4000}
-            disabled={sending} required placeholder={copy.messagePlaceholder} />
+          <textarea id="contact-message" name="message" rows={4} maxLength={4000}
+            disabled={sending} required />
         </label>
         <input type="text" name="website" tabIndex={-1} autoComplete="off" hidden aria-hidden="true" />
         <button className="primary-button" type="submit" disabled={sending}>

@@ -95,19 +95,19 @@
 }
 
 /* Reusable collections */
-.work-grid, .area-grid, .service-grid, .students-grid, .skeleton-grid, .paired-grid, .contact-affiliation-grid {
+.work-grid, .area-grid, .service-grid, .students-grid, .skeleton-grid, .paired-grid {
   display: grid; gap: var(--gap); grid-template-columns: 1fr;
 }
-.paired-grid, .area-grid, .work-grid, .skeleton-grid, .contact-affiliation-grid { margin-top: var(--spacing-f21); }
+.paired-grid, .area-grid, .work-grid, .skeleton-grid { margin-top: var(--spacing-f21); }
 @container workspace (width >= 43rem) {
   .work-grid, .area-grid, .paired-grid, .students-grid, .skeleton-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .work-grid .work-card:only-child { grid-column: 1 / -1; }
 }
 @container workspace (width >= 62rem) {
-  .work-grid, .service-grid, .skeleton-grid, .contact-affiliation-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .work-grid, .service-grid, .skeleton-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .work-grid .work-card:first-child:nth-last-child(3n + 2) { grid-column: span 2; }
 }
-:where(.work-card, .area-card, .service-card, .publication-card, .student-card, .recognition-card, .empty-state, .research-callout, .paired-grid article, .contact-form-panel, .booking-form, .booking-info, .booking-success) {
+:where(.work-card, .area-card, .service-card, .publication-card, .student-card, .recognition-card, .empty-state, .research-callout, .paired-grid article, .booking-form, .booking-info, .booking-success) {
   padding: var(--inset); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card);
 }
 :is(.work-card, .area-card, .service-card, .student-card, .recognition-card, .publication-card) :is(h2,h3) { margin: var(--spacing-f13) 0 var(--spacing-f8); }
