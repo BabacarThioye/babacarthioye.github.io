@@ -24,15 +24,20 @@ never exposes credentials to the browser.
 
 ## Contact form
 
-For an existing deployment, update `Code.gs` and add `Contact.gs` in the
-same Apps Script project. Keep the existing `Config.gs` and `Validation.gs`
-helpers. Check that the `OWNER_EMAIL` script property contains the portfolio
+For an existing deployment, update **all** the `.gs` files and
+`appsscript.json` together. The validation and cache helpers are shared.
+Check that the `OWNER_EMAIL` script property contains the portfolio
 owner’s personal Gmail address. The second recipient is the university
 address in `Contact.gs`. The two addresses must be distinct.
 
 In **Deploy → Manage deployments**, edit the active web app, choose a new
 version and deploy. Keep the same deployment URL in `VITE_BOOKING_API_URL`.
-Publish the frontend after the new script version is active.
+Publish the frontend after the new script version is active. Retire any older
+public deployments. In Script Properties, review the legacy `last-submit:`
+and `idempotency:` keys. Once the old version is retired, run
+`clearLegacyBookingKeys_` once from the editor to remove just those keys.
+This deletes old email-based counters and retry records, leaving calendar
+events and configuration intact.
 
 The `contact` action sends one plain-text message to both mailboxes with the
 visitor’s address as Reply-To. It never schedules a meeting. A positive
@@ -45,8 +50,18 @@ hours. Cache entries can expire early. No message bodies are cached.
 
 The public endpoint confirms a booking immediately. In the same `LockService`
 critical section, it rechecks availability and creates the event. It then sends
-one confirmation e-mail to the owner and one to the visitor. A conflict returns
+one confirmation e-mail to the owner and one to the visitor if quota allows.
+The visitor sees a separate warning if delivery cannot be confirmed. A conflict returns
 `SLOT_UNAVAILABLE` and no event is created.
+
+Availability reuses busy intervals for up to 30 seconds. The final check always
+reads the calendar. Set the script and calendar time zones to Europe/Luxembourg.
+Private events keep visitor details in the calendar. Keep calendar access restricted.
+
+Booking and contact use separate 60-second sender limits, 5-second global
+cooldowns and six-hour retry records. Cached results are bound to the original
+submission. These limits are best effort since Google may evict cache entries
+early. The sender address is self-declared and does not prove identity.
 
 ## Operational limits
 

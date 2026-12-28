@@ -1,8 +1,8 @@
 # Babacar Thioye — Portfolio
 
 Portfolio bilingue (français/anglais) réalisé avec React, TypeScript, Vite,
-Tailwind CSS et Lucide React. Le contenu publiable est centralisé dans
-`src/data/`.
+Tailwind CSS et Lucide React. La [carte du projet](docs/cartographie.md) relie chaque page à ses données,
+ses composants, ses styles et ses tests.
 
 ## Développement
 
@@ -20,38 +20,11 @@ npm run build
 npm run preview
 ```
 
-## Pages
-
-- `/` — Vue d’ensemble
-- `/research` — Recherche
-- `/projects` — Projets
-- `/publications` — Publications
-- `/teaching` — Enseignement et écoles d’été
-- `/students` — Étudiants encadrés
-- `/services` — Collaborations
-- `/awards` — Financement doctoral
-- `/experiences` — Expériences
-- `/education` — Formation
-- `/contacts` — Contacts
-- `/booking` — Demande de rendez-vous et confirmation automatique
-
 ## Organisation du code
 
-- `src/app/` — routes, traductions et préférences globales
-- `src/components/` — mise en page et navigation latérale
-- `src/data/` — données factuelles et contenu publiable
-- `src/pages/` — pages du portfolio
-- `src/features/content/` — composants éditoriaux réutilisables
-- `src/features/booking/` — interface et client de réservation
-- `apps-script/` — service calendrier et e-mails séparé
-- `src/styles/` — styles de l’application
-
-Les traductions d’interface sont dans `src/app/translations.ts`, les textes de
-page dans `src/features/content/pageCopy.ts` et les chemins dans `src/data/sections.ts`.
-Les expériences et formations de `src/data/career.ts` alimentent les chronologies,
-les projets, les cours et les indicateurs. Une date de fin absente indique une
-activité en cours. Les écoles d’été sont dans `src/data/teachingCourses.ts`.
-Les publications, coordonnées et affiliations sont dans `src/data/portfolio.ts`.
+Pour une modification ciblée, consulter les [pages et routes](docs/cartographie.md#pages),
+les [données partagées](docs/cartographie.md#données), l’[interface bilingue](docs/cartographie.md#interface),
+les [formulaires](docs/cartographie.md#formulaires) ou les [tests et déploiements](docs/cartographie.md#livraison).
 
 ## Identité visuelle
 
@@ -83,10 +56,20 @@ La page `/booking` n’affiche jamais de faux créneaux. Son interface est prêt
 mais le service reste indisponible tant que `VITE_BOOKING_API_URL` n’est pas
 configuré lors du build. Le code Google Apps Script et les instructions de
 déploiement sont dans [`apps-script/README.md`](apps-script/README.md).
-La confirmation d’un créneau et la remise effective des e-mails sont affichées
-séparément. Après une modification des fichiers `apps-script/`, recopier le
-code dans le projet Apps Script puis créer une nouvelle version de déploiement :
-un déploiement GitHub Pages ne met pas Apps Script à jour.
+Le site distingue la confirmation du créneau de la prise en charge des e-mails
+par Google. Pour activer les correctifs, mettre à jour tous les fichiers
+`.gs` et le manifeste dans Apps Script, puis publier une nouvelle version.
+Suivre aussi la [procédure de nettoyage des anciennes clés](apps-script/README.md#contact-form).
+
+## Sécurité du déploiement
+
+Seule l’URL publique HTTPS `/exec` du déploiement Google Apps Script est
+attendue dans `VITE_BOOKING_API_URL`. Les valeurs `VITE_*` sont publiques.
+La compilation limite les connexions des formulaires à ce déploiement et
+au domaine de redirection de Google. Sans URL, les envois sont désactivés.
+GitHub Actions bloque la publication si les tests échouent ou si
+`npm audit` signale une vulnérabilité élevée ou critique. Vérifier les
+versions des actions avant de mettre à jour leurs empreintes Git.
 
 ## Déploiement GitHub Pages à la racine
 

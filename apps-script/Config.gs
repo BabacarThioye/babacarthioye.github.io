@@ -29,3 +29,15 @@ function confirmedCalendar_() {
   if (!calendar) throw new Error('CONFIRMED_CALENDAR_ID does not identify an accessible calendar.');
   return calendar;
 }
+
+function digest_(text) {
+  return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, text));
+}
+
+// Run manually once in the Apps Script editor after retiring the old version.
+function clearLegacyBookingKeys_() {
+  var store = properties_();
+  store.getKeys().filter(function(key) {
+    return /^(last-submit:|idempotency:)/.test(key);
+  }).forEach(function(key) { store.deleteProperty(key); });
+}

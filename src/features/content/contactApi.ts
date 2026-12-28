@@ -17,10 +17,8 @@ type ContactResponse = {
 
 export async function sendContact(request: ContactRequest) {
   if (!appsScriptEndpoint) return 'unavailable'
-  const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 20000)
   try {
-    const result = await postToAppsScript({ action: 'contact', request }, controller.signal) as ContactResponse
+    const result = await postToAppsScript({ action: 'contact', request }) as ContactResponse
     if (result?.success === true && result.data?.status === 'sent' &&
         result.data.requestId === request.idempotencyKey) return 'sent'
     switch (result?.error?.code) {
@@ -31,8 +29,6 @@ export async function sendContact(request: ContactRequest) {
     }
   } catch {
     return 'failed'
-  } finally {
-    clearTimeout(timer)
   }
 }
 

@@ -1,25 +1,37 @@
 /// <reference types="node" />
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-const source = ['Config', 'Validation', 'Code', 'Contact']
+const source = ['Config', 'Validation', 'Code', 'Contact', 'Booking', 'Availability', 'Notifications']
   .map(file => readFileSync('apps-script/' + file + '.gs', 'utf8')).join('\n')
 
 function service(owner = 'owner@example.org', quota = 20) {
   const cache = new Map<string, string>()
   const sendEmail = vi.fn()
   const releaseLock = vi.fn()
+  const event = { deleteEvent: vi.fn(), setVisibility: vi.fn(), setTitle: vi.fn(), setDescription: vi.fn() }
+  const createEvent = vi.fn(() => event)
+  const getEvents = vi.fn<() => { getStartTime: () => Date; getEndTime: () => Date }[]>(() => [])
   const doPost = runInNewContext(source + '\ndoPost', {
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (key: string) => key === 'OWNER_EMAIL' ? owner : null }) },
-    CacheService: { getScriptCache: () => ({ get: cache.get.bind(cache), put: cache.set.bind(cache) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (key: string) => key === 'OWNER_EMAIL' ? owner : 'test-calendar' }) },
+    CacheService: { getScriptCache: () => ({ get: cache.get.bind(cache), put: cache.set.bind(cache), remove: cache.delete.bind(cache) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock }) },
     MailApp: { sendEmail, getRemainingDailyQuota: () => quota },
-    Utilities: { DigestAlgorithm: {}, computeDigest: (_: unknown, email: string) => email, base64EncodeWebSafe: String },
+    CalendarApp: { Visibility: { PRIVATE: 'private' }, getCalendarById: () => ({ getEvents, createEvent }) },
+    Utilities: {
+      getUuid: () => crypto.randomUUID(),
+      DigestAlgorithm: {}, base64EncodeWebSafe: String,
+      computeDigest: (_: unknown, value: string) => createHash('sha256').update(value).digest('hex'),
+      parseDate: (text: string) => new Date(text.replace(' ', 'T') + ':00Z'),
+      formatDate: (date: Date, _: string, format: string) =>
+        format === 'u' ? date.getUTCDay() || 7 : date.toISOString().slice(0, 10),
+    },
     ContentService: { MimeType: {}, createTextOutput: (json: string) => ({ setMimeType: () => json }) },
   })
-  const post = (body: string) => JSON.parse(doPost({ postData: { contents: body } }))
-  return { post, sendEmail, releaseLock }
+  const post = (body: string, type = 'text/plain;charset=utf-8') => JSON.parse(doPost({ postData: { contents: body, type } }))
+  return { post, sendEmail, releaseLock, getEvents, createEvent, event, cache }
 }
 
 const request = {
@@ -49,6 +61,7 @@ describe('Direct contact', () => {
     const submission = { ...request, to: 'untrusted@example.org' }
     expect(await sendContact(submission)).toBe('sent')
     expect(await sendContact(submission)).toBe('sent')
+    expect(await sendContact({ ...request, message: 'Different content' })).toBe('invalid')
     expect(await sendContact({ ...request, idempotencyKey: crypto.randomUUID() })).toBe('rateLimited')
     expect(sendEmail).toHaveBeenCalledExactlyOnceWith({
       to: 'owner@example.org,babacar.thioye@uni.lu',
@@ -66,6 +79,14 @@ describe('Direct contact', () => {
   ])('rejects invalid submissions before sending (%#)', changes => {
     const { post, sendEmail } = service()
     expect(post(payload(changes)).success).toBe(false)
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it('rejects malformed, oversized or non-text requests before sending', () => {
+    const { post, sendEmail } = service()
+    for (const result of [post('{'), post('null'), post(payload(), 'application/json'), post(' '.repeat(12001))]) {
+      expect(result.error.code).toBe('INVALID_INPUT')
+    }
     expect(sendEmail).not.toHaveBeenCalled()
   })
 
@@ -93,5 +114,62 @@ describe('Direct contact', () => {
     const { sendContact } = await import('./contactApi')
     expect(await sendContact(request)).toBe('failed')
     expect(await sendContact(request)).toBe('failed')
+  })
+})
+
+describe('Public booking service', () => {
+  const day = new Date(Date.now() + 3 * 86400000)
+  while ([0, 6].includes(day.getUTCDay())) day.setUTCDate(day.getUTCDate() + 1)
+  const date = day.toISOString().slice(0, 10)
+  const selection = { date, meetingTypeId: 'technical-discussion', timezone: 'Europe/Luxembourg' }
+  const availability = JSON.stringify({ action: 'availability', ...selection })
+  const start = date + 'T09:00:00.000Z'
+  const submit = (changes = {}) => JSON.stringify({
+    action: 'submit',
+    request: { ...request, ...selection, start, consent: true, description: 'Topic <one>', language: 'fr', ...changes },
+  })
+
+  it.each([
+    { consent: 'false' }, { date: '2026-02-31' }, { start: 'invalid' }, { timezone: 'Invalid/Zone' },
+    { subject: ' ' }, { name: 'Line\nbreak' }, { meetingTypeId: 'unknown' }, { idempotencyKey: '-'.repeat(36) },
+  ])('validates booking details before calendar access (%#)', changes => {
+    const { post, getEvents, createEvent } = service()
+    expect(post(submit(changes)).error.code).toBe('INVALID_INPUT')
+    expect(getEvents).not.toHaveBeenCalled()
+    expect(createEvent).not.toHaveBeenCalled()
+  })
+
+  it('rechecks the live calendar under lock, including the buffer', () => {
+    const { post, getEvents, createEvent } = service()
+    expect(post(availability).data[0].start).toBe(start)
+    post(availability)
+    expect(getEvents).toHaveBeenCalledOnce()
+    getEvents.mockReturnValue([{ getStartTime: () => new Date(date + 'T09:40Z'), getEndTime: () => new Date(date + 'T10:00Z') }])
+    expect(post(submit()).error.code).toBe('SLOT_UNAVAILABLE')
+    expect(createEvent).not.toHaveBeenCalled()
+  })
+
+  it('removes the empty event when privacy cannot be set', () => {
+    const { post, sendEmail, event } = service()
+    event.setVisibility.mockImplementationOnce(() => { throw new Error('Calendar unavailable') })
+    expect(post(submit()).error.code).toBe('CALENDAR_ERROR')
+    expect(event.deleteEvent).toHaveBeenCalledOnce()
+    expect(event.setTitle).not.toHaveBeenCalled()
+    expect(event.setDescription).not.toHaveBeenCalled()
+    expect(sendEmail).not.toHaveBeenCalled()
+  })
+
+  it.each([true, false])('keeps confirmations private, rate limited and consistent on retry (mail %s)', sent => {
+    const { post, sendEmail, event, createEvent, cache } = service('owner@example.org', sent ? 2 : 0)
+    const result = post(submit())
+    expect(result.data).toMatchObject({ status: 'approved', notificationsSent: sent })
+    expect(post(submit())).toEqual(result)
+    expect(post(submit({ subject: 'Changed' })).error.code).toBe('INVALID_INPUT')
+    expect(post(submit({ idempotencyKey: crypto.randomUUID() })).error.code).toBe('RATE_LIMITED')
+    expect(createEvent).toHaveBeenCalledOnce()
+    expect(event.setVisibility).toHaveBeenCalledWith('private')
+    expect(event.setDescription).toHaveBeenCalledWith(expect.stringContaining('Topic &lt;one&gt;'))
+    expect(sendEmail).toHaveBeenCalledTimes(sent ? 2 : 0)
+    expect(JSON.stringify([...cache])).not.toContain(request.email)
   })
 })

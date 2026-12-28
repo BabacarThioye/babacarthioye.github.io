@@ -1,18 +1,59 @@
 function createConfirmedBooking_(request) {
-  var invalid = validateRequest_(request); if (invalid) return invalid;
-  var lock = LockService.getScriptLock(); if (!lock.tryLock(10000)) return fail_('RATE_LIMITED', 'Please try again shortly.');
+  if (!validBooking_(request)) return fail_('INVALID_INPUT', 'Invalid booking details.');
+  var owner = ownerEmail_();
+  if (!isEmail_(owner)) return fail_('BOOKING_NOT_CONFIGURED', 'Booking is unavailable.');
+
+  var cache = CacheService.getScriptCache();
+  var senderKey = 'booking:sender:' + digest_(request.email.toLowerCase());
+  var key = 'booking:sent:' + request.idempotencyKey;
+  var fingerprint = digest_(JSON.stringify(request));
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return fail_('BUSY', 'Please try again shortly.');
   try {
-    var existing = properties_().getProperty('idempotency:' + request.idempotencyKey); if (existing) return { success: true, data: { requestId: existing, status: 'approved', notificationsSent: true } };
-    var rateKey = 'last-submit:' + request.email.toLowerCase(); var lastSubmit = Number(properties_().getProperty(rateKey) || 0);
-    if (Date.now() - lastSubmit < 60000) return fail_('RATE_LIMITED', 'Please wait before submitting another request.');
-    var start = new Date(request.start); var end = new Date(start.getTime() + BOOKING_CONFIG.meetingTypes[request.meetingTypeId] * 60000);
-    var allowedSlot = generateSlots_(request.date, request.meetingTypeId).some(function(slot) { return slot.start.getTime() === start.getTime(); });
-    if (!allowedSlot || !isSlotAvailable_(start, end)) return fail_('SLOT_UNAVAILABLE', 'This time is no longer available.');
-    var requestId = Utilities.getUuid(); confirmedCalendar_().createEvent(request.subject, start, end, { description: 'Booking reference: ' + requestId + '\nMeeting type: ' + request.meetingTypeId + '\nVisitor: ' + request.name + ' <' + request.email + '>' + (request.organization ? '\nOrganization: ' + request.organization : '') + '\nTimezone: ' + request.timezone + '\nDescription: ' + request.description });
-    properties_().setProperties({ ['idempotency:' + request.idempotencyKey]: requestId, [rateKey]: String(Date.now()) });
-    var notificationsSent = true;
-    try { notifyBookingConfirmed_(requestId, request); } catch (mailError) { notificationsSent = false; console.error(mailError); }
-    return { success: true, data: { requestId: requestId, status: 'approved', notificationsSent: notificationsSent } };
+    var previous = cache.get(key);
+    if (previous) {
+      var saved = JSON.parse(previous);
+      return saved.fingerprint === fingerprint ? saved.result : fail_('INVALID_INPUT', 'Request mismatch.');
+    }
+    if (cache.get(senderKey) || cache.get('booking:cooldown')) {
+      return fail_('RATE_LIMITED', 'Please wait before booking again.');
+    }
+
+    var slot = generateSlots_(request.date, request.meetingTypeId).find(function(candidate) {
+      return candidate.start.toISOString() === request.start;
+    });
+    if (!slot) return fail_('SLOT_UNAVAILABLE', 'This time is no longer available.');
+
+    var requestId = Utilities.getUuid();
+    var description = [
+      'Booking reference: ' + requestId, 'Meeting type: ' + request.meetingTypeId,
+      'Visitor: ' + request.name + ' (' + request.email + ')',
+      request.organization && 'Organization: ' + request.organization,
+      'Timezone: ' + request.timezone, 'Description: ' + request.description,
+    ].filter(Boolean).join('\n');
+    // Apply privacy before writing any visitor details.
+    var event = confirmedCalendar_().createEvent('Portfolio meeting', slot.start, slot.end);
+    try {
+      event.setVisibility(CalendarApp.Visibility.PRIVATE);
+      event.setTitle(request.subject);
+      event.setDescription(description.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
+    } catch (_) {
+      event.deleteEvent();
+      return fail_('CALENDAR_ERROR', 'Could not save this meeting.');
+    }
+    cache.remove('busy:' + request.date);
+    cache.put(senderKey, '1', 60);
+    cache.put('booking:cooldown', '1', 5);
+
+    var result = { success: true, data: { requestId: requestId, status: 'approved', notificationsSent: false } };
+    try {
+      if (MailApp.getRemainingDailyQuota() >= 2) {
+        notifyBookingConfirmed_(requestId, request, owner);
+        result.data.notificationsSent = true;
+      }
+    } catch (_) { console.error('Booking notification failed.'); }
+    cache.put(key, JSON.stringify({ fingerprint: fingerprint, result: result }), 21600);
+    return result;
   } finally { lock.releaseLock(); }
 }
 

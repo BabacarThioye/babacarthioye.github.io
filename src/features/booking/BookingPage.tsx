@@ -114,8 +114,10 @@ export default function BookingPage() {
   const [submitted, setSubmitted] = useState<'email-sent' | 'email-unconfirmed'>()
   const disabled = !slot || isSubmitting
   const availabilityRequest = useRef(0)
+  const requestId = useRef<string | null>(null)
 
   async function selectDate(value: string) {
+    requestId.current = null
     const request = ++availabilityRequest.current
     setDate(value)
     setSlot(undefined)
@@ -137,15 +139,17 @@ export default function BookingPage() {
     if (!type || !date || !slot || isSubmitting) return
     const form = new FormData(event.currentTarget)
     const value = (key: string) => String(form.get(key) ?? '')
+    requestId.current ??= crypto.randomUUID()
     setIsSubmitting(true)
     const result = await submitBooking({
       meetingTypeId: type.id, date, start: slot.start, timezone, language,
       name: value('name'), email: value('email'), organization: value('organization'),
       subject: value('subject'), description: value('description'), website: value('website'),
-      consent: value('consent') === 'on', idempotencyKey: crypto.randomUUID(),
+      consent: value('consent') === 'on', idempotencyKey: requestId.current,
     })
-    if (result.success) setSubmitted(result.data?.notificationsSent === false ? 'email-unconfirmed' : 'email-sent')
-    else setNotice(result.error?.message ?? t.unavailable)
+    if (result.success === true && result.data?.status === 'approved' && result.data.requestId) {
+      setSubmitted(result.data.notificationsSent === true ? 'email-sent' : 'email-unconfirmed')
+    } else setNotice(result.error?.message ?? t.unavailable)
     setIsSubmitting(false)
   }
 
@@ -176,7 +180,8 @@ export default function BookingPage() {
           </dl>
           <p className="booking-format">{t.format}</p>
         </aside>
-        <form className="booking-form" onSubmit={onSubmit}>
+        <form className="booking-form" onSubmit={onSubmit} inert={isSubmitting}
+          onInput={() => { requestId.current = null }}>
           <fieldset>
             <legend>{t.type}</legend>
             <div className="meeting-type-list">
@@ -198,7 +203,7 @@ export default function BookingPage() {
             ) : (
               <div className="slot-list">
                 {slots.map(item => (
-                  <button type="button" key={item.start} onClick={() => setSlot(item)}
+                  <button type="button" key={item.start} onClick={() => { requestId.current = null; setSlot(item) }}
                     className={slot?.start === item.start ? 'slot-selected' : ''}>
                     {new Date(item.start).toLocaleTimeString(language, { timeZone: timezone, hour: '2-digit', minute: '2-digit' })}
                   </button>

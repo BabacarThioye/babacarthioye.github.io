@@ -1,8 +1,13 @@
 /** Public Apps Script web-app entry point. Deploy as “execute as me”. */
 function doPost(e) {
   try {
-    if (!e.postData || !e.postData.contents || e.postData.contents.length > 12000) return json_(fail_('INVALID_INPUT', 'Request payload is invalid.'));
-    var payload = JSON.parse((e.postData && e.postData.contents) || '{}');
+    var body = e && e.postData;
+    if (!body || !/^text\/plain(?:;|$)/i.test(body.type) || !body.contents || body.contents.length > 12000) {
+      return json_(fail_('INVALID_INPUT', 'Request payload is invalid.'));
+    }
+    var payload;
+    try { payload = JSON.parse(body.contents); } catch (_) { payload = null; }
+    if (!payload || typeof payload !== 'object') return json_(fail_('INVALID_INPUT', 'Invalid JSON.'));
     if (payload.action === 'contact') return json_(sendContact_(payload.request));
     var result = payload.action === 'availability'
       ? getPublicAvailability_(payload)
@@ -10,8 +15,8 @@ function doPost(e) {
         ? createConfirmedBooking_(payload.request)
         : fail_('INVALID_INPUT', 'Unsupported operation.');
     return json_(result);
-  } catch (error) {
-    console.error(error);
+  } catch (_) {
+    console.error('Portfolio service request failed.');
     return json_(fail_('INTERNAL_ERROR', 'The request could not be processed.'));
   }
 }
