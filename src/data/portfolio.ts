@@ -11,12 +11,24 @@ export const profile = {
   centre: 'Interdisciplinary Centre for Security, Reliability and Trust (SnT)',
   centreUrl: 'https://www.uni.lu/snt-en/',
   programme: 'SnT4Dev',
+  phdStart: '2026-04',
+  thesis: {
+    en: 'Analysis and Prevention of Security Threats to Mobile Money Applications',
+    fr: 'Analyse et prévention des menaces de sécurité visant les applications de mobile money',
+  },
+  programmeReport: 'https://luxdev.lu/fr/actualites/bilan-davancement-du-projet-snt4dev',
+  advisingUrl: 'https://jordansamhi.com/pages/supervision.php#daily-advising',
   programmeUrl: 'https://www.uni.lu/snt-en/research-groups/trux/snt4dev/',
   partnerInstitution: 'École Supérieure Polytechnique (ESP), UCAD',
   partnerInstitutionUrl: 'https://esp.sn/',
   supervisors: [
     { name: 'Prof. Dr. Jacques Klein', role: { en: 'Supervisor · SnT, University of Luxembourg', fr: 'Directeur de thèse · SnT, Université du Luxembourg' }, url: 'https://jacquesklein2302.github.io/' },
     { name: 'Prof. Gervais Mendy', role: { en: 'Co-supervisor · ESP, Cheikh Anta Diop University', fr: 'Co-encadreur · ESP, Université Cheikh Anta Diop' }, url: 'https://mysite.esp.sn/gervais-mendy/' },
+    {
+      name: 'Dr. Jordan Samhi',
+      role: { en: 'Day-to-day research advisor · SnT', fr: 'Suivi scientifique quotidien · SnT' },
+      url: 'https://jordansamhi.com/',
+    },
   ],
   githubUrl: 'https://github.com/babacarThioye',
   linkedInUrl: 'https://lu.linkedin.com/in/babacar-thioye',
@@ -28,12 +40,34 @@ export const researchAreas = [
   { fr: ['Cybersécurité pour le développement numérique', 'Recherche appliquée à l’intersection de la cybersécurité, des services financiers numériques et des priorités de développement en Afrique de l’Ouest.'], en: ['Cybersecurity for digital development', 'Applied research at the intersection of cybersecurity, digital financial services, and development priorities in West Africa.'] },
 ] as const
 
-export interface Publication { title: string; authors: string; venue: string; year: string; type: LocalizedText; abstract: LocalizedText; url: string }
+export interface Publication {
+  title: string
+  authors: string[]
+  venue: string
+  conference: string
+  published: string
+  location: LocalizedText
+  pages: string
+  type: LocalizedText
+  abstract: LocalizedText
+  url: string
+  citations?: { count: number; indexed: string; source: string }
+}
+
 export const midandro: Publication = {
   title: 'Mid@ndro: a Middleware Architecture for Malware Detection on Android',
-  authors: 'Zakaria Sawadogo, Babacar Thioye, Ibrahima Gaye, Jean-Marie Dembélé, Gervais Mendy, Samuel Ouya',
+  authors: ['Zakaria Sawadogo', 'Babacar Thioye', 'Ibrahima Gaye', 'Jean-Marie Dembele', 'Gervais Mendy', 'Samuel Ouya'],
   venue: 'IEEE CloudTech 2023',
-  year: '2023',
+  conference: '2023 IEEE 6th International Conference on Cloud Computing and Artificial Intelligence: Technologies and Applications (CloudTech)',
+  published: '2023-11-21',
+  location: { en: 'Marrakech, Morocco', fr: 'Marrakech, Maroc' },
+  pages: '1–5',
+  // Crossref's is-referenced-by-count is an article-level snapshot.
+  citations: {
+    count: 1,
+    indexed: '2026-10-24',
+    source: 'https://api.crossref.org/works/10.1109/CloudTech58737.2023.10366106',
+  },
   type: { en: 'Conference paper', fr: 'Article de conférence' },
   abstract: { en: 'A middleware architecture that helps users understand Android application behaviour, permissions, and risks in order to support malware detection.', fr: 'Une architecture middleware qui aide à comprendre le comportement, les permissions et les risques des applications Android afin de soutenir la détection de logiciels malveillants.' },
   url: 'https://doi.org/10.1109/CloudTech58737.2023.10366106',

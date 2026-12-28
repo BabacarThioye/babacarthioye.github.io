@@ -1,4 +1,7 @@
 import { usePortfolioPreferences } from '../app/preferences'
+import { Link } from 'react-router-dom'
+import { AcademicTeam } from '../features/content/AcademicTeam'
+import { Highlights } from '../features/content/Highlights'
 import { ExternalLink } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { PortfolioMetrics } from '../features/content/PortfolioMetrics'
@@ -9,8 +12,8 @@ import { Skills } from '../features/content/Skills'
 import { profile } from '../data/portfolio'
 
 const copy = {
-  fr: { role: 'Doctorant en cybersécurité · CTO', thesisLabel: 'Sujet de thèse', thesis: 'Analyse et prévention des menaces de sécurité visant les applications de mobile money', institution: 'Université du Luxembourg', photoAlt: 'Portrait de Babacar Thioye', programme: 'Programme doctoral', supervision: 'Encadrement de thèse', cotutelle: 'Cotutelle académique' },
-  en: { role: 'PhD Researcher in Cybersecurity · CTO', thesisLabel: 'PhD research topic', thesis: 'Analysis and Prevention of Security Threats to Mobile Money Applications', institution: 'University of Luxembourg', photoAlt: 'Portrait of Babacar Thioye', programme: 'Doctoral programme', supervision: 'PhD supervision', cotutelle: 'Joint doctoral supervision' },
+  fr: { role: 'Doctorant en cybersécurité · CTO', institution: 'Université du Luxembourg', photoAlt: 'Portrait de Babacar Thioye', programme: 'Programme doctoral', cotutelle: 'Cotutelle académique' },
+  en: { role: 'PhD Researcher in Cybersecurity · CTO', institution: 'University of Luxembourg', photoAlt: 'Portrait of Babacar Thioye', programme: 'Doctoral programme', cotutelle: 'Joint doctoral supervision' },
 } as const
 
 export function OverviewPage() {
@@ -27,8 +30,8 @@ export function OverviewPage() {
             <p className="institutional-role">{t.role}</p>
             <h2 id="profile-name">Babacar Thioye</h2>
             <div className="thesis-topic">
-              <span>{t.thesisLabel}</span>
-              <p>{t.thesis}</p>
+              <span>{translate('content.thesisLabel')}</span>
+              <p><Link to="/research">{profile.thesis[language]}</Link></p>
             </div>
           </div>
         </div>
@@ -61,16 +64,8 @@ export function OverviewPage() {
                 {profile.partnerInstitution} <ExternalLink size={14} aria-hidden="true" />
               </a>
             </div>
-            <div className="academic-supervisors">
-              <span>{t.supervision}</span>
-              {profile.supervisors.map(supervisor => (
-                <a href={supervisor.url} target="_blank" rel="noreferrer" key={supervisor.name}>
-                  <strong>{supervisor.name}</strong>
-                  <small>{supervisor.role[language]}</small>
-                </a>
-              ))}
-            </div>
           </div>
+          <AcademicTeam />
           <div className="presentation-links">
             <a href={profile.institutionUrl} target="_blank" rel="noreferrer">
               {t.institution} <ExternalLink size={14} aria-hidden="true" />
@@ -83,6 +78,7 @@ export function OverviewPage() {
             <span className="self-center text-sm text-(--ink-soft)">{translate('content.languages')}</span>
           </div>
         </section>
+        <Highlights />
         <Skills />
       </div>
     </>

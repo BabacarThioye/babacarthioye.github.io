@@ -59,7 +59,7 @@ export function period({ start, end }: Entry, language: Language) {
 
 const lecturer = text('Part-time lecturer', 'Enseignant vacataire')
 const freelance = text('Freelance developer', 'Développeur indépendant')
-const phdStart = '2026-04'
+const phdStart = profile.phdStart
 
 function platformCTO(org: 'givee' | 'podplaytv'): Entry {
   const name = organisations[org]
@@ -155,7 +155,7 @@ export const education: Entry[] = [
   {
     org: 'snt', start: phdStart,
     title: text('Joint PhD in cybersecurity', 'Doctorat en cybersécurité en cotutelle'),
-    description: text('Mobile money application security under the joint supervision of Jacques Klein at SnT and Gervais Mendy at ESP, Cheikh Anta Diop University.', 'Sécurité des applications de mobile money sous la direction de Jacques Klein au SnT et de Gervais Mendy à l’ESP de l’Université Cheikh Anta Diop.'),
+    description: text('Mobile money application security under the joint supervision of Jacques Klein at SnT and Gervais Mendy at ESP, Cheikh Anta Diop University. Jordan Samhi advises me on my day-to-day research.', 'Sécurité des applications de mobile money sous la direction de Jacques Klein au SnT et de Gervais Mendy à l’ESP de l’Université Cheikh Anta Diop. Jordan Samhi assure mon suivi scientifique au quotidien.'),
     stack: [],
   },
   {

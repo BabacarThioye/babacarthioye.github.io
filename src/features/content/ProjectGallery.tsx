@@ -1,4 +1,5 @@
 import { useDeferredValue, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Search } from 'lucide-react'
 import { categories, organisationName, period, projects } from '../../data/career'
 import { usePortfolioPreferences } from '../../app/preferences'
@@ -13,7 +14,9 @@ export function ProjectGallery({ copy }: { copy: ContentCopy }) {
   const { language } = usePortfolioPreferences()
   const [query, setQuery] = useState('')
   const deferredQuery = normalize(useDeferredValue(query))
-  const [category, setCategory] = useState('all')
+  const [params, setParams] = useSearchParams()
+  const selected = params.get('category')
+  const category = selected && Object.hasOwn(categories, selected) ? selected : 'all'
   const filters = [['all', copy.all], ...Object.entries(categories).map(([id, name]) => [id, name[language]])]
   const visible = projects.filter(({ org, title, project, description, stack }) => {
     if (category !== 'all' && project.category !== category) return false
@@ -37,7 +40,7 @@ export function ProjectGallery({ copy }: { copy: ContentCopy }) {
         <div>
           {filters.map(([id, label]) => (
             <button type="button" className={category === id ? 'filter-active' : ''} aria-pressed={category === id}
-              onClick={() => setCategory(id)} key={id}>{label}</button>
+              onClick={() => setParams(id === 'all' ? {} : { category: id }, { replace: true })} key={id}>{label}</button>
           ))}
         </div>
       </div>

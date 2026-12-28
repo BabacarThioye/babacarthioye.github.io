@@ -15,9 +15,15 @@ export function AwardsPage() {
           <p>{language === 'fr'
             ? 'SnT4Dev finance ma thèse sur la sécurité des applications de mobile money, menée en cotutelle entre l’Université du Luxembourg et l’ESP de l’Université Cheikh Anta Diop de Dakar.'
             : 'SnT4Dev supports my PhD on mobile money application security, jointly supervised by the University of Luxembourg and ESP at Cheikh Anta Diop University in Dakar.'}</p>
-          <a className="text-link" href={profile.programmeUrl} target="_blank" rel="noreferrer">
-            {copy.source} <ArrowUpRight size={14} aria-hidden="true" />
-          </a>
+          <p>{copy.programmeContext}</p>
+          <div className="flex flex-wrap gap-x-f21">
+            <a className="text-link" href={profile.programmeUrl} target="_blank" rel="noreferrer">
+              {profile.programme} · SnT <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+            <a className="text-link" href={profile.programmeReport} target="_blank" rel="noreferrer">
+              {copy.programmeReport} <ArrowUpRight size={14} aria-hidden="true" />
+            </a>
+          </div>
         </article>
       )}
     </SectionLayout>

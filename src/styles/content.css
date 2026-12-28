@@ -21,13 +21,14 @@
 [data-theme='dark'] .snt-logo-dark { display: block; }
 .overview-content { display: grid; gap: var(--section); padding: var(--block) var(--edge) 0; }
 .metrics-section-heading h2, .presentation-section h2 { margin-top: var(--spacing-f5); }
-.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); gap: var(--gap); margin-top: var(--spacing-f21); }
+.metrics-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--spacing-f21); }
 .metric-card {
   display: grid; grid-template-columns: 1fr auto; align-items: center; gap: var(--spacing-f8);
   border: 1px solid var(--line); border-radius: var(--radius-card); padding: var(--inset);
   --marker: var(--accent);
 }
 .metric-card:nth-child(2) { --marker: var(--teal); }
+.metric-card:nth-child(4) { --marker: var(--teal); }
 .metric-card:nth-child(3) { --marker: var(--violet); }
 .metric-card svg {
   grid-area: 1 / 2; box-sizing: content-box; padding: var(--spacing-f8);
@@ -38,19 +39,31 @@
 .metric-card:hover { border-color: var(--marker); }
 .presentation-section { padding: var(--block); border-radius: var(--radius-card); background: var(--surface-muted); }
 .presentation-copy { display: grid; gap: var(--spacing-f13); margin-top: var(--spacing-f21); }
-.academic-context, .academic-supervisors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-f13); }
+.academic-context { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-f13); }
 .academic-context { margin-top: var(--spacing-f21); }
 .academic-context > div { background: var(--surface); border-radius: var(--radius-button); padding: var(--spacing-f13) var(--spacing-f21); }
 .academic-context > div > span { display: block; color: var(--muted); font-size: var(--small); }
 .academic-context a { display: flex; align-items: center; gap: var(--spacing-f8); min-height: var(--target); font-weight: 600; }
-.academic-supervisors, .academic-supervisors > span { grid-column: 1 / -1; }
-.academic-supervisors a { flex-direction: column; align-items: start; gap: var(--spacing-f3); }
+.academic-team { margin-top: var(--spacing-f21); }
+.academic-team h3 { font-size: 1.125rem; }
+.academic-supervisors { margin-top: var(--spacing-f13); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--spacing-f13); }
+.academic-supervisors a {
+  display: grid; gap: var(--spacing-f5); align-content: start; padding: var(--spacing-f13);
+  border-radius: var(--radius-button); background: var(--surface); border: 1px solid var(--line);
+}
+.academic-supervisors strong { display: flex; justify-content: space-between; gap: var(--spacing-f8); align-items: center; }
+.academic-supervisors svg, .highlight-list svg { color: var(--accent-strong); }
+.academic-supervisors a:hover { border-color: var(--accent); }
 .academic-supervisors small { font-size: var(--small); font-weight: 400; color: var(--ink-soft); }
 .presentation-links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-f5) var(--spacing-f21); margin-top: var(--spacing-f13); }
 .presentation-links > span { margin-inline-start: auto; }
 @container workspace (width < 61rem) {
   .institutional-overview { grid-template-columns: 1fr; gap: var(--spacing-f13); }
   .unilux-lockup { width: min(100%, 16rem); }
+}
+@container workspace (width < 52rem) {
+  .metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .academic-supervisors { grid-template-columns: 1fr; }
 }
 @container workspace (width < 42rem) {
   .institutional-person { grid-template-columns: clamp(5rem, 19cqi, 7rem) minmax(0, 1fr); gap: var(--spacing-f13); }
@@ -59,7 +72,7 @@
   .profile-portrait { grid-row: span 2; }
   .institutional-copy h2 { margin: 0; align-self: start; font-size: clamp(1.625rem, 6cqi, 2.25rem); }
   .thesis-topic { grid-column: 1 / -1; margin: 0; }
-  .academic-context, .academic-supervisors { grid-template-columns: 1fr; }
+  .academic-context { grid-template-columns: 1fr; }
   .academic-context > div { padding: var(--spacing-f13); }
   .presentation-section { padding: var(--inset); }
   .presentation-links > span { margin-left: 0; width: 100%; }
@@ -147,4 +160,42 @@
 @container workspace (width < 46rem) {
   .timeline-item { grid-template-columns: minmax(0, 1fr); gap: var(--spacing-f13); }
   .timeline-meta { flex-flow: row wrap; align-items: center; }
+}
+/* Academic highlights and source links */
+.highlight-list { margin-top: var(--spacing-f21); border-block: 1px solid var(--line); }
+.highlight-list li + li { border-top: 1px solid var(--line); }
+.highlight-list a {
+  display: grid; grid-template-columns: auto 9rem 1fr auto; align-items: center; gap: var(--spacing-f13);
+  padding: var(--spacing-f21) var(--spacing-f8); font-weight: 600;
+}
+.highlight-list time { color: var(--muted); font-size: var(--small); font-weight: 500; }
+.highlight-list a:hover { background: var(--surface-muted); }
+.research-focus {
+  padding: var(--block); margin-bottom: var(--block);
+  border-radius: var(--radius-card); background: var(--surface-muted);
+}
+.research-focus > h3 { margin-top: var(--spacing-f13); max-width: 56ch; }
+.citation-count {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-f8) var(--spacing-f13);
+  width: fit-content; margin-block: var(--spacing-f13); padding: var(--spacing-f13);
+  background: var(--accent-soft); color: var(--accent-strong); border-radius: var(--radius-button);
+  font-size: var(--small);
+}
+.citation-count span:first-of-type { font-weight: 600; }
+.citation-count span:last-of-type { color: var(--ink-soft); }
+@container workspace (width < 36rem) {
+  .citation-count { display: grid; grid-template-columns: auto 1fr auto; }
+  .citation-count span:last-of-type { grid-column: 1 / -1; }
+  .citation-count svg:last-child { grid-column: 3; grid-row: 1; }
+}
+.citation { margin-top: var(--spacing-f13); border-top: 1px solid var(--line); padding-top: var(--spacing-f8); }
+.citation summary { cursor: pointer; min-height: var(--target); padding-block: var(--spacing-f13); color: var(--accent-strong); font-weight: 600; }
+.citation pre {
+  padding: var(--spacing-f13); font-size: var(--small); border-radius: var(--radius-button);
+  background: var(--surface-muted); white-space: pre-wrap; overflow-wrap: anywhere;
+}
+@container workspace (width < 42rem) {
+  .highlight-list a { grid-template-columns: auto 1fr auto; row-gap: var(--spacing-f5); padding-inline: 0; }
+  .highlight-list span { grid-column: 2; }
+  .highlight-list svg:last-child { grid-column: 3; grid-row: 1 / 3; }
 }
