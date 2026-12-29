@@ -6,23 +6,27 @@ import { preference } from '../app/preferences'
 import { exercises, levels, topics } from '../features/labs/catalog'
 import { labsCopy } from '../features/labs/copy'
 import { Workspace } from '../features/labs/Workspace'
+import { EspLab } from '../features/labs/esp/EspLab'
+import { espCopy } from '../features/labs/esp/copy'
 import '../styles/labs.css'
 
 export default function LabsPage() {
   const { language } = usePortfolio()
   const t = labsCopy[language]
   const [params, setParams] = useSearchParams()
-  const id = params.get('exercise')
+  const esp = params.get('lab') === 'esp'
+  const id = esp ? null : params.get('exercise')
   const current = exercises.find(item => item.id === id)
   const [solved, setSolved] = useState(() => exercises.filter(item => preference(`labs-solved-${item.id}`) === '1').map(item => item.id))
   const container = useRef<HTMLDivElement>(null)
-  const previous = useRef(id)
+  const active = esp ? 'esp' : id
+  const previous = useRef(active)
   useEffect(() => {
-    if (previous.current === id) return
-    previous.current = id
+    if (previous.current === active) return
+    previous.current = active
     container.current?.focus({ preventScroll: true })
     container.current?.scrollIntoView({ behavior: 'instant' })
-  }, [id])
+  }, [active])
 
   const search = params.get('q') ?? ''
   const topic = params.get('topic') ?? ''
@@ -47,11 +51,16 @@ export default function LabsPage() {
   return <div className="labs" ref={container} tabIndex={-1}>
     {current ? <Workspace key={current.id} exercise={current} onSolved={complete}
       back={'?' + query('exercise', '')} next={next && '?' + query('exercise', next.id)} /> : <>
-      <div className="lab-tracks">
-        <div className="lab-active"><Braces aria-hidden="true" />{t.algorithms}</div>
-        <div><CodeXml aria-hidden="true" /><span>{t.programming}<small>{t.soon}</small></span></div>
+      <nav className="lab-tracks" aria-label="Learning Labs">
+        <Link aria-current={!esp ? 'page' : undefined} to={'?' + query('lab', '')}>
+          <CodeXml aria-hidden="true" /><span>{t.algorithms}<small>JavaScript</small></span>
+        </Link>
+        <Link aria-current={esp ? 'page' : undefined} to={'?' + query('lab', 'esp')}>
+          <Braces aria-hidden="true" /><span>{espCopy[language].title}<small>{t.programming}</small></span>
+        </Link>
         <div><ShieldCheck aria-hidden="true" /><span>{t.security}<small>{t.soon}</small></span></div>
-      </div>
+      </nav>
+      {esp ? <EspLab /> : <>
       <div className="mt-f34 flex flex-wrap items-center justify-between gap-f13">
         <h2>{t.exercises}</h2>
         <span className="flex items-center gap-f8 text-sm font-semibold text-(--teal)">
@@ -90,6 +99,7 @@ export default function LabsPage() {
           </Link>
         </li>)}
       </ol>
+      </>}
     </>}
   </div>
 }

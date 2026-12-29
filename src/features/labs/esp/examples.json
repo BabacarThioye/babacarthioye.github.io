@@ -1,0 +1,70 @@
+[
+  {
+    "id": "somme",
+    "source": "Algorithme Somme\nVariables\n    x, y, somme : entier\nDébut\n    Saisir x, y\n    somme <- x + y\n    Afficher \"La somme est \", somme, \"\\n\"\nFin",
+    "cases": [
+      {
+        "input": "5\n8",
+        "expected": "La somme est 13\n"
+      },
+      {
+        "input": "-5\n2",
+        "expected": "La somme est -3\n"
+      },
+      {
+        "input": "0\n0",
+        "expected": "La somme est 0\n"
+      }
+    ]
+  },
+  {
+    "id": "reduction",
+    "source": "ALGORITHME Reduction_Prix\nVARIABLES montant, taux : réel\nDEBUT\n    Saisir montant\n    Selon montant Faire\n        < 1000 : taux ← 10\n        ≥ 1000 et < 3000 : taux ← 20\n        ≥ 3000 et < 10000 : taux ← 30\n        ≥ 10000 : taux ← 40\n    FinSelon\n    montant ← montant * (1 - taux / 100)\n    Afficher montant\nFIN",
+    "cases": [
+      {
+        "input": "500",
+        "expected": "450"
+      },
+      {
+        "input": "1000",
+        "expected": "800"
+      },
+      {
+        "input": "3000",
+        "expected": "2100"
+      },
+      {
+        "input": "10000",
+        "expected": "6000"
+      }
+    ]
+  },
+  {
+    "id": "factorielle",
+    "source": "Fonction factorielle(n : entier) : entier\nVariables i, facto : entier\nDébut\n    facto ← 1\n    Si n ≠ 0 Alors\n        Pour i de 1 jusqu'à n faire\n            facto ← facto * i\n        FinPour\n    FinSi\n    Retourner facto\nFinFonction\nAlgorithme Affiche_Factorielle\nVariables nombre : entier\nDébut\n    Saisir nombre\n    Afficher \"La factorielle de \", nombre, \" est \", factorielle(nombre)\nFin",
+    "cases": [
+      {
+        "input": "0",
+        "expected": "La factorielle de 0 est 1"
+      },
+      {
+        "input": "1",
+        "expected": "La factorielle de 1 est 1"
+      },
+      {
+        "input": "5",
+        "expected": "La factorielle de 5 est 120"
+      }
+    ]
+  },
+  {
+    "id": "blank",
+    "source": "Algorithme MonProgramme\nDébut\n    \nFin",
+    "cases": [
+      {
+        "input": "",
+        "expected": ""
+      }
+    ]
+  }
+]

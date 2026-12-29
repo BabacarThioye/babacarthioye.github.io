@@ -22,6 +22,21 @@ npm run preview
 
 ## Learning Labs
 
+### Algorithmes ESP
+
+Ouvrir `/labs/?lab=esp`, choisir **Somme** et lancer **Exécuter**. Entrer
+`5` puis `8` aux invites pour obtenir « La somme est 13 ». **Arrêter** termine
+la session, y compris pendant une saisie. Cliquer sur un diagnostic pour
+sélectionner le passage en cause dans l’éditeur.
+
+**Tester** utilise les cas modifiables, avec une valeur par ligne et une
+comparaison exacte de la sortie, retours à la ligne compris. Le programme et
+les tests sont mémorisés localement pour chaque exemple si le stockage est autorisé.
+Le [paquet local](vendor/algo-interpreter-1.0.0.tgz) est installé par `npm ci`.
+Le moteur s’exécute exclusivement dans son propre Web Worker.
+
+### JavaScript
+
 Ouvrir `/labs/` pour parcourir les exercices ou `/labs/?exercise=sum` pour démarrer.
 Écrire une fonction JavaScript synchrone `solve(input)` qui renvoie la réponse.
 **Run** utilise l’entrée personnalisée et **Submit** vérifie tous les cas de l’exercice.

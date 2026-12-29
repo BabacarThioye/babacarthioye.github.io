@@ -19,6 +19,7 @@ flowchart TD
   Pages --> Forms["ContactForm et BookingPage"]
   Pages --> Labs["Learning Labs · exercices JSON"]
   Labs --> Worker["Web Worker · QuickJS WebAssembly"]
+  Labs --> ESP["Web Worker · algo-interpreter"]
   Forms --> HTTP["lib/appsScript.ts · POST"]
   HTTP --> API["Code.gs · doPost"]
   API --> Contact["Contact.gs"]
@@ -57,6 +58,15 @@ flowchart TD
 **Ajouter une section** — créer une vue avec export par défaut, ajouter une entrée à `portfolioSections`, puis renseigner dans les deux langues le titre et l’introduction dans [headings.ts](../src/data/headings.ts) ainsi que `progress[id]` dans `translations.ts`. Le cadre commun affiche ces textes. Le build génère automatiquement l’entrée HTML et l’URL du sitemap. Vérifier les liens entrants et la rubrique du menu.
 
 ## Learning Labs
+
+### Algorithmes ESP
+
+- `/labs/?lab=esp` ouvre [EspLab](../src/features/labs/esp/EspLab.tsx). Les [exemples](../src/features/labs/esp/examples.json) reprennent Somme, Réduction et Factorielle du paquet, avec un programme vierge. Les [libellés](../src/features/labs/esp/copy.ts) sont bilingues. Le moteur fournit les diagnostics en français.
+- Le [client](../src/features/labs/esp/session.ts) utilise les messages typés `start`, `resume` et `validate`. Seul [algo.worker.ts](../src/features/labs/esp/algo.worker.ts) importe le moteur à l’exécution. Le client remplace les sorties cumulatives et suspend le minuteur pendant la saisie. Arrêter, réinitialiser ou quitter l’atelier termine le Worker. Les plafonds sont de 3 s actives et 100 000 étapes par programme, 10 s pour la série, avec 1 s de marge de transport.
+- [TestCases](../src/features/labs/esp/TestCases.tsx) permet de modifier jusqu’à dix cas. [cases.ts](../src/features/labs/esp/cases.ts) prépare les entrées, restaure les brouillons de tests et convertit les positions des diagnostics en indices UTF-16. Les clés locales sont `portfolio-labs-esp-<id>` et `portfolio-labs-esp-<id>-tests`.
+- Le [paquet npm privé](../vendor/algo-interpreter-1.0.0.tgz) provient de [l’archive](algo-interpreter.zip). Pour le mettre à jour, lire son `INTEGRATION.md`, vérifier les tests de la version fournie, puis lancer `npm pack <dossier-extrait>/algo-interpreter --ignore-scripts --pack-destination vendor` depuis la racine. Installer le nouveau fichier avec `npm install ./vendor/<paquet>.tgz --ignore-scripts` et conserver le fichier et les deux manifestes npm dans le dépôt. GitHub Pages reçoit seulement le résultat de Vite.
+
+### JavaScript
 
 - [Catalogue](../src/features/labs/catalog.ts) et [exercices JSON](../src/features/labs/exercises.json) — identifier chaque exercice par un `id` stable. Les deux premières paires entrée/sortie de `tests` servent d’exemples. Les énoncés sont bilingues. Les thèmes et niveaux sont traduits dans [copy.ts](../src/features/labs/copy.ts).
 - [Espace de travail](../src/features/labs/Workspace.tsx) — [éditeur](../src/features/labs/Editor.tsx) avec coloration Lezer, entrée libre, console et [styles](../src/styles/labs.css). Les clés locales `portfolio-labs-code-<id>` et `portfolio-labs-solved-<id>` conservent le brouillon et les réussites lorsque le navigateur le permet.
@@ -116,6 +126,7 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navi
 | --- | --- |
 | [Routes et traductions](../src/data/sections.test.ts) | `npm test -- src/data/sections.test.ts` |
 | [Exercices et moteur JavaScript](../src/features/labs/engine.test.ts) | `npm test -- src/features/labs` · ajouter une solution de référence à chaque nouvel exercice. |
+| [Sessions ESP](../src/features/labs/esp/session.test.ts) | `npm test -- src/features/labs/esp` · vérifier aussi Somme, une erreur et un arrêt dans le navigateur à la racine et sous un chemin de projet. |
 | Données, chronologies et logos | `npm test -- src/data/career.test.tsx` |
 | BibTeX et références | `npm test -- src/lib/publication.test.ts` |
 | Contact et réservation, services Google simulés | `npm test -- src/features/content/contactApi.test.ts` |

@@ -1,19 +1,33 @@
 @layer components {
   .labs { scroll-margin-block-start: var(--spacing-f13); }
   .labs:focus { outline: none; }
-  .lab-panel, .lab-control, .lab-action, .lab-tracks > div {
+  .lab-panel, .lab-control, .lab-action, .lab-tracks > * {
     border: 1px solid var(--line); border-radius: var(--radius-button); background: var(--surface);
   }
   .lab-panel { border-radius: var(--radius-card); }
   .lab-panel:empty { display: none; }
   .lab-tracks, .lab-workspace { display: grid; gap: var(--gap); align-items: start; }
   .lab-tracks { align-items: stretch; gap: var(--spacing-f8); }
-  .lab-tracks > div {
+  .lab-tracks > * {
     display: flex; align-items: center; gap: var(--spacing-f13); padding: var(--spacing-f13);
     font-size: var(--small); font-weight: 600; color: var(--muted);
   }
   .lab-tracks small { display: block; font-weight: 400; }
-  .lab-tracks .lab-active { color: var(--accent-strong); background: var(--accent-soft); border-color: var(--accent); }
+  .lab-tracks [aria-current], .lab-tracks a:hover { color: var(--accent-strong); background: var(--accent-soft); border-color: var(--accent); }
+  .lab-editor mark { color: inherit; background: #991b1b; text-decoration: underline wavy #fecaca; }
+  .esp-layout { display: grid; gap: var(--gap); align-items: start; }
+  .esp-layout .lab-editor :is(div, pre) { height: clamp(16rem, 38vh, 30rem); max-height: none; }
+  .esp-layout pre { overflow-wrap: anywhere; }
+  .esp-layout pre:not(.lab-editor pre) { white-space: pre-wrap; max-height: 12rem; overflow: auto; }
+  @container workspace (width < 45rem) {
+    .lab-tracks > * { padding-block: var(--spacing-f8); }
+    .lab-tracks small { display: inline; margin-inline-start: var(--spacing-f8); }
+    .esp-layout .lab-editor > pre { width: 3em; padding-inline: var(--spacing-f3); }
+    .esp-layout .lab-editor :is(textarea, div pre) { padding-inline: var(--spacing-f8); }
+  }
+  @container workspace (width >= 55rem) {
+    .esp-layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  }
   .lab-control, .lab-action { min-height: var(--target); padding: var(--spacing-f8) var(--spacing-f13); font-size: var(--small); max-width: 100%; }
   .lab-control:focus-within { outline: 2px solid var(--accent); }
   .lab-row {
