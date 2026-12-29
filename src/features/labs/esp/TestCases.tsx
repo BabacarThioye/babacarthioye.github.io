@@ -5,6 +5,7 @@ import { usePortfolio } from '../../../app/i18n'
 import { labsCopy } from '../copy'
 import { espCopy } from './copy'
 import type { ExampleCase } from './cases'
+import { firstDifference } from './output'
 
 interface Props {
   cases: ExampleCase[]
@@ -23,6 +24,7 @@ export function TestCases({ cases, disabled, report, diagnostic, change }: Props
     <p className="my-f8 text-sm">{t.help}</p>
     {cases.map((item, index) => {
       const row = report?.cases[index]
+      const diff = row && !row.passed && row.actual.status === 'completed' && firstDifference(item.expected, row.actual.outputText)
       const Icon = row?.passed ? CheckCircle2 : XCircle
       return <fieldset key={index} disabled={disabled} className="border-t border-(--line) py-f8 text-sm">
         <div className="flex items-center justify-between gap-f5">
@@ -51,8 +53,16 @@ export function TestCases({ cases, disabled, report, diagnostic, change }: Props
           ))}
         </div>
         {row && <div className="mt-f8 grid gap-f5">
-          {!row.passed && <pre>{lab.expected} → {JSON.stringify(item.expected)}</pre>}
-          <pre>{lab.output} → {JSON.stringify(row.actual.outputText)}</pre>
+          {row.actual.inputRequest && <span className="text-(--danger)">
+            {t.missingValue} <strong>{row.actual.inputRequest.name}</strong> ({t.types[row.actual.inputRequest.type]}).
+          </span>}
+          {diff ? <>
+            <span className="text-(--danger)">{t.difference} · {t.line} {diff.line}, {t.column} {diff.column}</span>
+            <pre>{lab.expected} → {JSON.stringify(item.expected)}{'\n'}{lab.output} → {JSON.stringify(row.actual.outputText)}</pre>
+          </> : (row.actual.outputText || row.actual.status === 'completed') && <div>
+            <span className="text-(--muted)">{lab.output}</span>
+            <pre>{row.actual.outputText || lab.blank}</pre>
+          </div>}
           {row.actual.diagnostics.map(diagnostic)}
         </div>}
       </fieldset>

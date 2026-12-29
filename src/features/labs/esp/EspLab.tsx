@@ -7,6 +7,7 @@ import { Editor } from '../Editor'
 import { labsCopy } from '../copy'
 import { markerRange, readCases, toTestCase, type ExampleCase } from './cases'
 import { espCopy } from './copy'
+import { explain, samples } from './diagnostics'
 import examples from './examples.json'
 import { createSessionClient, type State } from './session'
 import { TestCases } from './TestCases'
@@ -42,6 +43,7 @@ function Program({ example }: { example: typeof examples[number] }) {
   useEffect(() => client.dispose, [client])
   const field = useRef<HTMLTextAreaElement>(null)
   const result = state.phase === 'result' ? state.result : undefined
+  const transcript = state.phase === 'result' ? state.transcript : ''
   const report = state.phase === 'validation' ? state.result : undefined
   const request = result?.inputRequest
   const busy = state.phase === 'running' || state.phase === 'testing' || !!request
@@ -67,20 +69,27 @@ function Program({ example }: { example: typeof examples[number] }) {
   }
 
   function diagnostic(d: Diagnostic) {
-    return <button key={d.code + d.line + d.column} type="button" className="block min-h-11 text-left text-sm text-(--danger) hover:underline"
-      onClick={() => {
-        select(d)
-        const editor = field.current
-        if (!editor) return
-        editor.focus()
-        editor.setSelectionRange(...markerRange(code, d))
-        const height = parseFloat(getComputedStyle(editor).lineHeight)
-        editor.scrollTop = Math.max(0, (d.line - 3) * height)
-        editor.scrollLeft = Math.max(0, (d.column - 8) * parseFloat(getComputedStyle(editor).fontSize) * 0.6)
-      }}>
-      <strong>{t.line} {d.line}, {t.column} {d.column} · {d.code}</strong>
-      <span className="block" lang="fr">{d.message}</span>
-    </button>
+    const hint = explain(d, code, language)
+    return <div key={d.code + d.line + d.column} className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8 text-sm">
+      <button type="button" className="min-h-11 text-left text-(--danger) hover:underline"
+        onClick={() => {
+          select(d)
+          const editor = field.current
+          if (!editor) return
+          editor.focus()
+          editor.setSelectionRange(...markerRange(code, d))
+          const height = parseFloat(getComputedStyle(editor).lineHeight)
+          editor.scrollTop = Math.max(0, (d.line - 3) * height)
+          editor.scrollLeft = Math.max(0, (d.column - 8) * parseFloat(getComputedStyle(editor).fontSize) * 0.6)
+        }}>
+        <strong>{t.line} {d.line}, {t.column} {d.column}</strong> · {t.locate}
+      </button>
+      <div lang={hint === d.message ? 'fr' : language}>{hint}</div>
+      <details className="mt-f8 text-(--muted)">
+        <summary className="cursor-pointer">{t.details}</summary>
+        <code>{d.code}</code> {hint !== d.message && <span lang="fr">{d.message}</span>}
+      </details>
+    </div>
   }
 
   return <div className="esp-layout">
@@ -123,7 +132,9 @@ function Program({ example }: { example: typeof examples[number] }) {
               {result.status === 'completed' && <strong className="text-(--teal)">{t.completed} · </strong>}
               {result.steps} {t.steps} · {result.executionTimeMs.toFixed(1)} ms
             </span>
-            {(result.outputText || result.status === 'completed') && <pre>{result.outputText || lab.blank}</pre>}
+            {(transcript || result.status === 'completed') && <pre ref={node => {
+              if (node) node.scrollTop = node.scrollHeight
+            }}>{transcript || lab.blank}</pre>}
             {result.diagnostics.map(diagnostic)}
           </>}
         </div>
@@ -135,7 +146,8 @@ function Program({ example }: { example: typeof examples[number] }) {
             {request.name} · {t.types[request.type]} · {t.line} {request.line}, {t.column} {request.column}
           </label>
           <div className="flex flex-wrap gap-f8">
-            <input id="esp-input" autoFocus autoComplete="off" className="lab-control flex-1" name="input" maxLength={4096} />
+            <input id="esp-input" autoFocus autoComplete="off" className="lab-control flex-1" name="input" maxLength={4096}
+              placeholder={samples[request.type]} />
             <button type="submit" className="lab-action lab-submit">{t.enter}</button>
           </div>
         </form>}

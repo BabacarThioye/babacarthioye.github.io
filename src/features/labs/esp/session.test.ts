@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { Diagnostic, WorkerRequest } from 'algo-interpreter'
+import type { Diagnostic, ValidationResult, WorkerRequest } from 'algo-interpreter'
+import { displayReport, firstDifference, outputLines } from './output'
+import { explain } from './diagnostics'
 import { markerRange, readCases, toTestCase } from './cases'
 import { createSessionClient } from './session'
 
@@ -12,9 +14,9 @@ function setup() {
     postMessage = vi.fn<(request: WorkerRequest) => void>()
     terminate = vi.fn()
     constructor() { workers.push(this) }
-    result(status: string) {
+    result(status: string, outputText = '', name = 'x') {
       const id = this.postMessage.mock.calls[0][0].id
-      this.onmessage({ data: { id, type: 'result', result: { status, executionTimeMs: 200 } } })
+      this.onmessage({ data: { id, type: 'result', result: { status, outputText, inputRequest: { name }, executionTimeMs: 200 } } })
     }
   }
   vi.stubGlobal('Worker', FakeWorker)
@@ -28,6 +30,44 @@ afterEach(() => {
 })
 
 describe('ESP worker client', () => {
+  it('interleaves cumulative output and input once, preserving spaces and resetting between runs', () => {
+    const { client, workers, update } = setup()
+    client.start('source')
+    workers[0].result('waiting-input', 'Nom ?\n', 'nom')
+    client.resume(' Ali ')
+    workers[0].result('waiting-input', 'Nom ?\n', 'age')
+    client.resume('20')
+    workers[0].result('completed', 'Nom ?\nFin\n')
+    expect(update.mock.lastCall?.[0].transcript).toBe('Nom ?\n› nom =  Ali \n› age = 20\nFin\n')
+    client.start('source')
+    workers[1].result('completed', 'Fin\n')
+    expect(update.mock.lastCall?.[0].transcript).toBe('Fin\n')
+  })
+
+  it('grades printed lines, preserving blank lines, spaces, errors and skipped tests', () => {
+    expect(outputLines(['A', 'B\n', '', 'C\n\n'])).toBe('A\nB\n\nC\n\n')
+    const report = displayReport({
+      total: 6, skipped: 1,
+      cases: ['A\nB', 'A\nB\n', 'AB', 'A \nB', 'A\nB'].map((expectedOutputText, index) => ({
+        expectedOutputText, actual: { outputs: ['A', 'B'], status: index === 4 ? 'waiting-input' : 'completed' },
+        passed: expectedOutputText === 'AB',
+      })),
+    } as ValidationResult)
+    expect(report.cases.map(item => item.passed)).toEqual([true, true, false, false, false])
+    expect(report).toMatchObject({ passed: 2, failed: 3, skipped: 1, success: false })
+    expect(firstDifference('A\nB ', 'A\nB\n')).toEqual({ line: 2, column: 2 })
+  })
+
+  it('gives contextual examples for incomplete output, invalid input and missing block endings', () => {
+    const d = { code: 'SYN_EXPR', line: 1, column: 9, message: 'Expression attendue.' } as Diagnostic
+    expect(explain(d, 'Afficher', 'fr')).toContain('Afficher "Bonjour"')
+    const input = { ...d, code: 'RUN_INPUT_TYPE', message: 'Saisie invalide pour « age » : type entier attendu.' }
+    expect(explain(input, 'Saisir age', 'en')).toContain('integer')
+    expect(explain(input, 'Saisir age', 'fr')).toContain('12')
+    const end = { ...d, code: 'SYN_BLOCK_END', message: 'Fin du bloc attendue : sinon ou finsi ; trouvé « Fin ».' }
+    expect(explain(end, '', 'fr')).toContain('FinSi')
+  })
+
   it('pauses timers during input and resumes once with the literal new value', () => {
     const { client, workers, update } = setup()
     client.start('source')

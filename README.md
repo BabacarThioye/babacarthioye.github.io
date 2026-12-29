@@ -29,8 +29,10 @@ Ouvrir `/labs/?lab=esp`, choisir **Somme** et lancer **Exécuter**. Entrer
 la session, y compris pendant une saisie. Cliquer sur un diagnostic pour
 sélectionner le passage en cause dans l’éditeur.
 
-**Tester** utilise les cas modifiables, avec une valeur par ligne et une
-comparaison exacte de la sortie, retours à la ligne compris. Le programme et
+Chaque `Afficher` termine sa ligne. Les arguments d’une même instruction restent
+ensemble. La console indique aussi les valeurs saisies sur des lignes préfixées par `›`.
+**Tester** vérifie uniquement les lignes affichées. Les espaces et les lignes
+vides comptent, le dernier retour à la ligne est facultatif. Le programme et
 les tests sont mémorisés localement pour chaque exemple si le stockage est autorisé.
 Le [paquet local](vendor/algo-interpreter-1.0.0.tgz) est installé par `npm ci`.
 Le moteur s’exécute exclusivement dans son propre Web Worker.

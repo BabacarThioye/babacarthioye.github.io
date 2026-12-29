@@ -2,7 +2,7 @@ import type { ExecutionResult, ValidationResult, WorkerRequest, WorkerResponse, 
 
 export type State =
   | { phase: 'idle' | 'running' | 'testing' | 'stopped' | 'timeout' | 'failed' }
-  | { phase: 'result'; result: ExecutionResult }
+  | { phase: 'result'; result: ExecutionResult; transcript: string }
   | { phase: 'validation'; result: ValidationResult }
 
 const limits = { timeoutMs: 3000, maxSteps: 100000, maxSourceLength: 32000, maxOutputBytes: 65536, maxSnapshotBytes: 65536 }
@@ -13,12 +13,18 @@ export function createSessionClient(update: (state: State) => void) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let id = ''
   let remaining = 0
+  let transcript = ''
+  let printed = 0
+  let prompt = ''
 
   function dispose() {
     clearTimeout(timer)
     worker?.terminate()
     worker = undefined
     remaining = 0
+    transcript = ''
+    printed = 0
+    prompt = ''
   }
 
   function finish(state: State) {
@@ -53,10 +59,15 @@ export function createSessionClient(update: (state: State) => void) {
         if (data.type === 'protocol-error') return finish({ phase: 'failed' })
         if (data.type === 'validation') return finish({ phase: 'validation', result: data.result })
         const result = data.result
+        // Snapshots are cumulative. Keep student inputs out of the graded output.
+        transcript += result.outputText.slice(printed)
+        printed = result.outputText.length
+        const snapshot = { phase: 'result', result, transcript } as const
         if (result.status === 'waiting-input') {
+          prompt = result.inputRequest?.name ?? ''
           remaining = Math.max(1, limits.timeoutMs - result.executionTimeMs)
-          update({ phase: 'result', result })
-        } else finish({ phase: 'result', result })
+          update(snapshot)
+        } else finish(snapshot)
       }
       if (cases) send({ type: 'validate', id, source, cases, options: validation }, validation.maxTotalTimeMs)
       else send({ type: 'start', id, source, options: limits }, limits.timeoutMs)
@@ -72,6 +83,7 @@ export function createSessionClient(update: (state: State) => void) {
       if (!worker || !remaining) return
       const budget = remaining
       remaining = 0
+      transcript += `› ${prompt} = ${value}\n`
       send({ type: 'resume', id, inputs: [value] }, budget)
     },
   }
