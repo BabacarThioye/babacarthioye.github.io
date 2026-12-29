@@ -1,5 +1,5 @@
 export function updatePageMeta(name: string, description: string, path: string, indexed: boolean) {
-  const title = name + ' — Babacar Thioye'
+  const title = name + ' — Babacar THIOYE'
   document.title = title
   const url = new URL(import.meta.env.BASE_URL + (path === '/' ? '' : path.slice(1) + '/'), location.origin).href
   const tags = {

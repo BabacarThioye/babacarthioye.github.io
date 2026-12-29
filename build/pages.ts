@@ -12,7 +12,7 @@ export function writePages(directory: string, base: string) {
 
   function page(id: string, title: string, description: string, index = true) {
     const url = site + (id ? id + '/' : '')
-    const name = escape(title + ' — Babacar Thioye')
+    const name = escape(title + ' — Babacar THIOYE')
     const summary = escape(description)
     const head = [
       `<title>${name}</title>`,

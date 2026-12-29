@@ -49,7 +49,7 @@ export function OverviewPage() {
             src={publicAsset('assets/img/babacar-thioye.png')} alt={copy.photoAlt} />
           <div className="institutional-copy">
             <p className="institutional-role">{copy.role}</p>
-            <h1 id="profile-name">Babacar Thioye</h1>
+            <h1 id="profile-name">Babacar THIOYE</h1>
             <div className="thesis-topic">
               <span>{copy.thesisLabel} <ArrowUpRight size={16} className="inline text-(--accent-strong)" aria-hidden="true" /></span>
               <p><Link to="/research">{profile.thesis[language]}</Link></p>

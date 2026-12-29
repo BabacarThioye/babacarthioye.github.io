@@ -24,7 +24,7 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
           BT
         </span>
         <div>
-          <strong>Babacar Thioye</strong>
+          <strong>Babacar THIOYE</strong>
           <span>{t('sidebarDescription')}</span>
         </div>
         <button className="sidebar-close" type="button" aria-label={t('closeMenuLabel')} onClick={onNavigate}>

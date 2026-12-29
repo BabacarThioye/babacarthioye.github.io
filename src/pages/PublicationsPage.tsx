@@ -51,7 +51,7 @@ export default function PublicationsPage() {
             {paper.authors.map((name, index) => (
               <Fragment key={name}>
                 {index > 0 && ', '}
-                {name === 'Babacar Thioye' ? <strong>{name}</strong> : name}
+                {name === 'Babacar THIOYE' ? <strong>{name}</strong> : name}
               </Fragment>
             ))}
           </p>

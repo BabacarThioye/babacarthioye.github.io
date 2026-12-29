@@ -39,9 +39,16 @@ function EmailRow({ href }: { href: string }) {
 }
 
 export default function ContactsPage() {
-  const { language, copy } = usePortfolio()
   const [params] = useSearchParams()
-  const [topic, subject] = Object.entries(copy.contactTopics).find(([id]) => id === params.get('topic')) ?? ['']
+  const { copy } = usePortfolio()
+  const initialTopic = Object.keys(copy.contactTopics).find(id => id === params.get('topic')) ?? ''
+  return <ContactDetails key={initialTopic} initialTopic={initialTopic} />
+}
+
+function ContactDetails({ initialTopic }: { initialTopic: string }) {
+  const { language, copy } = usePortfolio()
+  const [topic, setTopic] = useState(initialTopic)
+  const subject = Object.entries(copy.contactTopics).find(([id]) => id === topic)?.[1]
   const mailto = 'mailto:' + profile.email + (subject ? '?subject=' + encodeURIComponent(subject) : '')
 
   return (
@@ -50,7 +57,7 @@ export default function ContactsPage() {
         <header className="contact-profile">
           <img className="profile-portrait" src={publicAsset('assets/img/babacar-thioye.png')} alt={copy.photoAlt} />
           <div>
-            <h2 id="contact-name-heading">Babacar Thioye</h2>
+            <h2 id="contact-name-heading">Babacar THIOYE</h2>
             <p className="mt-f3 text-sm leading-snug">{copy.role}</p>
             <div className="mt-f8 flex flex-wrap items-center gap-x-f8 text-sm font-semibold text-(--accent-strong)">
               <a href={profile.centreUrl} target="_blank" rel="noreferrer" title={copy.universityLink}>SnT · Uni.lu</a>
@@ -85,7 +92,7 @@ export default function ContactsPage() {
       {appsScriptEndpoint && (
         <section className="contact-form-panel">
           <h2 className="mb-f21">{copy.formTitle}</h2>
-          <ContactForm key={topic} initialTopic={topic} />
+          <ContactForm topic={topic} onTopicChange={setTopic} onReset={() => setTopic(initialTopic)} />
         </section>
       )}
     </div>

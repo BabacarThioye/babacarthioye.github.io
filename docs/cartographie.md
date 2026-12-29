@@ -50,7 +50,7 @@ flowchart TD
 | `/awards` | [AwardsPage](../src/pages/AwardsPage.tsx) | Financement doctoral SnT4Dev, cotutelle, liens vers le programme et le rapport LuxDev. |
 | `/experiences` | [ExperiencesPage](../src/pages/ExperiencesPage.tsx) | `Timeline` avec `experiences`, avec liens vers les projets correspondants. |
 | `/education` | [EducationPage](../src/pages/EducationPage.tsx) | `Timeline` avec `education`. |
-| `/contacts` | [ContactsPage](../src/pages/ContactsPage.tsx) | Portrait, affiliations, coordonnées et profils sociaux. `?topic=` préremplit le formulaire et le lien e-mail. Le bouton de copie reprend uniquement `profile.email`. Le formulaire et la réservation apparaissent si le service est configuré. |
+| `/contacts` | [ContactsPage](../src/pages/ContactsPage.tsx) | Portrait, affiliations, coordonnées et profils sociaux. `?topic=` présélectionne un identifiant de `contactTopics`. Le formulaire et le lien e-mail partagent le choix courant, traduit dans la langue active. Après envoi, le choix initial est rétabli. Le bouton de copie reprend uniquement `profile.email`. Le formulaire et la réservation apparaissent si le service est configuré. |
 | `/booking` | [BookingPage](../src/features/booking/BookingPage.tsx) | Route chargée à la demande, hors menu et hors sitemap. Calendrier, créneaux et confirmation. Sans URL de service, renvoi au contact. |
 
 **Compatibilité** — `/overview` redirige vers `/`, `/publication` vers `/publications`. Les autres chemins inconnus affichent `NotFoundPage` dans `App.tsx`.

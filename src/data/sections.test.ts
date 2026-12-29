@@ -35,7 +35,14 @@ describe('Portfolio navigation', () => {
     for (const { en, fr } of [pageCopy, translations, bookingCopy, contactCopy]) {
       expect(Object.keys(en).sort()).toEqual(Object.keys(fr).sort())
     }
+  })
+
+  it('keeps the same contact topic IDs and distinct email subjects in both languages', () => {
+    expect(Object.keys(pageCopy.en.contactTopics)).toEqual(Object.keys(pageCopy.fr.contactTopics))
     for (const { contactTopics } of Object.values(pageCopy)) {
+      const subjects = Object.values(contactTopics).map(label => label.trim())
+      expect(new Set(subjects).size).toBe(subjects.length)
+      for (const subject of subjects) expect(subject).toMatch(/^[^\r\n]{1,100}$/)
       expect(contactTopics.supervision).toBeTruthy()
       for (const { topic } of services) expect(contactTopics[topic]).toBeTruthy()
     }

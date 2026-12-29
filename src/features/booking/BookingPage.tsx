@@ -158,7 +158,7 @@ export default function BookingPage() {
       <div className="booking-layout">
         <aside className="booking-info">
           <div className="booking-avatar" aria-hidden="true">BT</div>
-          <h2>Babacar Thioye</h2>
+          <h2>Babacar THIOYE</h2>
           <p>{t.role}</p>
           <dl>
             <div><dt><Clock3 size={16} /></dt><dd>{type?.durationMinutes ?? 0} min</dd></div>

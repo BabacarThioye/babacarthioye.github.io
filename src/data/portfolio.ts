@@ -3,7 +3,7 @@ import type { LocalizedText } from '../app/types'
 export const profile = {
   email: 'babacar.thioye@uni.lu',
   phones: [
-    { label: { en: 'Luxembourg', fr: 'Luxembourg' }, number: '+352 621 397383', href: 'tel:+352621397383' },
+    { label: { en: 'Luxembourg', fr: 'Luxembourg' }, number: '+352 621 397 383', href: 'tel:+352621397 383' },
     { label: { en: 'Senegal', fr: 'Sénégal' }, number: '+221 78 471 61 17', href: 'tel:+221784716117' },
   ],
   institutionUrl: 'https://www.uni.lu/en/',
@@ -60,7 +60,7 @@ export interface Publication {
 
 export const midandro: Publication = {
   title: 'Mid@ndro: a Middleware Architecture for Malware Detection on Android',
-  authors: ['Zakaria Sawadogo', 'Babacar Thioye', 'Ibrahima Gaye', 'Jean-Marie Dembele', 'Gervais Mendy', 'Samuel Ouya'],
+  authors: ['Zakaria SAWADOGO', 'Babacar THIOYE', 'Ibrahima GAYE', 'Jean-Marie DEMBELE', 'Gervais MENDY', 'Samuel OUYA'],
   venue: 'IEEE CloudTech 2023',
   conference: '2023 IEEE 6th International Conference on Cloud Computing and Artificial Intelligence: Technologies and Applications (CloudTech)',
   published: '2023-11-21',

@@ -190,7 +190,7 @@ export function PortfolioLayout() {
         </main>
 
         <footer className="workspace-footer">
-          <span>© {new Date().getFullYear()} Babacar Thioye</span>
+          <span>© {new Date().getFullYear()} Babacar THIOYE</span>
           {isBooking && <a href="#main-content">{t('backToTop')}</a>}
           <NavLink to="/contacts">{copy.contacts[0]}</NavLink>
         </footer>
