@@ -5,8 +5,11 @@ import { bibtex } from './publication'
 describe('Mid@ndro bibliography', () => {
   it('exports the six authors in publication order and the full proceedings reference', () => {
     const reference = bibtex(midandro)
-    expect(reference).toContain('Sawadogo, Zakaria and THIOYE, Babacar and Gaye, Ibrahima')
-    expect(reference).toContain('Dembele, Jean-Marie and Mendy, Gervais and Ouya, Samuel')
+    const authors = [
+      'SAWADOGO, Zakaria', 'THIOYE, Babacar', 'GAYE, Ibrahima',
+      'DEMBELE, Jean-Marie', 'MENDY, Gervais', 'OUYA, Samuel',
+    ]
+    expect(reference).toContain('author = {' + authors.join(' and ') + '}')
     expect(reference).toContain('booktitle = {' + midandro.conference + '}')
     expect(reference).toContain('year = {2023}')
     expect(reference).toContain('pages = {1--5}')
