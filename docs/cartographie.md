@@ -64,7 +64,7 @@ flowchart TD
 - `/labs/?lab=esp` ouvre [EspLab](../src/features/labs/esp/EspLab.tsx). Les [exemples](../src/features/labs/esp/examples.json) reprennent Somme, Réduction et Factorielle du paquet, avec un programme vierge. Les [libellés](../src/features/labs/esp/copy.ts) sont bilingues. Le moteur fournit les diagnostics en français.
 - Le [client](../src/features/labs/esp/session.ts) utilise les messages typés `start`, `resume` et `validate`. Seul [algo.worker.ts](../src/features/labs/esp/algo.worker.ts) importe le moteur à l’exécution. Le client remplace les sorties cumulatives et suspend le minuteur pendant la saisie. Arrêter, réinitialiser ou quitter l’atelier termine le Worker. Les plafonds sont de 3 s actives et 100 000 étapes par programme, 10 s pour la série, avec 1 s de marge de transport.
 - [TestCases](../src/features/labs/esp/TestCases.tsx) permet de modifier jusqu’à dix cas. [cases.ts](../src/features/labs/esp/cases.ts) prépare les entrées, restaure les brouillons de tests et convertit les positions des diagnostics en indices UTF-16. Les clés locales sont `portfolio-labs-esp-<id>` et `portfolio-labs-esp-<id>-tests`.
-- Le [paquet npm privé](../vendor/algo-interpreter-1.0.0.tgz) provient de [l’archive](algo-interpreter.zip). Pour le mettre à jour, lire son `INTEGRATION.md`, vérifier les tests de la version fournie, puis lancer `npm pack <dossier-extrait>/algo-interpreter --ignore-scripts --pack-destination vendor` depuis la racine. Installer le nouveau fichier avec `npm install ./vendor/<paquet>.tgz --ignore-scripts` et conserver le fichier et les deux manifestes npm dans le dépôt. GitHub Pages reçoit seulement le résultat de Vite.
+- Le [paquet npm privé](../vendor/algo-interpreter-1.0.0.tgz) suffit à `npm ci`. Le code source et les tests d’origine restent dans l’historique Git au commit `f995417` (archive `docs/algo-interpreter.zip`). Pour une nouvelle version, lire son `INTEGRATION.md`, vérifier ses tests, puis lancer `npm pack <dossier-extrait>/algo-interpreter --ignore-scripts --pack-destination vendor` depuis la racine. Installer le nouveau fichier avec `npm install ./vendor/<paquet>.tgz --ignore-scripts` et conserver le paquet et les deux manifestes npm dans le dépôt.
 
 ### JavaScript
 
@@ -95,7 +95,7 @@ flowchart TD
 - **Interactions** — [InterfaceEffects](../src/components/InterfaceEffects.tsx) et [motion.css](../src/styles/motion.css) gèrent les effets au pointeur, les apparitions, les animations et le retour en haut. Vérifier les sélecteurs lors d’un renommage de classe et conserver `prefers-reduced-motion`.
 - **Images** — [publicAsset](../src/lib/assets.ts) préfixe les chemins selon la base Vite. [img](../public/assets/img) contient le portrait et les variantes SnT. Les autres marques sont dans [institutions](../public/assets/institutions), [devicon](../public/assets/devicon) et [simple-icons](../public/assets/simple-icons). Les fichiers de `public/` sont diffusés tels quels.
 
-Références visuelles · [Charte](../charte_graphique_portfolio_essentielle.md) · [Audit d’affichage historique](audit-affichage.md)
+Pour respecter la [charte graphique](../charte_graphique_portfolio_essentielle.md), adapter les grilles à la largeur du conteneur `workspace` et réutiliser `--inset` et `--gap` pour les cartes. Vérifier les deux thèmes et langues dès 320 px, le zoom à 200 % et la navigation au clavier.
 
 ## Formulaires
 
