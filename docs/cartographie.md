@@ -51,7 +51,7 @@ flowchart TD
 | `/experiences` | [ExperiencesPage](../src/pages/ExperiencesPage.tsx) | `Timeline` avec `experiences`, avec liens vers les projets correspondants. |
 | `/education` | [EducationPage](../src/pages/EducationPage.tsx) | `Timeline` avec `education`. |
 | `/contacts` | [ContactsPage](../src/pages/ContactsPage.tsx) | Portrait, affiliations, coordonnées et profils sociaux. `?topic=` présélectionne un identifiant de `contactTopics`. Le formulaire et le lien e-mail partagent le choix courant, traduit dans la langue active. Après envoi, le choix initial est rétabli. Le bouton de copie reprend uniquement `profile.email`. Le formulaire et la réservation apparaissent si le service est configuré. |
-| `/booking` | [BookingPage](../src/features/booking/BookingPage.tsx) | Route chargée à la demande, hors menu et hors sitemap. Calendrier, créneaux et confirmation. Sans URL de service, renvoi au contact. |
+| `/booking` | [BookingPage](../src/features/booking/BookingPage.tsx) | Quatre étapes sur une même page, du motif à la date, puis à l’heure et aux coordonnées. Sans URL de service, renvoi au contact. |
 
 **Compatibilité** — `/overview` redirige vers `/`, `/publication` vers `/publications`. Les autres chemins inconnus affichent `NotFoundPage` dans `App.tsx`.
 
@@ -113,6 +113,8 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navi
 | `contact` | [ContactForm](../src/features/content/ContactForm.tsx) → [contactApi.ts](../src/features/content/contactApi.ts) | [Contact.gs](../apps-script/Contact.gs) envoie aux deux boîtes configurées. Le visiteur fournit l’adresse de réponse. |
 | `availability` | `BookingPage` → [bookingApi.ts](../src/features/booking/services/bookingApi.ts) | [Availability.gs](../apps-script/Availability.gs) calcule les créneaux libres et ne renvoie que les heures. Le cache des intervalles occupés dure jusqu’à 30 secondes. |
 | `submit` | Même client, [types de requêtes et réponses](../src/features/booking/types/booking.ts) | [Booking.gs](../apps-script/Booking.gs) revérifie le calendrier sous verrou, crée un événement privé et appelle [Notifications.gs](../apps-script/Notifications.gs). Confirmation automatique et statut d’envoi distincts. |
+
+**Parcours de réservation** — la sélection du jour lance la recherche des créneaux. Le bouton Retour conserve les coordonnées dans le formulaire, sans stockage persistant. Changer de motif réinitialise la date et l’heure. Seule la dernière étape envoie la réservation. En cas de conflit, retour au choix de l’heure avec le créneau indisponible retiré.
 
 **Changer les créneaux** — aligner [bookingConfig.ts](../src/features/booking/config/bookingConfig.ts) et [meetingTypes.ts](../src/features/booking/config/meetingTypes.ts) avec `BOOKING_CONFIG` dans `Config.gs`. Vérifier les identifiants, durées, fuseau et horizon. Le serveur décide de la disponibilité. Le calendrier utilise `bookingWindow` et `isBookableDate` de [availabilityRules.ts](../src/features/booking/lib/availabilityRules.ts) pour exclure les jours fermés et les dates hors du délai de 24 h à 30 jours. Changer de mois efface le créneau sélectionné. Le choix du jour suit le fuseau du Luxembourg, les heures sont affichées dans le fuseau du visiteur.
 
