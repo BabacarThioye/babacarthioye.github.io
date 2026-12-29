@@ -1,4 +1,5 @@
-import type { ExecutionResult, ValidationResult, WorkerRequest, WorkerResponse, TestCase } from 'algo-interpreter'
+import type { ExecutionResult, InputRequest, ValidationResult, WorkerRequest, WorkerResponse, TestCase } from 'algo-interpreter'
+import { acceptsInput } from './input'
 
 export type State =
   | { phase: 'idle' | 'running' | 'testing' | 'stopped' | 'timeout' | 'failed' }
@@ -15,7 +16,7 @@ export function createSessionClient(update: (state: State) => void) {
   let remaining = 0
   let transcript = ''
   let printed = 0
-  let prompt = ''
+  let prompt: InputRequest | undefined
 
   function dispose() {
     clearTimeout(timer)
@@ -24,7 +25,7 @@ export function createSessionClient(update: (state: State) => void) {
     remaining = 0
     transcript = ''
     printed = 0
-    prompt = ''
+    prompt = undefined
   }
 
   function finish(state: State) {
@@ -64,7 +65,7 @@ export function createSessionClient(update: (state: State) => void) {
         printed = result.outputText.length
         const snapshot = { phase: 'result', result, transcript } as const
         if (result.status === 'waiting-input') {
-          prompt = result.inputRequest?.name ?? ''
+          prompt = result.inputRequest
           remaining = Math.max(1, limits.timeoutMs - result.executionTimeMs)
           update(snapshot)
         } else finish(snapshot)
@@ -80,11 +81,13 @@ export function createSessionClient(update: (state: State) => void) {
     start, dispose,
     stop: () => finish({ phase: 'stopped' }),
     resume(value: string) {
-      if (!worker || !remaining) return
+      if (!worker || !remaining || !prompt) return
+      if (!acceptsInput(prompt.type, value)) return false
       const budget = remaining
       remaining = 0
-      transcript += `› ${prompt} = ${value}\n`
+      transcript += `› ${prompt.name} = ${value}\n`
       send({ type: 'resume', id, inputs: [value] }, budget)
+      return true
     },
   }
 }

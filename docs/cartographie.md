@@ -61,6 +61,8 @@ flowchart TD
 
 ### Algorithmes ESP
 
+- [input.ts](../src/features/labs/esp/input.ts) vérifie le format de la saisie interactive avant `resume`. Une valeur invalide laisse la session en attente et ne figure pas dans la console. Aligner les cinq formats avec `readValue` en cas de mise à jour du moteur. La règle sur les entiers négatifs est propre au programme Factorielle.
+
 - `/labs/?lab=esp` ouvre [EspLab](../src/features/labs/esp/EspLab.tsx). Les [exemples](../src/features/labs/esp/examples.json) reprennent Somme, Réduction et Factorielle du paquet, avec un programme vierge. Les [libellés](../src/features/labs/esp/copy.ts) sont bilingues. Le moteur fournit les diagnostics en français.
 - Le [client](../src/features/labs/esp/session.ts) utilise les messages typés `start`, `resume` et `validate`. Seul [algo.worker.ts](../src/features/labs/esp/algo.worker.ts) importe le moteur à l’exécution. Le client entrelace les nouvelles sorties et les saisies, sans rejouer les fragments précédents. Il suspend le minuteur pendant la saisie. Arrêter, réinitialiser ou quitter l’atelier termine le Worker. Les plafonds sont de 3 s actives et 100 000 étapes par programme, 10 s pour la série, avec 1 s de marge de transport.
 - [output.ts](../src/features/labs/esp/output.ts) termine chaque `Afficher` par un retour à la ligne si nécessaire. Les tests comparent les lignes affichées, hors saisies, et acceptent l’absence du dernier retour dans la réponse attendue. [diagnostics.ts](../src/features/labs/esp/diagnostics.ts) explique les erreurs courantes avec des exemples. Le code et le message d’origine restent accessibles dans les détails techniques.
@@ -127,7 +129,7 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navi
 | --- | --- |
 | [Routes et traductions](../src/data/sections.test.ts) | `npm test -- src/data/sections.test.ts` |
 | [Exercices et moteur JavaScript](../src/features/labs/engine.test.ts) | `npm test -- src/features/labs` · ajouter une solution de référence à chaque nouvel exercice. |
-| [Sessions ESP](../src/features/labs/esp/session.test.ts) | `npm test -- src/features/labs/esp` · vérifier aussi Somme, une erreur et un arrêt dans le navigateur à la racine et sous un chemin de projet. |
+| [Sessions ESP](../src/features/labs/esp/session.test.ts) et [exemples](../src/features/labs/esp/examples.test.ts) | `npm test -- src/features/labs/esp` · le [Worker de test Node](../src/features/labs/esp/fixtures.worker.mjs) vérifie les exemples avec le paquet fourni. Vérifier également la ressaisie, le surlignage et l’arrêt dans le navigateur. |
 | Données, chronologies et logos | `npm test -- src/data/career.test.tsx` |
 | BibTeX et références | `npm test -- src/lib/publication.test.ts` |
 | Contact et réservation, services Google simulés | `npm test -- src/features/content/contactApi.test.ts` |

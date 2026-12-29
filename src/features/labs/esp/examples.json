@@ -41,7 +41,7 @@
   },
   {
     "id": "factorielle",
-    "source": "Fonction factorielle(n : entier) : entier\nVariables i, facto : entier\nDébut\n    facto ← 1\n    Si n ≠ 0 Alors\n        Pour i de 1 jusqu'à n faire\n            facto ← facto * i\n        FinPour\n    FinSi\n    Retourner facto\nFinFonction\nAlgorithme Affiche_Factorielle\nVariables nombre : entier\nDébut\n    Saisir nombre\n    Afficher \"La factorielle de \", nombre, \" est \", factorielle(nombre)\nFin",
+    "source": "Fonction factorielle(n : entier) : entier\nVariables i, facto : entier\nDébut\n    facto ← 1\n    Si n ≠ 0 Alors\n        Pour i de 1 jusqu'à n faire\n            facto ← facto * i\n        FinPour\n    FinSi\n    Retourner facto\nFinFonction\nAlgorithme Affiche_Factorielle\nVariables nombre : entier\nDébut\n    Répéter\n        Saisir nombre\n        Si nombre < 0 Alors\n            Afficher \"La factorielle n’est pas définie pour un entier négatif. Entre 0 ou un entier positif.\"\n        FinSi\n    Jusqu'à nombre >= 0\n    Afficher \"La factorielle de \", nombre, \" est \", factorielle(nombre)\nFin",
     "cases": [
       {
         "input": "0",
@@ -54,6 +54,10 @@
       {
         "input": "5",
         "expected": "La factorielle de 5 est 120"
+      },
+      {
+        "input": "-3\n4",
+        "expected": "La factorielle n’est pas définie pour un entier négatif. Entre 0 ou un entier positif.\nLa factorielle de 4 est 24"
       }
     ]
   },

@@ -27,7 +27,11 @@ npm run preview
 Ouvrir `/labs/?lab=esp`, choisir **Somme** et lancer **Exécuter**. Entrer
 `5` puis `8` aux invites pour obtenir « La somme est 13 ». **Arrêter** termine
 la session, y compris pendant une saisie. Cliquer sur un diagnostic pour
-sélectionner le passage en cause dans l’éditeur.
+sélectionner le passage en cause dans l’éditeur. Les diagnostics ESP expliquent
+en français la cause et la correction. Les codes sont dans les détails techniques.
+En cas de saisie invalide, corriger la valeur puis appuyer sur Entrée pour
+poursuivre la même session. Factorielle demande un nouvel entier si le précédent
+est négatif.
 
 Chaque `Afficher` termine sa ligne. Les arguments d’une même instruction restent
 ensemble. La console indique aussi les valeurs saisies sur des lignes préfixées par `›`.

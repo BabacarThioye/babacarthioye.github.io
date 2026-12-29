@@ -23,7 +23,9 @@ export function toTestCase({ input, expected }: ExampleCase, index: number): Tes
   }
 }
 
-export function markerRange(code: string, diagnostic: Diagnostic) {
+export type SourceRange = Pick<Diagnostic, 'line' | 'column' | 'endLine' | 'endColumn'>
+
+export function markerRange(code: string, diagnostic: SourceRange) {
   const lines = code.split('\n')
   function offset(line: number, column: number) {
     const start = lines.slice(0, line - 1).reduce((sum, text) => sum + text.length + 1, 0)

@@ -5,9 +5,10 @@ import { usePortfolio } from '../../../app/i18n'
 import { preference } from '../../../app/preferences'
 import { Editor } from '../Editor'
 import { labsCopy } from '../copy'
-import { markerRange, readCases, toTestCase, type ExampleCase } from './cases'
+import { markerRange, readCases, toTestCase, type ExampleCase, type SourceRange } from './cases'
 import { espCopy } from './copy'
-import { explain, samples } from './diagnostics'
+import { explain } from './diagnostics'
+import { inputHelp, samples } from './input'
 import examples from './examples.json'
 import { createSessionClient, type State } from './session'
 import { TestCases } from './TestCases'
@@ -36,8 +37,16 @@ function Program({ example }: { example: typeof examples[number] }) {
   const lab = labsCopy[language]
   const key = `labs-esp-${example.id}` as const
   const caseKey = `${key}-tests` as const
-  const [code, setCode] = useState(() => preference(key)?.slice(0, 32000) ?? example.source)
-  const [cases, setCases] = useState(() => readCases(preference(caseKey), example.cases))
+  const [code, setCode] = useState(() => {
+    const saved = preference(key)?.slice(0, 32000)
+    // Upgrade only the unedited previous starter, never an author's own program.
+    if (example.id === 'factorielle' && saved === example.source.replace(/Répéter[\s\S]*?Jusqu'à nombre >= 0/, 'Saisir nombre')) return example.source
+    return saved ?? example.source
+  })
+  const [cases, setCases] = useState(() => {
+    const saved = readCases(preference(caseKey), example.cases)
+    return example.id === 'factorielle' && JSON.stringify(saved) === JSON.stringify(example.cases.slice(0, 3)) ? example.cases : saved
+  })
   const [state, update] = useState<State>({ phase: 'idle' })
   const [client] = useState(() => createSessionClient(update))
   useEffect(() => client.dispose, [client])
@@ -48,10 +57,19 @@ function Program({ example }: { example: typeof examples[number] }) {
   const request = result?.inputRequest
   const busy = state.phase === 'running' || state.phase === 'testing' || !!request
   const [selected, select] = useState<Diagnostic>()
-  const marker = selected ?? result?.diagnostics[0] ?? report?.cases.find(row => row.actual.diagnostics.length)?.actual.diagnostics[0]
+  const [invalid, setInvalid] = useState(false)
+  const retry = request && invalid ? inputHelp(request) : undefined
+  const promptForm = useRef<HTMLFormElement>(null)
+  useEffect(() => {
+    if (invalid) promptForm.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
+  }, [invalid])
+  const marker = request && invalid
+    ? { ...request, endLine: request.line, endColumn: request.column + request.name.split('(')[0].length }
+    : selected ?? result?.diagnostics[0] ?? report?.cases.find(row => row.actual.diagnostics.length)?.actual.diagnostics[0]
 
   function clear() {
     client.dispose()
+    setInvalid(false)
     update({ phase: 'idle' })
     select(undefined)
   }
@@ -68,26 +86,28 @@ function Program({ example }: { example: typeof examples[number] }) {
     preference(caseKey, JSON.stringify(values))
   }
 
+  function locate(range: SourceRange) {
+    const editor = field.current
+    if (!editor) return
+    editor.focus()
+    editor.setSelectionRange(...markerRange(code, range))
+    const height = parseFloat(getComputedStyle(editor).lineHeight)
+    editor.scrollTop = Math.max(0, (range.line - 3) * height)
+    editor.scrollLeft = Math.max(0, (range.column - 8) * parseFloat(getComputedStyle(editor).fontSize) * 0.6)
+  }
+
   function diagnostic(d: Diagnostic) {
-    const hint = explain(d, code, language)
-    return <div key={d.code + d.line + d.column} className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8 text-sm">
+    const { cause, suggestion } = explain(d, code)
+    return <div lang="fr" key={d.code + d.line + d.column} className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8 text-sm">
       <button type="button" className="min-h-11 text-left text-(--danger) hover:underline"
-        onClick={() => {
-          select(d)
-          const editor = field.current
-          if (!editor) return
-          editor.focus()
-          editor.setSelectionRange(...markerRange(code, d))
-          const height = parseFloat(getComputedStyle(editor).lineHeight)
-          editor.scrollTop = Math.max(0, (d.line - 3) * height)
-          editor.scrollLeft = Math.max(0, (d.column - 8) * parseFloat(getComputedStyle(editor).fontSize) * 0.6)
-        }}>
-        <strong>{t.line} {d.line}, {t.column} {d.column}</strong> · {t.locate}
+        onClick={() => { select(d); locate(d) }}>
+        <strong>Ligne {d.line}, colonne {d.column}</strong> · {espCopy.fr.locate}
       </button>
-      <div lang={hint === d.message ? 'fr' : language}>{hint}</div>
+      <div><strong>Cause</strong> · {cause}</div>
+      <div className="mt-f5"><strong>Correction</strong> · {suggestion}</div>
       <details className="mt-f8 text-(--muted)">
-        <summary className="cursor-pointer">{t.details}</summary>
-        <code>{d.code}</code> {hint !== d.message && <span lang="fr">{d.message}</span>}
+        <summary className="cursor-pointer">{espCopy.fr.details}</summary>
+        <code>{d.code}</code> {cause !== d.message && d.message}
       </details>
     </div>
   }
@@ -109,7 +129,7 @@ function Program({ example }: { example: typeof examples[number] }) {
       <Editor code={code} label={t.editor} onChange={edit} disabled={busy} language="esp" field={field}
         marker={marker && markerRange(code, marker)} />
       <div className="flex flex-wrap items-center justify-end gap-f8 p-f13">
-        {busy ? <button className="lab-action" onClick={client.stop}><Square size={15} aria-hidden="true" />{lab.stop}</button> : <>
+        {busy ? <button className="lab-action" onClick={() => { setInvalid(false); client.stop() }}><Square size={15} aria-hidden="true" />{lab.stop}</button> : <>
           <button className="lab-action" onClick={() => { select(undefined); client.start(code, cases.map(toTestCase)) }}>
             <CheckCheck size={17} aria-hidden="true" />{t.test}
           </button>
@@ -138,16 +158,29 @@ function Program({ example }: { example: typeof examples[number] }) {
             {result.diagnostics.map(diagnostic)}
           </>}
         </div>
-        {request && <form className="mt-f13 grid gap-f8" key={result?.consumedInputs} onSubmit={event => {
+        {request && <form ref={promptForm} className="mt-f13 grid gap-f8" key={result?.consumedInputs} onSubmit={event => {
           event.preventDefault()
-          client.resume(String(new FormData(event.currentTarget).get('input') ?? ''))
+          const input = event.currentTarget.elements.namedItem('input') as HTMLInputElement
+          const rejected = client.resume(input.value) === false
+          setInvalid(rejected)
+          if (rejected) {
+            input.focus()
+            input.select()
+          }
         }}>
           <label htmlFor="esp-input" className="font-semibold">
-            {request.name} · {t.types[request.type]} · {t.line} {request.line}, {t.column} {request.column}
+            {request.name} · {t.types[request.type]}{!invalid && ` · ${t.line} ${request.line}, ${t.column} ${request.column}`}
           </label>
+          {retry && marker && <div lang="fr" id="esp-retry" role="alert" className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8">
+            <button type="button" className="min-h-11 text-left font-semibold text-(--danger) hover:underline"
+              onClick={() => locate(marker)}>Ligne {request.line}, colonne {request.column} · Voir dans le code</button>
+            <div><strong>Cause</strong> · {retry.cause}</div>
+            <div className="mt-f5"><strong>Correction</strong> · {retry.suggestion} Valide avec Entrée.</div>
+          </div>}
           <div className="flex flex-wrap gap-f8">
             <input id="esp-input" autoFocus autoComplete="off" className="lab-control flex-1" name="input" maxLength={4096}
-              placeholder={samples[request.type]} />
+              aria-invalid={invalid} aria-describedby={invalid ? 'esp-retry' : undefined}
+              onInput={() => setInvalid(false)} placeholder={samples[request.type]} />
             <button type="submit" className="lab-action lab-submit">{t.enter}</button>
           </div>
         </form>}

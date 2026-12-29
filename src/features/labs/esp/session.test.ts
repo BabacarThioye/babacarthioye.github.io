@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { Diagnostic, ValidationResult, WorkerRequest } from 'algo-interpreter'
 import { displayReport, firstDifference, outputLines } from './output'
 import { explain } from './diagnostics'
+import { acceptsInput, inputHelp } from './input'
 import { markerRange, readCases, toTestCase } from './cases'
 import { createSessionClient } from './session'
 
@@ -14,9 +15,9 @@ function setup() {
     postMessage = vi.fn<(request: WorkerRequest) => void>()
     terminate = vi.fn()
     constructor() { workers.push(this) }
-    result(status: string, outputText = '', name = 'x') {
+    result(status: string, outputText = '', name = 'x', type = 'chaine') {
       const id = this.postMessage.mock.calls[0][0].id
-      this.onmessage({ data: { id, type: 'result', result: { status, outputText, inputRequest: { name }, executionTimeMs: 200 } } })
+      this.onmessage({ data: { id, type: 'result', result: { status, outputText, inputRequest: { name, type }, executionTimeMs: 200 } } })
     }
   }
   vi.stubGlobal('Worker', FakeWorker)
@@ -60,12 +61,42 @@ describe('ESP worker client', () => {
 
   it('gives contextual examples for incomplete output, invalid input and missing block endings', () => {
     const d = { code: 'SYN_EXPR', line: 1, column: 9, message: 'Expression attendue.' } as Diagnostic
-    expect(explain(d, 'Afficher', 'fr')).toContain('Afficher "Bonjour"')
+    expect(explain(d, 'Afficher').suggestion).toContain('Afficher "Bonjour"')
     const input = { ...d, code: 'RUN_INPUT_TYPE', message: 'Saisie invalide pour « age » : type entier attendu.' }
-    expect(explain(input, 'Saisir age', 'en')).toContain('integer')
-    expect(explain(input, 'Saisir age', 'fr')).toContain('12')
+    expect(explain(input, 'Saisir age').cause).toContain('entier')
+    expect(explain(input, 'Saisir age').suggestion).toContain('12')
     const end = { ...d, code: 'SYN_BLOCK_END', message: 'Fin du bloc attendue : sinon ou finsi ; trouvé « Fin ».' }
-    expect(explain(end, '', 'fr')).toContain('FinSi')
+    expect(explain(end, '').suggestion).toContain('FinSi')
+  })
+
+  it.each([
+    ['entier', ['  -5 ', '+3', '0'], ['', '2.5', '3e2', '9007199254740992']],
+    ['reel', ['+3.5', '-2', ' 4.0 '], ['3,5', '.5', 'NaN', '9'.repeat(400)]],
+    ['booleen', [' VRAI ', 'faux'], ['true', '1', '']],
+    ['caractere', ['a', ' ', '🙂'], ['ab', '', ' a ']],
+    ['chaine', ['', '  texte  '], []],
+  ] as const)('checks %s without modifying the value', (type, good, bad) => {
+    for (const value of good) expect(acceptsInput(type, value)).toBe(true)
+    for (const value of bad) expect(acceptsInput(type, value)).toBe(false)
+    expect(inputHelp({ name: 'valeur', type }).cause).toContain('valeur')
+  })
+
+  it('keeps the original suspended worker alive across invalid retries on the second input', () => {
+    const { client, workers, update } = setup()
+    client.start('source')
+    const worker = workers[0]
+    worker.result('waiting-input', 'Somme\n', 'x', 'entier')
+    client.resume('5')
+    worker.result('waiting-input', 'Somme\n', 'y', 'entier')
+    expect(client.resume('abc')).toBe(false)
+    expect(client.resume('8.5')).toBe(false)
+    vi.advanceTimersByTime(60000)
+    expect(worker.postMessage).toHaveBeenCalledTimes(2)
+    expect(worker.terminate).not.toHaveBeenCalled()
+    expect(client.resume('8')).toBe(true)
+    worker.result('completed', 'Somme\n13\n')
+    expect(workers).toHaveLength(1)
+    expect(update.mock.lastCall?.[0].transcript).toBe('Somme\n› x = 5\n› y = 8\n13\n')
   })
 
   it('pauses timers during input and resumes once with the literal new value', () => {
