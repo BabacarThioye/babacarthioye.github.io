@@ -1,18 +1,33 @@
 import { useEffectEvent, useLayoutEffect, useRef, useState, type RefObject } from 'react'
-import { acceptCompletion, autocompletion } from '@codemirror/autocomplete'
+import { acceptCompletion, autocompletion, clearSnippet } from '@codemirror/autocomplete'
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands'
-import { Compartment, EditorState, Transaction } from '@codemirror/state'
-import { Decoration, EditorView, highlightActiveLine, keymap, lineNumbers } from '@codemirror/view'
+import { Compartment, EditorState, StateEffect, StateField, Transaction } from '@codemirror/state'
+import { Decoration, EditorView, highlightActiveLine, keymap, lineNumbers, type DecorationSet } from '@codemirror/view'
 import { closeBlock, completeEsp } from './completion'
 import { espLanguage } from './language'
 
 export type EspEditorProps = {
   language: 'esp'; code: string; label: string; disabled: boolean; onChange: (value: string) => void
-  field: RefObject<EditorView | null>; marker?: readonly [number, number]
+  field: RefObject<EditorView | null>; marker?: readonly [number, number]; autocomplete: boolean
 }
 
 const settings = new Compartment()
-const error = new Compartment()
+const completion = new Compartment()
+const suggestions = [
+  autocompletion({ override: [completeEsp], activateOnTypingDelay: 100 }),
+  keymap.of([{ key: 'Tab', run: acceptCompletion }, { key: 'Enter', run: closeBlock }]),
+]
+const setMarker = StateEffect.define<DecorationSet>()
+const diagnostic = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(marks, tr) {
+    // Positions from the previous draft are invalid as soon as the document changes.
+    if (tr.docChanged) return Decoration.none
+    for (const effect of tr.effects) if (effect.is(setMarker)) return effect.value
+    return marks
+  },
+  provide: field => EditorView.decorations.from(field),
+})
 const theme = EditorView.theme({
   '&': { height: 'clamp(16rem, 38vh, 30rem)', color: 'var(--ink)', backgroundColor: 'var(--surface)' },
   '&.cm-focused': { outline: '2px solid var(--accent)' },
@@ -41,7 +56,7 @@ function attributes(label: string, disabled: boolean) {
       spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' })]
 }
 
-export default function EspEditor({ field: viewRef, code, label, disabled, marker, onChange }: EspEditorProps) {
+export default function EspEditor({ field: viewRef, code, label, disabled, autocomplete, marker, onChange }: EspEditorProps) {
   const host = useRef<HTMLDivElement>(null)
   const [initial] = useState({ code, label, disabled })
   const change = useEffectEvent(onChange)
@@ -53,9 +68,8 @@ export default function EspEditor({ field: viewRef, code, label, disabled, marke
       root, parent: root, doc: initial.code,
       extensions: [
         espLanguage, theme, lineNumbers(), highlightActiveLine(), history(),
-        settings.of(attributes(initial.label, initial.disabled)), error.of([]),
-        autocompletion({ override: [completeEsp], activateOnTypingDelay: 100 }),
-        keymap.of([{ key: 'Tab', run: acceptCompletion }, { key: 'Enter', run: closeBlock }, ...defaultKeymap, ...historyKeymap]),
+        settings.of(attributes(initial.label, initial.disabled)), diagnostic,
+        completion.of([]), keymap.of([...defaultKeymap, ...historyKeymap]),
         EditorState.changeFilter.of(tr => !tr.docChanged || (!tr.startState.readOnly && tr.newDoc.length <= 32000)),
         EditorView.updateListener.of(update => {
           if (update.docChanged && !update.transactions.some(tr => tr.annotation(Transaction.remote))) {
@@ -67,6 +81,12 @@ export default function EspEditor({ field: viewRef, code, label, disabled, marke
     viewRef.current = view
     return () => { viewRef.current = null; view.destroy() }
   }, [viewRef, initial])
+
+  useLayoutEffect(() => {
+    const view = viewRef.current!
+    if (!autocomplete) clearSnippet(view)
+    view.dispatch({ effects: completion.reconfigure(autocomplete ? suggestions : []) })
+  }, [viewRef, autocomplete])
 
   useLayoutEffect(() => {
     viewRef.current?.dispatch({ effects: settings.reconfigure(attributes(label, disabled)) })
@@ -89,7 +109,7 @@ export default function EspEditor({ field: viewRef, code, label, disabled, marke
       const mark = { class: 'cm-error' }
       marks.push(from === to || from === line.to ? Decoration.line(mark).range(line.from) : Decoration.mark(mark).range(from, to))
     }
-    view.dispatch({ effects: error.reconfigure(EditorView.decorations.of(Decoration.set(marks))) })
+    view.dispatch({ effects: setMarker.of(Decoration.set(marks)) })
   }, [viewRef, from, to])
 
   return <div ref={host} className="border-y border-(--line)" />

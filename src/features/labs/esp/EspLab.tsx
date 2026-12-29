@@ -19,6 +19,11 @@ export function EspLab() {
   const { language } = usePortfolio()
   const t = espCopy[language]
   const [index, setIndex] = useState(0)
+  const [autocomplete, setAutocomplete] = useState(() => preference('labs-esp-autocomplete') !== 'false')
+  function toggleAutocomplete() {
+    setAutocomplete(!autocomplete)
+    preference('labs-esp-autocomplete', String(!autocomplete))
+  }
   return <>
     <div className="my-f21 flex flex-wrap items-center justify-between gap-f13">
       <h2>{t.title}</h2>
@@ -29,11 +34,13 @@ export function EspLab() {
         </select>
       </label>
     </div>
-    <Program key={index} example={examples[index]} />
+    <Program key={index} example={examples[index]} autocomplete={autocomplete} toggleAutocomplete={toggleAutocomplete} />
   </>
 }
 
-function Program({ example }: { example: typeof examples[number] }) {
+function Program({ example, autocomplete, toggleAutocomplete }: {
+  example: typeof examples[number]; autocomplete: boolean; toggleAutocomplete: () => void
+}) {
   const { language } = usePortfolio()
   const t = espCopy[language]
   const lab = labsCopy[language]
@@ -115,12 +122,21 @@ function Program({ example }: { example: typeof examples[number] }) {
 
   return <div className="esp-layout">
     <section className="lab-panel" aria-label={t.editor}>
-      <div className="flex items-center justify-between gap-f8 px-f13 py-f5">
-        <div>
-          <h3 className="text-base">{t.editor}</h3>
-          <span className="text-xs text-(--muted)">{t.shortcuts}</span>
+      <div className="flex items-center gap-f8 px-f13 py-f5">
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center justify-between gap-x-f8">
+            <h3 className="text-base">{t.editor}</h3>
+            <button type="button" role="switch" aria-checked={autocomplete} onClick={toggleAutocomplete}
+              className="flex min-h-11 items-center gap-f8 rounded-button text-sm font-medium">
+              {t.autocomplete}
+              <span aria-hidden="true" className={`flex h-5 w-9 items-center rounded-full p-f2 ${autocomplete ? 'justify-end bg-(--accent)' : 'bg-(--muted)'}`}>
+                <span className="size-4 rounded-full bg-(--paper)" />
+              </span>
+            </button>
+          </div>
+          {autocomplete && <span className="block pb-f5 text-xs text-(--muted)">{t.shortcuts}</span>}
         </div>
-        <button className="grid size-11 place-items-center" aria-label={t.reset} title={t.reset}
+        <button className="grid size-11 place-items-center self-start" aria-label={t.reset} title={t.reset}
           onClick={() => {
             const modified = code !== example.source || JSON.stringify(cases) !== JSON.stringify(example.cases)
             if (modified && !window.confirm(t.confirm)) return
@@ -130,7 +146,7 @@ function Program({ example }: { example: typeof examples[number] }) {
           <RotateCcw size={17} aria-hidden="true" />
         </button>
       </div>
-      <Editor code={code} label={t.editor} onChange={edit} disabled={busy} language="esp" field={field}
+      <Editor code={code} label={t.editor} onChange={edit} disabled={busy} language="esp" field={field} autocomplete={autocomplete}
         marker={marker && markerRange(code, marker)} />
       <div className="flex flex-wrap items-center justify-end gap-f8 p-f13">
         {busy ? <button className="lab-action" onClick={() => { setInvalid(false); client.stop() }}><Square size={15} aria-hidden="true" />{lab.stop}</button> : <>

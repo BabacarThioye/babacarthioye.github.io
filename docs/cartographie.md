@@ -61,6 +61,7 @@ flowchart TD
 
 ### Algorithmes ESP
 
+- L’interrupteur **Autocomplétion** est activé par défaut pour tous les exemples. Le choix est mémorisé sous `portfolio-labs-esp-autocomplete`. Le désactiver retire les suggestions, leurs raccourcis et la fermeture automatique des blocs, tout en conservant l’indentation et les diagnostics.
 - [Editor](../src/features/labs/Editor.tsx) charge [CodeMirror 6](../src/features/labs/esp/EspEditor.tsx) uniquement pour ESP. Les styles héritent des couleurs du portfolio dans un Shadow DOM. [language.ts](../src/features/labs/esp/language.ts) gère la coloration et l’indentation. [completion.ts](../src/features/labs/esp/completion.ts) repère les déclarations même pendant la saisie et propose les blocs. Ctrl + Espace ouvre les suggestions, Entrée valide et Tab passe au champ suivant.
 - Après 450 ms sans modification, [useCheck](../src/features/labs/esp/useCheck.ts) lance [check.worker.ts](../src/features/labs/esp/check.worker.ts). Seul `compile` analyse le brouillon, sans exécuter les instructions. Le premier diagnostic utilise le même surlignage et les mêmes conseils que la console. L’édition et l’exécution annulent la vérification en cours.
 

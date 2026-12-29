@@ -1,4 +1,5 @@
 const en = {
+  autocomplete: 'Autocomplete',
   difference: 'First difference in output',
   shortcuts: 'Ctrl + Space for suggestions · Tab to move through a block',
   title: 'ESP pseudocode', editor: 'Algorithm editor', run: 'Run', test: 'Test', enter: 'Enter',
@@ -14,6 +15,7 @@ const en = {
   types: { entier: 'integer', reel: 'real', chaine: 'string', booleen: 'boolean', caractere: 'character' },
 }
 const fr: typeof en = {
+  autocomplete: 'Autocomplétion',
   difference: 'Premier écart dans la sortie',
   shortcuts: 'Ctrl + Espace pour les suggestions · Tab pour parcourir un bloc',
   title: 'Algorithmes ESP', editor: 'Éditeur d’algorithmes', run: 'Exécuter', test: 'Tester', enter: 'Entrer',
