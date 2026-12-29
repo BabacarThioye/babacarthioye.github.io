@@ -1,5 +1,6 @@
 const en = {
   difference: 'First difference in output',
+  shortcuts: 'Ctrl + Space for suggestions · Tab to move through a block',
   title: 'ESP pseudocode', editor: 'Algorithm editor', run: 'Run', test: 'Test', enter: 'Enter',
   examples: ['Sum', 'Discount', 'Factorial', 'New program'], choose: 'Program', reset: 'Restore example',
   intro: 'Run the program and enter each value when prompted. Edit the code or choose another example.',
@@ -14,6 +15,7 @@ const en = {
 }
 const fr: typeof en = {
   difference: 'Premier écart dans la sortie',
+  shortcuts: 'Ctrl + Espace pour les suggestions · Tab pour parcourir un bloc',
   title: 'Algorithmes ESP', editor: 'Éditeur d’algorithmes', run: 'Exécuter', test: 'Tester', enter: 'Entrer',
   examples: ['Somme', 'Réduction', 'Factorielle', 'Nouveau programme'], choose: 'Programme', reset: 'Restaurer l’exemple',
   intro: 'Exécute le programme et saisis les valeurs demandées. Modifie le code ou choisis un autre exemple.',

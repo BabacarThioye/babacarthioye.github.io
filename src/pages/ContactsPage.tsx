@@ -1,51 +1,93 @@
-import { CalendarDays, Mail, Phone } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowRight, ArrowUpRight, CalendarDays, Check, Copy, Mail, Phone } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePortfolio } from '../app/i18n'
 import { profile } from '../data/portfolio'
 import { Brand } from '../features/content/Brand'
 import { ContactForm } from '../features/content/ContactForm'
 import { appsScriptEndpoint } from '../lib/appsScript'
+import { publicAsset } from '../lib/assets'
+
+function EmailRow({ href }: { href: string }) {
+  const { t, copy } = usePortfolio()
+  const [feedback, setFeedback] = useState<'copied' | 'copyError' | null>(null)
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(profile.email)
+      setFeedback('copied')
+    } catch {
+      setFeedback('copyError')
+    }
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-x-f5">
+      <a className="contact-channel min-w-0 flex-1 text-(--accent-strong)" href={href}>
+        <Mail size={20} aria-hidden="true" />
+        <span><small>{copy.email}</small>{profile.email}</span>
+      </a>
+      <button type="button" className="grid size-11 shrink-0 place-items-center rounded-button text-(--accent-strong) hover:bg-(--accent-soft)"
+        title={t('contact.copyEmail')} aria-label={t('contact.copyEmail')} onClick={copyEmail} onBlur={() => setFeedback(null)}>
+        {feedback === 'copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
+      </button>
+      <span role="status" className={feedback === 'copyError' ? 'w-full text-sm text-(--danger)' : 'sr-only'}>
+        {feedback && t('contact.' + feedback)}
+      </span>
+    </div>
+  )
+}
 
 export default function ContactsPage() {
-  const { t, language, copy } = usePortfolio()
+  const { language, copy } = usePortfolio()
   const [params] = useSearchParams()
   const [topic, subject] = Object.entries(copy.contactTopics).find(([id]) => id === params.get('topic')) ?? ['']
   const mailto = 'mailto:' + profile.email + (subject ? '?subject=' + encodeURIComponent(subject) : '')
 
   return (
     <div className="contact-layout">
+      <section className="contact-direct" aria-labelledby="contact-name-heading">
+        <header className="contact-profile">
+          <img className="profile-portrait" src={publicAsset('assets/img/babacar-thioye.png')} alt={copy.photoAlt} />
+          <div>
+            <h2 id="contact-name-heading">Babacar Thioye</h2>
+            <p className="mt-f3 text-sm leading-snug">{copy.role}</p>
+            <div className="mt-f8 flex flex-wrap items-center gap-x-f8 text-sm font-semibold text-(--accent-strong)">
+              <a href={profile.centreUrl} target="_blank" rel="noreferrer" title={copy.universityLink}>SnT · Uni.lu</a>
+              <span className="font-normal text-(--muted)" aria-hidden="true">/</span>
+              <a href={profile.partnerInstitutionUrl} target="_blank" rel="noreferrer" title={profile.partnerInstitution}>ESP · UCAD</a>
+            </div>
+          </div>
+        </header>
+        <div className="contact-channels">
+          <EmailRow href={mailto} />
+          {profile.phones.map(({ href, label, number }) => (
+            <a key={href} href={href} className="contact-channel tabular-nums">
+              <Phone size={20} aria-hidden="true" />
+              <span><small>{label[language]}</small>{number}</span>
+            </a>
+          ))}
+          <div className="flex flex-wrap gap-x-f21 border-t border-(--line) pt-f8">
+            {Object.entries({ LinkedIn: profile.linkedInUrl, GitHub: profile.githubUrl }).map(([name, href]) => (
+              <a key={name} className="text-link" href={href} target="_blank" rel="noreferrer">
+                <Brand name={name} />{name}<ArrowUpRight size={16} aria-hidden="true" />
+              </a>
+            ))}
+          </div>
+          {appsScriptEndpoint && (
+            <Link className="text-link mt-f8 justify-center rounded-button bg-(--accent-soft) px-f13" to="/booking">
+              <CalendarDays size={18} aria-hidden="true" />{copy.bookingAction}<ArrowRight size={16} aria-hidden="true" />
+            </Link>
+          )}
+        </div>
+      </section>
+
       {appsScriptEndpoint && (
         <section className="contact-form-panel">
           <h2 className="mb-f21">{copy.formTitle}</h2>
           <ContactForm key={topic} initialTopic={topic} />
         </section>
       )}
-
-      <section className="contact-direct">
-        <h2 className="mb-f13">{t('contact.directContactLabel')}</h2>
-        <a className="text-link" href={mailto}>
-          <Mail size={18} aria-hidden="true" />{profile.email}
-        </a>
-        {appsScriptEndpoint && (
-          <Link className="text-link" to="/booking">
-            <CalendarDays size={18} aria-hidden="true" />{copy.bookingAction}
-          </Link>
-        )}
-        <div className="my-f13 border-y border-(--line) py-f8">
-          {profile.phones.map(({ href, label, number }) => (
-            <a key={href} href={href} className="flex min-h-11 flex-wrap items-center justify-between gap-x-f13 py-f5 text-sm">
-              <span className="flex items-center gap-f8 text-(--muted)">
-                <Phone size={16} aria-hidden="true" />{label[language]}
-              </span>
-              <span className="whitespace-nowrap font-medium">{number}</span>
-            </a>
-          ))}
-        </div>
-        <div className="flex flex-wrap gap-x-f21">
-          <a className="text-link" href={profile.linkedInUrl} target="_blank" rel="noreferrer"><Brand name="LinkedIn" />LinkedIn</a>
-          <a className="text-link" href={profile.githubUrl} target="_blank" rel="noreferrer"><Brand name="GitHub" />GitHub</a>
-        </div>
-      </section>
     </div>
   )
 }

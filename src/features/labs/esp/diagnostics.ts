@@ -24,6 +24,8 @@ export function explain(d: Diagnostic, code: string): Advice {
       return advice('Il manque une valeur ou un calcul.', 'Complète la fin de l’instruction, par exemple « total ← x + y ».')
     case 'SYN_EXPECTED':
       if (name === 'Début') return advice('Le début des instructions est introuvable.', 'Place « Début » après les déclarations, avant la première instruction.')
+      if (name === 'alors') return advice('La condition du Si est terminée, mais il manque « Alors ».', 'Écris par exemple « Si âge >= 18 Alors », puis les instructions et FinSi.')
+      if (name === 'faire') return advice('Il manque « Faire » avant les instructions du bloc.', 'Ajoute « Faire » à la fin de la ligne qui commence par Pour, Tant que ou Selon.')
       if (name) return advice(`Il manque « ${name} » ici.`, `Ajoute « ${name} » avant le passage surligné. Vérifie aussi la fin de la ligne précédente.`)
       break
     case 'SYN_BLOCK_END': {
@@ -71,6 +73,7 @@ export function explain(d: Diagnostic, code: string): Advice {
 }
 
 const tips: Record<string, string> = {
+  SYN_PARAM_MODE: 'Précise le rôle du paramètre, par exemple « Procédure montrer(donnée x : entier) ».',
   LEX_ESCAPE: 'Écris \\n pour un retour à la ligne ou \\\\ pour une barre oblique inverse.',
   LEX_COMMENT: 'Ajoute */ à la fin du commentaire commencé par /*.',
   LEX_CHAR_UNKNOWN: 'Retire le symbole surligné ou place-le entre guillemets pour l’afficher.',

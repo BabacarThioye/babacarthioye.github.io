@@ -4,8 +4,33 @@ import { Worker } from 'node:worker_threads'
 import type { WorkerRequest, WorkerResponse } from 'algo-interpreter'
 import { expect, it } from 'vitest'
 import examples from './examples.json'
-import { toTestCase } from './cases'
+import { markerRange, toTestCase } from './cases'
+import { explain } from './diagnostics'
 import { displayReport } from './output'
+
+it('explains live compiler errors, locates them and clears the result after correction without running Saisir', async () => {
+  const worker = new Worker(new URL('./fixtures.worker.mjs', import.meta.url))
+  async function check(source: string) {
+    const reply = once(worker, 'message')
+    worker.postMessage(source)
+    return (await reply)[0]
+  }
+  try {
+    const code = 'Algorithme Essai\nVariables âge : entier\nDébut\n    Saisir âge\n    Si âge >= 18 Alors\n        Afficher âge\n    FinSi\nFin'
+    const typo = code.replace('Afficher âge', 'Afficher age')
+    const d = await check(typo)
+    expect(d).toMatchObject({ code: 'SEM_UNDECLARED', line: 6, column: 18 })
+    expect(typo.slice(...markerRange(typo, d))).toBe('age')
+    expect(explain(d, typo).suggestion).toContain('age : entier')
+    for (const token of ['Alors', 'FinSi']) {
+      const missing = code.replace(token, '')
+      expect(explain(await check(missing), missing).suggestion).toContain(token)
+    }
+    expect(await check(code)).toBeNull()
+  } finally {
+    await worker.terminate()
+  }
+})
 
 it('runs the ESP examples with the packaged engine and requests a new integer after a negative factorial input', async () => {
   const worker = new Worker(new URL('./fixtures.worker.mjs', import.meta.url))

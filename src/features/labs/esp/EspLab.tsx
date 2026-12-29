@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CheckCheck, Play, RotateCcw, Square, Terminal } from 'lucide-react'
+import type { EditorView } from '@codemirror/view'
 import type { Diagnostic } from 'algo-interpreter'
 import { usePortfolio } from '../../../app/i18n'
 import { preference } from '../../../app/preferences'
@@ -12,6 +13,7 @@ import { inputHelp, samples } from './input'
 import examples from './examples.json'
 import { createSessionClient, type State } from './session'
 import { TestCases } from './TestCases'
+import { useCheck } from './useCheck'
 
 export function EspLab() {
   const { language } = usePortfolio()
@@ -38,7 +40,7 @@ function Program({ example }: { example: typeof examples[number] }) {
   const key = `labs-esp-${example.id}` as const
   const caseKey = `${key}-tests` as const
   const [code, setCode] = useState(() => {
-    const saved = preference(key)?.slice(0, 32000)
+    const saved = preference(key)?.replace(/\r\n?/g, '\n').slice(0, 32000)
     // Upgrade only the unedited previous starter, never an author's own program.
     if (example.id === 'factorielle' && saved === example.source.replace(/Répéter[\s\S]*?Jusqu'à nombre >= 0/, 'Saisir nombre')) return example.source
     return saved ?? example.source
@@ -50,7 +52,7 @@ function Program({ example }: { example: typeof examples[number] }) {
   const [state, update] = useState<State>({ phase: 'idle' })
   const [client] = useState(() => createSessionClient(update))
   useEffect(() => client.dispose, [client])
-  const field = useRef<HTMLTextAreaElement>(null)
+  const field = useRef<EditorView>(null)
   const result = state.phase === 'result' ? state.result : undefined
   const transcript = state.phase === 'result' ? state.transcript : ''
   const report = state.phase === 'validation' ? state.result : undefined
@@ -63,9 +65,10 @@ function Program({ example }: { example: typeof examples[number] }) {
   useEffect(() => {
     if (invalid) promptForm.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
   }, [invalid])
+  const live = useCheck(code, state.phase === 'idle')
   const marker = request && invalid
     ? { ...request, endLine: request.line, endColumn: request.column + request.name.split('(')[0].length }
-    : selected ?? result?.diagnostics[0] ?? report?.cases.find(row => row.actual.diagnostics.length)?.actual.diagnostics[0]
+    : live ?? selected ?? result?.diagnostics[0] ?? report?.cases.find(row => row.actual.diagnostics.length)?.actual.diagnostics[0]
 
   function clear() {
     client.dispose()
@@ -89,11 +92,9 @@ function Program({ example }: { example: typeof examples[number] }) {
   function locate(range: SourceRange) {
     const editor = field.current
     if (!editor) return
+    const [anchor, head] = markerRange(code, range)
+    editor.dispatch({ selection: { anchor, head }, scrollIntoView: true })
     editor.focus()
-    editor.setSelectionRange(...markerRange(code, range))
-    const height = parseFloat(getComputedStyle(editor).lineHeight)
-    editor.scrollTop = Math.max(0, (range.line - 3) * height)
-    editor.scrollLeft = Math.max(0, (range.column - 8) * parseFloat(getComputedStyle(editor).fontSize) * 0.6)
   }
 
   function diagnostic(d: Diagnostic) {
@@ -115,7 +116,10 @@ function Program({ example }: { example: typeof examples[number] }) {
   return <div className="esp-layout">
     <section className="lab-panel" aria-label={t.editor}>
       <div className="flex items-center justify-between gap-f8 px-f13 py-f5">
-        <h3 className="text-base">{t.editor}</h3>
+        <div>
+          <h3 className="text-base">{t.editor}</h3>
+          <span className="text-xs text-(--muted)">{t.shortcuts}</span>
+        </div>
         <button className="grid size-11 place-items-center" aria-label={t.reset} title={t.reset}
           onClick={() => {
             const modified = code !== example.source || JSON.stringify(cases) !== JSON.stringify(example.cases)
@@ -138,6 +142,7 @@ function Program({ example }: { example: typeof examples[number] }) {
           </button>
         </>}
       </div>
+      {live && <div role="status" className="px-f13 pb-f13">{diagnostic(live)}</div>}
       <div className="lab-console border-t border-(--line) p-f13 text-sm">
         <h3 className="mb-f8 flex items-center gap-f8 text-base"><Terminal size={18} aria-hidden="true" />{lab.console}</h3>
         <div role="status" className="grid gap-f8">

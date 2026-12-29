@@ -9,7 +9,7 @@ export const headingsFr = {
   awards: ['Financement doctoral', 'Le programme qui soutient mes recherches entre le Luxembourg et le Sénégal.'],
   experiences: ['Expériences', 'Mon parcours en recherche, direction technique, enseignement et développement logiciel.'],
   education: ['Formation', 'Formation académique et développement professionnel continu.'],
-  contacts: ['Contact', 'Échangeons sur une question de recherche, un projet logiciel ou une intervention.'],
+  contacts: ['Contact', 'Une question sur mes recherches ou une idée de collaboration ? Écrivez-moi.'],
 } as const
 
 export const headingsEn = {
@@ -23,5 +23,5 @@ export const headingsEn = {
   awards: ['Doctoral funding', 'The programme supporting my research in Luxembourg and Senegal.'],
   experiences: ['Experience', 'My work in research, technology leadership, teaching and software development.'],
   education: ['Education', 'Academic training and continuing professional development.'],
-  contacts: ['Contact', 'Get in touch about a research question, a software project or a talk.'],
+  contacts: ['Contact', 'Have a question about my research or an idea for a collaboration? Get in touch.'],
 } as const

@@ -1,6 +1,8 @@
 export const contactCopy = {
   fr: {
-    directContactLabel: 'Coordonnées',
+    copyEmail: 'Copier l’adresse e-mail',
+    copied: 'Adresse e-mail copiée',
+    copyError: 'Sélectionnez l’adresse e-mail pour la copier manuellement.',
     sending: 'Envoi du message…',
     sent: 'Merci, votre message a été envoyé.',
     invalid: 'Vérifiez votre nom, votre adresse e-mail, le motif et le message.',
@@ -9,7 +11,9 @@ export const contactCopy = {
     unavailable: 'Le formulaire est indisponible. Écrivez-moi par e-mail.',
   },
   en: {
-    directContactLabel: 'Contact details',
+    copyEmail: 'Copy email address',
+    copied: 'Email address copied',
+    copyError: 'Select the email address to copy it manually.',
     sending: 'Sending your message…',
     sent: 'Thank you. Your message has been sent.',
     invalid: 'Check your name, email address, topic and message.',
