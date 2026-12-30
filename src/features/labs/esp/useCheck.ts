@@ -8,7 +8,7 @@ export function useCheck(code: string, idle: boolean) {
     if (!idle || !code.trim()) return
     let worker: Worker | undefined
     const timer = setTimeout(() => {
-      worker = new Worker(new URL('./check.worker.ts', import.meta.url), { type: 'module' })
+      worker = new Worker(new URL('./algo.worker.ts', import.meta.url), { type: 'module' })
       worker.onmessage = ({ data }: MessageEvent<Diagnostic | null>) => {
         worker?.terminate()
         setLast({ code, diagnostic: data })

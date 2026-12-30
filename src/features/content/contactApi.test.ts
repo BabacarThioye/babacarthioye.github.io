@@ -2,6 +2,8 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
+import { bookingConfig } from '../booking/config/bookingConfig'
+import { meetingTypes } from '../booking/config/meetingTypes'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const source = ['Config', 'Validation', 'Code', 'Contact', 'Booking', 'Availability', 'Notifications']
@@ -15,6 +17,7 @@ function service(owner = 'owner@example.org', quota = 20) {
   const createEvent = vi.fn(() => event)
   const getEvents = vi.fn<() => { getStartTime: () => Date; getEndTime: () => Date }[]>(() => [])
   const doPost = runInNewContext(source + '\ndoPost', {
+    Date,
     PropertiesService: { getScriptProperties: () => ({ getProperty: (key: string) => key === 'OWNER_EMAIL' ? owner : 'test-calendar' }) },
     CacheService: { getScriptCache: () => ({ get: cache.get.bind(cache), put: cache.set.bind(cache), remove: cache.delete.bind(cache) }) },
     LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock }) },
@@ -45,6 +48,7 @@ const request = {
 const payload = (changes = {}) => JSON.stringify({ action: 'contact', request: { ...request, ...changes } })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
   vi.resetModules()
@@ -137,6 +141,39 @@ describe('Public booking service', () => {
     expect(post(submit(changes)).error.code).toBe('INVALID_INPUT')
     expect(getEvents).not.toHaveBeenCalled()
     expect(createEvent).not.toHaveBeenCalled()
+  })
+
+  it('keeps the calendar settings and meeting durations aligned with Apps Script', () => {
+    const { ownerTimezone, ...rules } = bookingConfig
+    const server = runInNewContext(source + '\nBOOKING_CONFIG')
+    expect(server).toMatchObject({ ...rules, timezone: ownerTimezone })
+    expect(server.meetingTypes).toEqual(Object.fromEntries(
+      meetingTypes.filter(item => item.enabled).map(item => [item.id, item.durationMinutes]),
+    ))
+  })
+
+  it('includes the exact notice boundary but rejects the preceding minute', () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(Date.parse(start) - 24 * 3600000)
+    expect(service().post(availability).data[0].start).toBe(start)
+    vi.advanceTimersByTime(60000)
+    expect(service().post(availability).data[0].start).toBe(date + 'T09:30:00.000Z')
+  })
+
+  it('excludes overlaps and the buffer, allowing a meeting exactly 15 minutes later', () => {
+    const { getEvents, post } = service()
+    getEvents.mockReturnValue([{ getStartTime: () => new Date(date + 'T09:15Z'), getEndTime: () => new Date(date + 'T09:45Z') }])
+    expect(post(availability).data[0].start).toBe(date + 'T10:00:00.000Z')
+  })
+
+  it('rejects malformed or reversed time slots without claiming the service is unconfigured', async () => {
+    vi.stubEnv('VITE_BOOKING_API_URL', 'https://example.org/exec')
+    const { getAvailableSlots } = await import('../booking/services/bookingApi')
+    for (const data of [null, {}, [null], [{ start, end: start }], [{ start, end: 'invalid' }]]) {
+      vi.stubGlobal('fetch', async () => Response.json({ success: true, data }))
+      expect(await getAvailableSlots(date, selection.meetingTypeId, selection.timezone))
+        .toEqual({ success: false, error: { code: 'SERVICE_UNAVAILABLE' } })
+    }
   })
 
   it('rechecks the live calendar under lock, including the buffer', () => {

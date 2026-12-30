@@ -1,4 +1,4 @@
-import { appsScriptEndpoint, postToAppsScript } from '../../lib/appsScript'
+import { postToAppsScript } from '../../lib/appsScript'
 
 export interface ContactRequest {
   name: string
@@ -9,26 +9,18 @@ export interface ContactRequest {
   idempotencyKey: string
 }
 
-type ContactResponse = {
-  success?: boolean
-  data?: { status?: string; requestId?: string }
-  error?: { code?: string }
-}
+type Receipt = { status: string; requestId: string }
 
 export async function sendContact(request: ContactRequest) {
-  if (!appsScriptEndpoint) return 'unavailable'
-  try {
-    const result = await postToAppsScript({ action: 'contact', request }) as ContactResponse
-    if (result?.success === true && result.data?.status === 'sent' &&
-        result.data.requestId === request.idempotencyKey) return 'sent'
-    switch (result?.error?.code) {
-      case 'CONTACT_NOT_CONFIGURED': return 'unavailable'
-      case 'RATE_LIMITED': return 'rateLimited'
-      case 'INVALID_INPUT': return 'invalid'
-      default: return 'failed'
-    }
-  } catch {
-    return 'failed'
+  const result = await postToAppsScript<Receipt>({ action: 'contact', request })
+  if (result.success) {
+    return result.data.status === 'sent' && result.data.requestId === request.idempotencyKey ? 'sent' : 'failed'
+  }
+  switch (result.error.code) {
+    case 'CONTACT_NOT_CONFIGURED': return 'unavailable'
+    case 'RATE_LIMITED': return 'rateLimited'
+    case 'INVALID_INPUT': return 'invalid'
+    default: return 'failed'
   }
 }
 

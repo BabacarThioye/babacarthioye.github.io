@@ -1,25 +1,19 @@
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, CalendarDays, Check, Copy, Mail, Phone } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { useClipboard } from '../app/useClipboard'
 import { usePortfolio } from '../app/i18n'
 import { profile } from '../data/portfolio'
 import { Brand } from '../features/content/Brand'
 import { ContactForm } from '../features/content/ContactForm'
 import { appsScriptEndpoint } from '../lib/appsScript'
 import { publicAsset } from '../lib/assets'
+import '../styles/forms.css'
+import '../styles/contact.css'
 
 function EmailRow({ href }: { href: string }) {
   const { t, copy } = usePortfolio()
-  const [feedback, setFeedback] = useState<'copied' | 'copyError' | null>(null)
-
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(profile.email)
-      setFeedback('copied')
-    } catch {
-      setFeedback('copyError')
-    }
-  }
+  const { feedback, copyText, reset } = useClipboard(profile.email)
 
   return (
     <div className="flex flex-wrap items-center gap-x-f5">
@@ -28,7 +22,7 @@ function EmailRow({ href }: { href: string }) {
         <span><small>{copy.email}</small>{profile.email}</span>
       </a>
       <button type="button" className="grid size-11 shrink-0 place-items-center rounded-button text-(--accent-strong) hover:bg-(--accent-soft)"
-        title={t('contact.copyEmail')} aria-label={t('contact.copyEmail')} onClick={copyEmail} onBlur={() => setFeedback(null)}>
+        title={t('contact.copyEmail')} aria-label={t('contact.copyEmail')} onClick={copyText} onBlur={reset}>
         {feedback === 'copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
       </button>
       <span role="status" className={feedback === 'copyError' ? 'w-full text-sm text-(--danger)' : 'sr-only'}>
@@ -41,7 +35,8 @@ function EmailRow({ href }: { href: string }) {
 export default function ContactsPage() {
   const [params] = useSearchParams()
   const { copy } = usePortfolio()
-  const initialTopic = Object.keys(copy.contactTopics).find(id => id === params.get('topic')) ?? ''
+  const id = params.get('topic')
+  const initialTopic = id && Object.hasOwn(copy.contactTopics, id) ? id : ''
   return <ContactDetails key={initialTopic} initialTopic={initialTopic} />
 }
 
@@ -55,9 +50,9 @@ function ContactDetails({ initialTopic }: { initialTopic: string }) {
     <div className="contact-layout">
       <section className="contact-direct" aria-labelledby="contact-name-heading">
         <header className="contact-profile">
-          <img className="profile-portrait" src={publicAsset('assets/img/babacar-thioye.png')} alt={copy.photoAlt} />
+          <img className="profile-portrait" src={publicAsset(profile.portrait)} alt={copy.photoAlt} />
           <div>
-            <h2 id="contact-name-heading">Babacar THIOYE</h2>
+            <h2 id="contact-name-heading">{profile.name}</h2>
             <p className="mt-f3 text-sm leading-snug">{copy.role}</p>
             <div className="mt-f8 flex flex-wrap items-center gap-x-f8 text-sm font-semibold text-(--accent-strong)">
               <a href={profile.centreUrl} target="_blank" rel="noreferrer" title={copy.universityLink}>SnT · Uni.lu</a>
@@ -68,8 +63,8 @@ function ContactDetails({ initialTopic }: { initialTopic: string }) {
         </header>
         <div className="contact-channels">
           <EmailRow href={mailto} />
-          {profile.phones.map(({ href, label, number }) => (
-            <a key={href} href={href} className="contact-channel tabular-nums">
+          {profile.phones.map(({ label, number }) => (
+            <a key={number} href={'tel:' + number.replaceAll(' ', '')} className="contact-channel tabular-nums">
               <Phone size={20} aria-hidden="true" />
               <span><small>{label[language]}</small>{number}</span>
             </a>
@@ -92,7 +87,8 @@ function ContactDetails({ initialTopic }: { initialTopic: string }) {
       {appsScriptEndpoint && (
         <section className="contact-form-panel">
           <h2 className="mb-f21">{copy.formTitle}</h2>
-          <ContactForm topic={topic} onTopicChange={setTopic} onReset={() => setTopic(initialTopic)} />
+          <ContactForm topic={topic} subject={subject} onTopicChange={setTopic}
+            onReset={() => setTopic(initialTopic)} />
         </section>
       )}
     </div>

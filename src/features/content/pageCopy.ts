@@ -1,3 +1,4 @@
+import { profile } from '../../data/portfolio'
 import { headingsEn, headingsFr } from '../../data/headings'
 
 export const pageCopy = {
@@ -8,7 +9,7 @@ export const pageCopy = {
     bookingAction: 'Prendre rendez-vous',
     fundingIntro: 'SnT4Dev finance ma thèse sur la sécurité des applications de mobile money, menée en cotutelle entre l’Université du Luxembourg et l’ESP de l’Université Cheikh Anta Diop de Dakar.',
     role: 'Doctorant en cybersécurité · CTO',
-    photoAlt: 'Portrait de Babacar THIOYE',
+    photoAlt: 'Portrait de ' + profile.name,
     programme: 'Programme doctoral',
     cotutelle: 'Cotutelle académique',
     advisingSource: 'Voir ma fiche d’encadrement sur le site de Jordan Samhi',
@@ -80,7 +81,7 @@ export const pageCopy = {
     bookingAction: 'Book a meeting',
     fundingIntro: 'SnT4Dev supports my PhD on mobile money application security, jointly supervised by the University of Luxembourg and ESP at Cheikh Anta Diop University in Dakar.',
     role: 'PhD Researcher in Cybersecurity · CTO',
-    photoAlt: 'Portrait of Babacar THIOYE',
+    photoAlt: 'Portrait of ' + profile.name,
     programme: 'Doctoral programme',
     cotutelle: 'Joint doctoral supervision',
     advisingSource: 'Jordan Samhi’s advising record',

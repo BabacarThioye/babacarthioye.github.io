@@ -1,10 +1,13 @@
-import type { LocalizedText } from '../app/types'
+import type { LocalizedText } from '../app/types.ts'
 
 export const profile = {
+  name: 'Babacar THIOYE',
+  initials: 'BT',
+  portrait: 'assets/img/babacar-thioye.png',
   email: 'babacar.thioye@uni.lu',
   phones: [
-    { label: { en: 'Luxembourg', fr: 'Luxembourg' }, number: '+352 621 397 383', href: 'tel:+352621397 383' },
-    { label: { en: 'Senegal', fr: 'Sénégal' }, number: '+221 78 471 61 17', href: 'tel:+221784716117' },
+    { label: { en: 'Luxembourg', fr: 'Luxembourg' }, number: '+352 621 397 383' },
+    { label: { en: 'Senegal', fr: 'Sénégal' }, number: '+221 78 471 61 17' },
   ],
   institutionUrl: 'https://www.uni.lu/en/',
   centre: 'Interdisciplinary Centre for Security, Reliability and Trust (SnT)',

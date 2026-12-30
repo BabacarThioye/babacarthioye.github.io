@@ -1,3 +1,4 @@
+import { profile } from '../src/data/portfolio.ts'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { headingsEn } from '../src/data/headings.ts'
@@ -12,7 +13,7 @@ export function writePages(directory: string, base: string) {
 
   function page(id: string, title: string, description: string, index = true) {
     const url = site + (id ? id + '/' : '')
-    const name = escape(title + ' — Babacar THIOYE')
+    const name = escape(title + ' — ' + profile.name)
     const summary = escape(description)
     const head = [
       `<title>${name}</title>`,

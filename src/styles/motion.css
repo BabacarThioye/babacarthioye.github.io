@@ -34,17 +34,16 @@
 .portfolio-shell:has(.booking-page) .back-to-top { display: none; }
 .back-to-top:hover { background: var(--accent); color: var(--accent-foreground); }
 .workspace:not(:has(.booking-page)) .workspace-footer { padding-inline-end: max(var(--edge), var(--target) + var(--spacing-f34)); }
-.cursor-spotlight, .custom-cursor { display: none; }
+.cursor-layer { display: none; }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .cursor-spotlight, .custom-cursor { display: block; position: fixed; inset: 0 auto auto 0; pointer-events: none; }
+  .cursor-layer { display: block; position: fixed; inset: 0 auto auto 0; z-index: 100; pointer-events: none; transform: translate(-500px, -500px); }
+  .cursor-spotlight, .custom-cursor { position: absolute; transform: translate(-50%, -50%); }
   .cursor-spotlight {
-    z-index: 1; width: 100%; height: 100%;
-    background: radial-gradient(260px circle at var(--cursor-x, -500px) var(--cursor-y, -500px), var(--decoration-blue), transparent 65%);
+    width: 520px; height: 520px; background: radial-gradient(closest-side, var(--decoration-blue), transparent);
   }
   .has-custom-cursor .portfolio-shell :is(a, button:enabled) { cursor: none; }
   .custom-cursor {
-    z-index: 100; width: 16px; height: 16px; border: 2px solid var(--accent); border-radius: 50%;
-    transform: translate(calc(var(--cursor-x, -100px) - 50%), calc(var(--cursor-y, -100px) - 50%));
+    width: 16px; height: 16px; border: 2px solid var(--accent); border-radius: 50%;
     opacity: 0; background: var(--accent-soft);
   }
   .portfolio-shell:has(:is(a,button:enabled):hover) .custom-cursor { opacity: 1; }

@@ -59,11 +59,13 @@ flowchart TD
 
 ## Learning Labs
 
+Le catalogue charge séparément [Workspace](../src/features/labs/Workspace.tsx) pour JavaScript et [EspLab](../src/features/labs/esp/EspLab.tsx) pour ESP, à l’ouverture ou dès le survol ou le focus du lien concerné. [limits.ts](../src/features/labs/limits.ts) centralise la taille du code et les limites des cas ESP.
+
 ### Algorithmes ESP
 
 - L’interrupteur **Autocomplétion** est activé par défaut pour tous les exemples. Le choix est mémorisé sous `portfolio-labs-esp-autocomplete`. Le désactiver retire les suggestions, leurs raccourcis et la fermeture automatique des blocs, tout en conservant l’indentation et les diagnostics.
-- [Editor](../src/features/labs/Editor.tsx) charge [CodeMirror 6](../src/features/labs/esp/EspEditor.tsx) uniquement pour ESP. Les styles héritent des couleurs du portfolio dans un Shadow DOM. [language.ts](../src/features/labs/esp/language.ts) gère la coloration et l’indentation. [completion.ts](../src/features/labs/esp/completion.ts) repère les déclarations même pendant la saisie et propose les blocs. Ctrl + Espace ouvre les suggestions, Entrée valide et Tab passe au champ suivant.
-- Après 450 ms sans modification, [useCheck](../src/features/labs/esp/useCheck.ts) lance [check.worker.ts](../src/features/labs/esp/check.worker.ts). Seul `compile` analyse le brouillon, sans exécuter les instructions. Le premier diagnostic utilise le même surlignage et les mêmes conseils que la console. L’édition et l’exécution annulent la vérification en cours.
+- [EspEditor](../src/features/labs/esp/EspEditor.tsx) utilise CodeMirror 6. Les styles héritent des couleurs du portfolio dans un Shadow DOM. [language.ts](../src/features/labs/esp/language.ts) gère la coloration et l’indentation. [completion.ts](../src/features/labs/esp/completion.ts) repère les déclarations même pendant la saisie et propose les blocs. Ctrl + Espace ouvre les suggestions, Entrée valide et Tab passe au champ suivant.
+- Après 450 ms sans modification, [useCheck](../src/features/labs/esp/useCheck.ts) envoie le texte à une instance dédiée de [algo.worker.ts](../src/features/labs/esp/algo.worker.ts). Seul `compile` analyse le brouillon, sans exécuter les instructions. Le premier diagnostic utilise le même surlignage et les mêmes conseils que la console. L’édition et l’exécution annulent la vérification en cours.
 
 - [input.ts](../src/features/labs/esp/input.ts) vérifie le format de la saisie interactive avant `resume`. Une valeur invalide laisse la session en attente et ne figure pas dans la console. Aligner les cinq formats avec `readValue` en cas de mise à jour du moteur. La règle sur les entiers négatifs est propre au programme Factorielle.
 
@@ -84,7 +86,7 @@ flowchart TD
 
 | Modification | Source à éditer | Effets à contrôler |
 | --- | --- | --- |
-| Identité, thèse, programme, encadreurs, coordonnées | [portfolio.ts](../src/data/portfolio.ts) → `profile` | Accueil, recherche, financement, contacts et [AcademicTeam](../src/features/content/AcademicTeam.tsx). `phdStart` alimente aussi le parcours. Le texte de présentation est distinct. |
+| Identité, thèse, programme, encadreurs, coordonnées | [portfolio.ts](../src/data/portfolio.ts) → `profile` | Titres HTML, navigation, accueil, recherche, financement, contacts, rendez-vous et [AcademicTeam](../src/features/content/AcademicTeam.tsx). `phdStart` alimente aussi le parcours. Le texte de présentation est distinct. |
 | Parcours, organisations, postes, diplômes | [career.ts](../src/data/career.ts) → `organisations`, `experiences`, `education` | [Timeline](../src/features/content/Timeline.tsx) partage logos, périodes et technologies. Dates au format `YYYY-MM`. `start: null` indique une activité en cours sans début connu. |
 | Projets et cours | [career.ts](../src/data/career.ts) → `Entry.project`, `Entry.teaching` | `projects` et `teaching` dérivent de `experiences`. Ajouter le projet au poste associé. `platformCTO` construit les entrées Givee et PodPlayTV. |
 | Écoles d’été | [teachingCourses.ts](../src/data/teachingCourses.ts) → `summerSchools` | Vérifier aussi les [temps forts](../src/features/content/Highlights.tsx), dont la liste est sélectionnée manuellement. |
@@ -98,7 +100,8 @@ flowchart TD
 - **Traduction** — [i18n.ts](../src/app/i18n.ts) initialise i18next et expose `usePortfolio()`. Anglais par défaut, préférence `portfolio-language`. [types.ts](../src/app/types.ts) définit `Language`, `Theme` et `LocalizedText`.
 - **Texte à modifier** — [translations.ts](../src/app/translations.ts) pour la navigation et la progression, [pageCopy.ts](../src/features/content/pageCopy.ts) pour les titres, introductions et textes éditoriaux, [contactCopy.ts](../src/features/content/contactCopy.ts) pour les libellés et retours du formulaire. `pageTitle(id)` cherche d’abord la clé courte puis `content.<id>.0`. Les textes de réservation sont isolés dans [bookingCopy.ts](../src/features/booking/bookingCopy.ts), chargé avec la page.
 - **Cadre partagé** — [PortfolioLayout](../src/components/PortfolioLayout.tsx) gère le titre du document, la description, le thème système ou mémorisé sous `portfolio-theme`, le tiroir mobile, le focus, les préférences et le pied de page. `Suspense` affiche [PageSkeleton](../src/components/PageSkeleton.tsx) pendant l’import d’une vue. [PageBoundary](../src/components/PageBoundary.tsx) préserve la navigation en cas d’erreur. [preferences.ts](../src/app/preferences.ts) gère les navigateurs qui bloquent le stockage.
-- **Styles** — [index.css](../src/index.css) charge Tailwind v4 et définit les espacements Fibonacci, la palette et les polices. [portfolio.css](../src/styles/portfolio.css) porte les thèmes `data-theme`, le menu sous 64 rem et les marges. [content.css](../src/styles/content.css) porte les pages et cartes. [forms.css](../src/styles/forms.css) porte le contact et le calendrier. Les grilles suivent la largeur du conteneur `workspace`.
+- **Outils partagés** — [useFilters](../src/app/useFilters.ts) synchronise les filtres de projets et d’exercices avec l’URL. La recherche ignore les accents et la casse. [useClipboard](../src/app/useClipboard.ts) gère les retours de copie de l’adresse et du BibTeX.
+- **Styles** — [index.css](../src/index.css) charge Tailwind v4 et définit les espacements Fibonacci, la palette et les polices. [portfolio.css](../src/styles/portfolio.css) porte les thèmes `data-theme`, le menu sous 64 rem et les marges. [content.css](../src/styles/content.css) porte les pages et cartes. [forms.css](../src/styles/forms.css) contient les champs communs. Les pages chargent [contact.css](../src/styles/contact.css) ou [booking.css](../src/styles/booking.css) à la demande. Les grilles suivent la largeur du conteneur `workspace`.
 - **Interactions** — [InterfaceEffects](../src/components/InterfaceEffects.tsx) et [motion.css](../src/styles/motion.css) gèrent les effets au pointeur, les apparitions, les animations et le retour en haut. Vérifier les sélecteurs lors d’un renommage de classe et conserver `prefers-reduced-motion`.
 - **Images** — [publicAsset](../src/lib/assets.ts) préfixe les chemins selon la base Vite. [img](../public/assets/img) contient le portrait et les variantes SnT. Les autres marques sont dans [institutions](../public/assets/institutions), [devicon](../public/assets/devicon) et [simple-icons](../public/assets/simple-icons). Les fichiers de `public/` sont diffusés tels quels.
 
@@ -106,7 +109,7 @@ Pour respecter la [charte graphique](../charte_graphique_portfolio_essentielle.m
 
 ## Formulaires
 
-Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navigateur envoie du JSON par POST `text/plain` à l’URL publique `VITE_BOOKING_API_URL`. [Code.gs](../apps-script/Code.gs) distribue les actions. [Validation.gs](../apps-script/Validation.gs) vérifie les entrées et [Config.gs](../apps-script/Config.gs) définit les règles et l’accès aux propriétés privées.
+Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts) pour les requêtes et les erreurs réseau. Les clients vérifient ensuite les créneaux et les confirmations propres à chaque action. Le navigateur envoie du JSON par POST `text/plain` à l’URL publique `VITE_BOOKING_API_URL`. [Code.gs](../apps-script/Code.gs) distribue les actions. [Validation.gs](../apps-script/Validation.gs) vérifie les entrées et [Config.gs](../apps-script/Config.gs) définit les règles et l’accès aux propriétés privées.
 
 | Action | Navigateur | Apps Script |
 | --- | --- | --- |
@@ -116,7 +119,7 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navi
 
 **Parcours de réservation** — la sélection du jour lance la recherche des créneaux. Le bouton Retour conserve les coordonnées dans le formulaire, sans stockage persistant. Changer de motif réinitialise la date et l’heure. Seule la dernière étape envoie la réservation. En cas de conflit, retour au choix de l’heure avec le créneau indisponible retiré.
 
-**Changer les créneaux** — aligner [bookingConfig.ts](../src/features/booking/config/bookingConfig.ts) et [meetingTypes.ts](../src/features/booking/config/meetingTypes.ts) avec `BOOKING_CONFIG` dans `Config.gs`. Vérifier les identifiants, durées, fuseau et horizon. Le serveur décide de la disponibilité. Le calendrier utilise `bookingWindow` et `isBookableDate` de [availabilityRules.ts](../src/features/booking/lib/availabilityRules.ts) pour exclure les jours fermés et les dates hors du délai de 24 h à 30 jours. Changer de mois efface le créneau sélectionné. Le choix du jour suit le fuseau du Luxembourg, les heures sont affichées dans le fuseau du visiteur.
+**Changer les créneaux** — aligner [bookingConfig.ts](../src/features/booking/config/bookingConfig.ts) et [meetingTypes.ts](../src/features/booking/config/meetingTypes.ts) avec `BOOKING_CONFIG` dans `Config.gs`. Vérifier les identifiants, durées, fuseau et horizon. Le serveur décide de la disponibilité. Le [calendrier](../src/features/booking/Calendar.tsx) utilise `bookingWindow` et `isBookableDate` de [availabilityRules.ts](../src/features/booking/lib/availabilityRules.ts) pour exclure les jours fermés et les dates hors du délai de 24 h à 30 jours. Changer de mois efface le créneau sélectionné. Le choix du jour suit le fuseau du Luxembourg, les heures sont affichées dans le fuseau du visiteur.
 
 **Exploitation** — `OWNER_EMAIL` et `CONFIRMED_CALENDAR_ID` restent dans les propriétés du script. Les contrôles de fréquence et de répétition reposent sur un cache temporaire. La variable publique pointe vers le déploiement HTTPS `/exec`. Voir le [guide Apps Script](../apps-script/README.md) pour les autorisations, les anciennes clés et la mise à jour des fichiers `.gs` et du [manifeste](../apps-script/appsscript.json).
 
@@ -138,8 +141,8 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts). Le navi
 | [Éditeur ESP](../src/features/labs/esp/editor.test.ts), [sessions ESP](../src/features/labs/esp/session.test.ts) et [exemples](../src/features/labs/esp/examples.test.ts) | `npm test -- src/features/labs/esp` · le [Worker de test Node](../src/features/labs/esp/fixtures.worker.mjs) vérifie les exemples avec le paquet fourni. Vérifier également la ressaisie, le surlignage et l’arrêt dans le navigateur. |
 | Données, chronologies et logos | `npm test -- src/data/career.test.tsx` |
 | BibTeX et références | `npm test -- src/lib/publication.test.ts` |
-| Contact et réservation, services Google simulés | `npm test -- src/features/content/contactApi.test.ts` |
-| Règles de dates et chevauchements | `npm test -- src/features/booking/lib/availabilityRules.test.ts` |
+| Contact, cohérence des paramètres de réservation, délais et chevauchements avec les services Google simulés | `npm test -- src/features/content/contactApi.test.ts` |
+| Dates et jours ouvrés du calendrier | `npm test -- src/features/booking/lib/availabilityRules.test.ts` |
 | Ensemble du code | `npm run lint && npm test && npm run build` |
 
 Pour l’interface, vérifier la page touchée en anglais et en français, en clair et en sombre, sur mobile et ordinateur. Utiliser `npm run preview` après compilation pour contrôler le rendu de production. Garder les secrets hors du dépôt et vérifier le [fichier d’exclusions](../.gitignore).

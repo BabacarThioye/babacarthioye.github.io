@@ -1,19 +1,22 @@
 import { useTranslation } from 'react-i18next'
 import { ArrowUp } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
-const revealSelector = '.institutional-overview, .metrics-section, .presentation-section, .area-card, .work-card, .service-card, .publication-card, .recognition-card, .contact-direct, .contact-form-panel, .timeline-item, .booking-info, .booking-form'
-const tiltSelector = '.area-card, .work-card, .service-card, .publication-card, .recognition-card, .metric-card'
+const cards = '.area-card, .work-card, .service-card, .publication-card, .recognition-card'
+const revealSelector = cards + ', .institutional-overview, .metrics-section, .presentation-section, .contact-direct, .contact-form-panel, .timeline-item, .booking-info, .booking-form'
 const magneticSelector = '.primary-button, .toolbar-button, .back-to-top'
+const interactiveSelector = cards + ', .metric-card, ' + magneticSelector
 
-export function InterfaceEffects() {
+export function InterfaceEffects({ showBackToTop }: { showBackToTop: boolean }) {
   const { t } = useTranslation()
-  const [showBackToTop, setShowBackToTop] = useState(false)
+  const cursor = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)')
     const pointer = matchMedia('(pointer: fine)')
     const root = document.documentElement
+    if (!cursor.current) return
+    const layer = cursor.current
     const reveal = new IntersectionObserver(entries => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue
@@ -21,18 +24,15 @@ export function InterfaceEffects() {
         reveal.unobserve(entry.target)
       }
     })
-    function watch(node: Element) {
-      if (node.matches(revealSelector)) reveal.observe(node)
-      node.querySelectorAll(revealSelector).forEach(item => reveal.observe(item))
+    function watch(node: Node, action: 'observe' | 'unobserve') {
+      if (!(node instanceof Element)) return
+      if (node.matches(revealSelector)) reveal[action](node)
+      if (node.childElementCount) node.querySelectorAll(revealSelector).forEach(item => reveal[action](item))
     }
     const changes = new MutationObserver(records => {
       for (const record of records) {
-        record.addedNodes.forEach(node => { if (node instanceof Element) watch(node) })
-        record.removedNodes.forEach(node => {
-          if (!(node instanceof Element)) return
-          reveal.unobserve(node)
-          node.querySelectorAll(revealSelector).forEach(item => reveal.unobserve(item))
-        })
+        record.removedNodes.forEach(node => watch(node, 'unobserve'))
+        record.addedNodes.forEach(node => watch(node, 'observe'))
       }
     })
     let frame = 0
@@ -46,13 +46,12 @@ export function InterfaceEffects() {
     }
     function move(event: PointerEvent) {
       if (event.pointerType === 'touch' || !(event.target instanceof Element)) return
-      const next = event.target.closest<HTMLElement>(tiltSelector + ', ' + magneticSelector)
+      const next = event.target.closest<HTMLElement>(interactiveSelector)
       if (next !== active) reset()
       active = next
       cancelAnimationFrame(frame)
       frame = requestAnimationFrame(() => {
-        root.style.setProperty('--cursor-x', event.clientX + 'px')
-        root.style.setProperty('--cursor-y', event.clientY + 'px')
+        layer.style.transform = `translate3d(${event.clientX}px, ${event.clientY}px, 0)`
         root.classList.add('has-custom-cursor')
         if (!active) return
         const rect = active.getBoundingClientRect()
@@ -67,23 +66,27 @@ export function InterfaceEffects() {
         }
       })
     }
-    function stop() {
+    function leave() {
       reset()
+      layer.style.removeProperty('transform')
+      root.classList.remove('has-custom-cursor')
+    }
+    function stop() {
+      leave()
       reveal.disconnect()
       changes.disconnect()
-      root.classList.remove('has-custom-cursor')
       window.removeEventListener('pointermove', move)
-      root.removeEventListener('pointerleave', reset)
+      root.removeEventListener('pointerleave', leave)
     }
     function start() {
       stop()
       const main = document.querySelector('main')
       if (reduced.matches || !main) return
-      watch(main)
+      watch(main, 'observe')
       changes.observe(main, { childList: true, subtree: true })
       if (!pointer.matches) return
       window.addEventListener('pointermove', move, { passive: true })
-      root.addEventListener('pointerleave', reset)
+      root.addEventListener('pointerleave', leave)
     }
     start()
     reduced.addEventListener('change', start)
@@ -95,24 +98,16 @@ export function InterfaceEffects() {
     }
   }, [])
 
-  useEffect(() => {
-    const onScroll = () => {
-      const y = window.scrollY
-      setShowBackToTop(visible => y > (visible ? 0 : 480))
-    }
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
   function backToTop() {
     document.getElementById('main-content')?.focus({ preventScroll: true })
     window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
   }
 
   return <>
-    <span className="cursor-spotlight" aria-hidden="true" />
-    <span className="custom-cursor" aria-hidden="true" />
+    <div ref={cursor} className="cursor-layer" aria-hidden="true">
+      <span className="cursor-spotlight" />
+      <span className="custom-cursor" />
+    </div>
     <button className={`back-to-top${showBackToTop ? ' back-to-top-visible' : ''}`} type="button" onClick={backToTop} tabIndex={showBackToTop ? 0 : -1} aria-label={t('backToTop')}>
       <ArrowUp size={18} aria-hidden="true" />
     </button>

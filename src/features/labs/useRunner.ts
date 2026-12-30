@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import type { Result } from './engine'
 import { matches, type Exercise } from './catalog'
 
+type Row = Result & { correct: boolean }
+
 type Phase = 'idle' | 'preparing' | 'running' | 'failed' | 'timeout' | 'stopped' | 'done'
 
 export function useRunner(exercise: Exercise, onSolved: () => void) {
   const [phase, setPhase] = useState<Phase>('idle')
-  const [results, setResults] = useState<Result[]>([])
+  const [results, setResults] = useState<Row[]>([])
   const [submit, setSubmit] = useState(false)
   const cleanup = useRef<() => void>(() => {})
   useEffect(() => () => cleanup.current(), [])
@@ -17,7 +19,7 @@ export function useRunner(exercise: Exercise, onSolved: () => void) {
     setResults([])
     setPhase('preparing')
     const inputs = verify ? exercise.tests.map(([value]) => value) : [input]
-    const rows: Result[] = []
+    const rows: Row[] = []
     try {
       const worker = new Worker(new URL('./runner.worker.ts', import.meta.url), { type: 'module' })
       let timer = window.setTimeout(() => finish('failed'), 15000)
@@ -36,11 +38,12 @@ export function useRunner(exercise: Exercise, onSolved: () => void) {
         clearTimeout(timer)
         if (data === 'ready') setPhase('running')
         else {
-          rows.push(data)
+          const correct = verify && !data.error && matches(data.output, exercise.tests[rows.length][1])
+          rows.push({ ...data, correct })
           setResults([...rows])
           if (data.timeout) return finish('timeout')
           if (data.error || rows.length === inputs.length) {
-            if (verify && rows.every((r, i) => !r.error && matches(r.output, exercise.tests[i][1]))) onSolved()
+            if (rows.every(row => row.correct)) onSolved()
             return finish('done')
           }
         }

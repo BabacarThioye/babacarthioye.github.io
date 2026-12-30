@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bookingWindow, isBookableDate, overlaps, respectsNotice } from './availabilityRules'
+import { bookingWindow, isBookableDate } from './availabilityRules'
 
 const rules = { ownerTimezone: 'Europe/Luxembourg', workingDays: [1, 2, 3, 4, 5], minimumNoticeHours: 24, maximumBookingDays: 30, disabledDates: ['2026-11-11'] }
 const now = new Date('2026-10-28T09:00:00Z')
@@ -26,15 +26,5 @@ describe('booking availability rules', () => {
     const late = bookingWindow(new Date('2026-06-29T22:30:00Z'), rules)
     expect(late.first).toBe('2026-07-01')
     expect(late.last).toBe('2026-07-30')
-  })
-  it('detects occupied and buffered overlaps', () => {
-    const busyStart = new Date('2026-10-30T10:00:00'); const busyEnd = new Date('2026-10-30T10:30:00')
-    expect(overlaps(new Date('2026-10-30T10:15:00'), new Date('2026-10-30T10:45:00'), busyStart, busyEnd)).toBe(true)
-    expect(overlaps(new Date('2026-10-30T10:30:00'), new Date('2026-10-30T11:00:00'), busyStart, busyEnd, 15)).toBe(true)
-    expect(overlaps(new Date('2026-10-30T11:00:00'), new Date('2026-10-30T11:30:00'), busyStart, busyEnd, 15)).toBe(false)
-  })
-  it('enforces the minimum notice period', () => {
-    expect(respectsNotice(new Date('2026-10-29T08:59:00Z'), now, 24)).toBe(false)
-    expect(respectsNotice(new Date('2026-10-29T09:00:00Z'), now, 24)).toBe(true)
   })
 })

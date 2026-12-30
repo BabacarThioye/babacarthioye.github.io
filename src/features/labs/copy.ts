@@ -1,6 +1,6 @@
 const en = {
   success: 'Passed',
-  algorithms: 'Algorithms & Data Structures', programming: 'Programming languages', security: 'Security', soon: 'Coming soon',
+  esp: 'ESP pseudocode', algorithms: 'Algorithms & Data Structures', programming: 'Programming languages', security: 'Security', soon: 'Coming soon',
   allTopics: 'All topics', allLevels: 'All levels', search: 'Search exercises', empty: 'No matching exercises.',
   reset: 'Clear filters', solved: 'Solved', start: 'Solve', resume: 'Review', exercises: 'Exercises',
   back: 'All exercises', example: 'Example', input: 'Input', output: 'Output', expected: 'Expected', constraints: 'Constraints',
@@ -16,7 +16,7 @@ const en = {
 
 const fr: typeof en = {
   success: 'Réussi',
-  algorithms: 'Algorithmes et structures de données', programming: 'Langages de programmation', security: 'Sécurité', soon: 'À venir',
+  esp: 'Algorithmes ESP', algorithms: 'Algorithmes et structures de données', programming: 'Langages de programmation', security: 'Sécurité', soon: 'À venir',
   allTopics: 'Tous les thèmes', allLevels: 'Tous les niveaux', search: 'Rechercher un exercice', empty: 'Aucun exercice correspondant.',
   reset: 'Effacer les filtres', solved: 'Résolus', start: 'Résoudre', resume: 'Revoir', exercises: 'Exercices',
   back: 'Tous les exercices', example: 'Exemple', input: 'Entrée', output: 'Sortie', expected: 'Attendu', constraints: 'Contraintes',

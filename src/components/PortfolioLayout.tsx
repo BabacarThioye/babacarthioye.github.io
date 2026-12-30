@@ -1,3 +1,4 @@
+import { profile } from '../data/portfolio'
 import { ChevronDown, ChevronRight, Mail, Menu, Moon, Settings2, Sun } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
@@ -20,9 +21,11 @@ function initialTheme(): Theme {
 export function PortfolioLayout() {
   const { t, i18n, language, copy, pageTitle: titleFor } = usePortfolio()
   const [theme, setTheme] = useState(initialTheme)
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isPreferencesOpen, setIsPreferencesOpen] = useState(false)
+  const [menu, setMenu] = useState<'navigation' | 'preferences' | null>(null)
+  const isMobileMenuOpen = menu === 'navigation'
+  const isPreferencesOpen = menu === 'preferences'
   const [isHeaderCompact, setIsHeaderCompact] = useState(false)
+  const [showBackToTop, setShowBackToTop] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const preferencesRef = useRef<HTMLDivElement>(null)
   const { pathname } = useLocation()
@@ -63,22 +66,28 @@ export function PortfolioLayout() {
   }, [theme])
 
   useEffect(() => {
+    if (!menu) return
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setIsMobileMenuOpen(false)
-        if (isPreferencesOpen) preferencesRef.current?.querySelector('button')?.focus()
-        setIsPreferencesOpen(false)
-      }
+      if (event.key !== 'Escape') return
+      if (menu === 'preferences') preferencesRef.current?.querySelector('button')?.focus()
+      setMenu(null)
+    }
+    const closeOutside = (event: PointerEvent) => {
+      if (!preferencesRef.current?.contains(event.target as Node)) setMenu(null)
     }
     window.addEventListener('keydown', closeOnEscape)
-    return () => window.removeEventListener('keydown', closeOnEscape)
-  }, [isPreferencesOpen])
+    if (menu === 'preferences') window.addEventListener('pointerdown', closeOutside)
+    return () => {
+      window.removeEventListener('keydown', closeOnEscape)
+      window.removeEventListener('pointerdown', closeOutside)
+    }
+  }, [menu])
 
   useEffect(() => {
     if (!isMobileMenuOpen) return
     const button = menuButton.current
     const desktop = window.matchMedia('(min-width: 64rem)')
-    const closeOnDesktop = () => { if (desktop.matches) setIsMobileMenuOpen(false) }
+    const closeOnDesktop = () => { if (desktop.matches) setMenu(null) }
     desktop.addEventListener('change', closeOnDesktop)
     const frame = requestAnimationFrame(() => {
       document.querySelector<HTMLButtonElement>('.sidebar-close')?.focus({ preventScroll: true })
@@ -94,53 +103,34 @@ export function PortfolioLayout() {
   }, [isMobileMenuOpen])
 
   useEffect(() => {
-    const onScroll = () => setIsHeaderCompact(window.scrollY > 24)
-    const onPointerDown = (event: PointerEvent) => {
-      if (!preferencesRef.current?.contains(event.target as Node)) setIsPreferencesOpen(false)
+    function onScroll() {
+      const y = window.scrollY
+      setIsHeaderCompact(y > 24)
+      if (y === 0 || y > 480) setShowBackToTop(y > 480)
     }
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
-    window.addEventListener('pointerdown', onPointerDown)
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-      window.removeEventListener('pointerdown', onPointerDown)
-    }
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   return (
     <div className="portfolio-shell" data-theme={theme}>
       <div inert={isMobileMenuOpen}>
-        <InterfaceEffects />
+        <InterfaceEffects showBackToTop={showBackToTop} />
       </div>
       <a inert={isMobileMenuOpen} className="skip-link" href="#main-content">{t('skip')}</a>
-      <Sidebar
-        isOpen={isMobileMenuOpen}
-        onNavigate={() => setIsMobileMenuOpen(false)}
-      />
+      <Sidebar isOpen={isMobileMenuOpen} onNavigate={() => setMenu(null)} />
       {isMobileMenuOpen && (
-        <button
-          className="sidebar-backdrop"
-          tabIndex={-1}
-          type="button"
-          aria-label={t('closeMenuLabel')}
-          onClick={() => setIsMobileMenuOpen(false)}
-        />
+        <button className="sidebar-backdrop" tabIndex={-1} type="button"
+          aria-label={t('closeMenuLabel')} onClick={() => setMenu(null)} />
       )}
 
       <div className="workspace" inert={isMobileMenuOpen}>
         <header className={`workspace-header${isHeaderCompact ? ' workspace-header-compact' : ''}`}>
           <div className="workspace-heading">
-            <button
-              ref={menuButton}
-              className="mobile-menu-button"
-              type="button"
-              aria-label={
-                isMobileMenuOpen ? t('closeMenuLabel') : t('menuLabel')
-              }
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="main-navigation"
-              onClick={() => setIsMobileMenuOpen((isOpen) => !isOpen)}
-            >
+            <button ref={menuButton} className="mobile-menu-button" type="button"
+              aria-label={t('menuLabel')} aria-expanded={isMobileMenuOpen}
+              aria-controls="main-navigation" onClick={() => setMenu('navigation')}>
               <Menu size={20} aria-hidden="true" />
             </button>
             <div className="workspace-trail">
@@ -155,8 +145,9 @@ export function PortfolioLayout() {
               <Mail size={16} aria-hidden="true" />{copy.contactAction}
             </NavLink>}
             <div className="workspace-actions" ref={preferencesRef}
-              onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setIsPreferencesOpen(false) }}>
-              <button className="toolbar-button preferences-trigger" type="button" aria-label={t('preferences')} aria-expanded={isPreferencesOpen} aria-controls="display-preferences" onClick={() => setIsPreferencesOpen((open) => !open)}>
+              onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenu(null) }}>
+              <button className="toolbar-button preferences-trigger" type="button" aria-label={t('preferences')} aria-expanded={isPreferencesOpen} aria-controls="display-preferences"
+                onClick={() => setMenu(isPreferencesOpen ? null : 'preferences')}>
                 <Settings2 size={20} aria-hidden="true" /><ChevronDown className={isPreferencesOpen ? 'preferences-chevron-open' : ''} size={14} aria-hidden="true" />
               </button>
               {isPreferencesOpen && <div id="display-preferences" className="preferences-menu">
@@ -190,7 +181,7 @@ export function PortfolioLayout() {
         </main>
 
         <footer className="workspace-footer">
-          <span>© {new Date().getFullYear()} Babacar THIOYE</span>
+          <span>© {new Date().getFullYear()} {profile.name}</span>
           {isBooking && <a href="#main-content">{t('backToTop')}</a>}
           <NavLink to="/contacts">{copy.contacts[0]}</NavLink>
         </footer>

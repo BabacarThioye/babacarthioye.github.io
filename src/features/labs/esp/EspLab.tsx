@@ -4,8 +4,9 @@ import type { EditorView } from '@codemirror/view'
 import type { Diagnostic } from 'algo-interpreter'
 import { usePortfolio } from '../../../app/i18n'
 import { preference } from '../../../app/preferences'
-import { Editor } from '../Editor'
+import EspEditor from './EspEditor'
 import { labsCopy } from '../copy'
+import { maxCaseLength, maxSourceLength } from '../limits'
 import { markerRange, readCases, toTestCase, type ExampleCase, type SourceRange } from './cases'
 import { espCopy } from './copy'
 import { explain } from './diagnostics'
@@ -15,7 +16,7 @@ import { createSessionClient, type State } from './session'
 import { TestCases } from './TestCases'
 import { useCheck } from './useCheck'
 
-export function EspLab() {
+export default function EspLab() {
   const { language } = usePortfolio()
   const t = espCopy[language]
   const [index, setIndex] = useState(0)
@@ -26,7 +27,7 @@ export function EspLab() {
   }
   return <>
     <div className="my-f21 flex flex-wrap items-center justify-between gap-f13">
-      <h2>{t.title}</h2>
+      <h2>{labsCopy[language].esp}</h2>
       <label className="flex items-center gap-f8 text-sm font-medium">
         {t.choose}
         <select className="lab-control" value={index} onChange={event => setIndex(Number(event.target.value))}>
@@ -47,7 +48,7 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
   const key = `labs-esp-${example.id}` as const
   const caseKey = `${key}-tests` as const
   const [code, setCode] = useState(() => {
-    const saved = preference(key)?.replace(/\r\n?/g, '\n').slice(0, 32000)
+    const saved = preference(key)?.replace(/\r\n?/g, '\n').slice(0, maxSourceLength)
     // Upgrade only the unedited previous starter, never an author's own program.
     if (example.id === 'factorielle' && saved === example.source.replace(/Répéter[\s\S]*?Jusqu'à nombre >= 0/, 'Saisir nombre')) return example.source
     return saved ?? example.source
@@ -67,7 +68,6 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
   const busy = state.phase === 'running' || state.phase === 'testing' || !!request
   const [selected, select] = useState<Diagnostic>()
   const [invalid, setInvalid] = useState(false)
-  const retry = request && invalid ? inputHelp(request) : undefined
   const promptForm = useRef<HTMLFormElement>(null)
   useEffect(() => {
     if (invalid) promptForm.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' })
@@ -104,21 +104,24 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
     editor.focus()
   }
 
-  function diagnostic(d: Diagnostic) {
-    const { cause, suggestion } = explain(d, code)
-    return <div lang="fr" key={d.code + d.line + d.column} className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8 text-sm">
+  function guidance(range: SourceRange, { cause, suggestion }: ReturnType<typeof explain>, d?: Diagnostic) {
+    const { line, column } = range
+    return <div lang="fr" key={d && `${d.code}-${line}-${column}`}
+      id={d ? undefined : 'esp-retry'} role={d ? undefined : 'alert'}
+      className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8 text-sm">
       <button type="button" className="min-h-11 text-left text-(--danger) hover:underline"
-        onClick={() => { select(d); locate(d) }}>
-        <strong>Ligne {d.line}, colonne {d.column}</strong> · {espCopy.fr.locate}
+        onClick={() => { select(d); locate(range) }}>
+        <strong>Ligne {line}, colonne {column}</strong> · {espCopy.fr.locate}
       </button>
       <div><strong>Cause</strong> · {cause}</div>
-      <div className="mt-f5"><strong>Correction</strong> · {suggestion}</div>
-      <details className="mt-f8 text-(--muted)">
+      <div className="mt-f5"><strong>Correction</strong> · {suggestion}{!d && ' Valide avec Entrée.'}</div>
+      {d && <details className="mt-f8 text-(--muted)">
         <summary className="cursor-pointer">{espCopy.fr.details}</summary>
         <code>{d.code}</code> {cause !== d.message && d.message}
-      </details>
+      </details>}
     </div>
   }
+  const diagnostic = (d: Diagnostic) => guidance(d, explain(d, code), d)
 
   return <div className="esp-layout">
     <section className="lab-panel" aria-label={t.editor}>
@@ -146,7 +149,7 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
           <RotateCcw size={17} aria-hidden="true" />
         </button>
       </div>
-      <Editor code={code} label={t.editor} onChange={edit} disabled={busy} language="esp" field={field} autocomplete={autocomplete}
+      <EspEditor code={code} label={t.editor} onChange={edit} disabled={busy} field={field} autocomplete={autocomplete}
         marker={marker && markerRange(code, marker)} />
       <div className="flex flex-wrap items-center justify-end gap-f8 p-f13">
         {busy ? <button className="lab-action" onClick={() => { setInvalid(false); client.stop() }}><Square size={15} aria-hidden="true" />{lab.stop}</button> : <>
@@ -154,7 +157,7 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
             <CheckCheck size={17} aria-hidden="true" />{t.test}
           </button>
           <button className="lab-action lab-submit" onClick={() => { select(undefined); client.start(code) }}>
-            <Play size={16} aria-hidden="true" />{t.run}
+            <Play size={16} aria-hidden="true" />{lab.run}
           </button>
         </>}
       </div>
@@ -192,14 +195,9 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
           <label htmlFor="esp-input" className="font-semibold">
             {request.name} · {t.types[request.type]}{!invalid && ` · ${t.line} ${request.line}, ${t.column} ${request.column}`}
           </label>
-          {retry && marker && <div lang="fr" id="esp-retry" role="alert" className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8">
-            <button type="button" className="min-h-11 text-left font-semibold text-(--danger) hover:underline"
-              onClick={() => locate(marker)}>Ligne {request.line}, colonne {request.column} · Voir dans le code</button>
-            <div><strong>Cause</strong> · {retry.cause}</div>
-            <div className="mt-f5"><strong>Correction</strong> · {retry.suggestion} Valide avec Entrée.</div>
-          </div>}
+          {invalid && marker && guidance(marker, inputHelp(request))}
           <div className="flex flex-wrap gap-f8">
-            <input id="esp-input" autoFocus autoComplete="off" className="lab-control flex-1" name="input" maxLength={4096}
+            <input id="esp-input" autoFocus autoComplete="off" className="lab-control flex-1" name="input" maxLength={maxCaseLength}
               aria-invalid={invalid} aria-describedby={invalid ? 'esp-retry' : undefined}
               onInput={() => setInvalid(false)} placeholder={samples[request.type]} />
             <button type="submit" className="lab-action lab-submit">{t.enter}</button>

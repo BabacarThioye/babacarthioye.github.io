@@ -1,14 +1,18 @@
+import { profile } from '../../data/portfolio'
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, Globe2, ShieldCheck } from 'lucide-react'
 import { usePortfolio } from '../../app/i18n'
 import { Link } from 'react-router-dom'
 import { appsScriptEndpoint } from '../../lib/appsScript'
-import { bookingWindow, isBookableDate } from './lib/availabilityRules'
+import { Calendar } from './Calendar'
+import { localDate } from './lib/availabilityRules'
 import { bookingCopy } from './bookingCopy'
 import { bookingConfig } from './config/bookingConfig'
 import { meetingTypes } from './config/meetingTypes'
 import { getAvailableSlots, submitBooking } from './services/bookingApi'
 import type { TimeSlot } from './types/booking'
+import '../../styles/forms.css'
+import '../../styles/booking.css'
 
 const meetings = meetingTypes.filter(item => item.enabled)
 const fields = [
@@ -18,65 +22,17 @@ const fields = [
   { name: 'subject', maxLength: 160 },
 ] as const
 
-function localDate(date: Date) {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
-function Calendar({ date, select }: { date: string; select: (date: string) => void }) {
-  const { language } = usePortfolio()
-  const t = bookingCopy[language]
-  const [range] = useState(() => bookingWindow(new Date(), bookingConfig))
-  const [month, setMonth] = useState(() => new Date((date || range.first) + 'T12:00:00'))
-  function changeMonth(value: Date) {
-    setMonth(value)
-    if (date) select('')
-  }
-  const day = (number: number, offset = 0) => new Date(month.getFullYear(), month.getMonth() + offset, number)
-  const start = (day(1).getDay() + 6) % 7
-  const total = day(0, 1).getDate()
-  const dates = new Intl.DateTimeFormat(language, { dateStyle: 'full' })
-  const weekdays = language === 'fr' ? 'LMMJVSD' : 'MTWTFSS'
-
-  return (
-    <fieldset>
-      <legend>{t.date}</legend>
-      <div className="calendar">
-        <div className="calendar-header">
-          <button type="button" disabled={localDate(day(1)) <= range.first} onClick={() => changeMonth(day(1, -1))} aria-label={t.previousMonth}><ArrowLeft size={18} /></button>
-          <strong aria-live="polite">{month.toLocaleDateString(language, { month: 'long', year: 'numeric' })}</strong>
-          <button type="button" disabled={localDate(day(1, 1)) > range.last} onClick={() => changeMonth(day(1, 1))} aria-label={t.nextMonth}><ArrowRight size={18} /></button>
-        </div>
-        <div className="calendar-grid" aria-label={t.date}>
-          {Array.from(weekdays, (letter, i) => <span key={i}>{letter}</span>)}
-          {Array.from({ length: start }, (_, i) => <i key={i} />)}
-          {Array.from({ length: total }, (_, i) => {
-            const value = localDate(day(i + 1))
-            return (
-              <button type="button" key={value} disabled={!isBookableDate(value, range, bookingConfig)}
-                aria-label={dates.format(day(i + 1))}
-                aria-pressed={date === value} className={date === value ? 'calendar-selected' : ''}
-                onClick={() => select(value)}>{i + 1}</button>
-            )
-          })}
-        </div>
-      </div>
-    </fieldset>
-  )
-}
-
 export default function BookingPage() {
   const { language, t: translate, copy } = usePortfolio()
   const t = bookingCopy[language]
-  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || bookingConfig.ownerTimezone
+  const [timezone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone || bookingConfig.ownerTimezone)
   const [step, setStep] = useState(0)
   const finalStep = step === t.steps.length - 1
   const progress = useRef<HTMLOListElement>(null)
   const [type, setType] = useState(meetings[0])
   const [date, setDate] = useState('')
   const [slot, setSlot] = useState<TimeSlot>()
-  const [slots, setSlots] = useState<TimeSlot[]>([])
-  const [loading, setLoading] = useState(false)
+  const [slots, setSlots] = useState<TimeSlot[] | null>([])
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
   const notice = error === 'BOOKING_NOT_CONFIGURED' ? t.unavailable
@@ -107,14 +63,12 @@ export default function BookingPage() {
     setDate(value)
     setSlot(undefined)
     setError('')
-    setSlots([])
-    setLoading(Boolean(type && value))
-    if (!type || !value) return
+    if (!value) return setSlots([])
+    setSlots(null)
     const result = await getAvailableSlots(value, type.id, timezone)
     if (request !== availabilityRequest.current) return
-    setSlots(result.data ?? [])
-    if (!result.success) setError(result.error?.code || 'SERVICE_UNAVAILABLE')
-    setLoading(false)
+    setSlots(result.success ? result.data : [])
+    if (!result.success) setError(result.error.code)
   }
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -135,13 +89,13 @@ export default function BookingPage() {
       subject: value('subject'), description: value('description'), website: value('website'),
       consent: value('consent') === 'on', idempotencyKey: requestId.current,
     })
-    if (result.success === true && result.data?.status === 'approved' && result.data.requestId) {
+    if (result.success) {
       setSubmitted(result.data.notificationsSent === true ? 'email-sent' : 'email-unconfirmed')
     } else {
-      const code = result.error?.code || 'SERVICE_UNAVAILABLE'
+      const code = result.error.code
       if (code === 'SLOT_UNAVAILABLE') {
         setStep(2)
-        setSlots(current => current.filter(item => item.start !== slot.start))
+        setSlots(current => current?.filter(item => item.start !== slot.start) ?? [])
         setSlot(undefined)
         requestId.current = null
       }
@@ -162,9 +116,9 @@ export default function BookingPage() {
   if (submitted) return (
     <article className="booking-page">
       <section className="booking-success" role="status">
-        <Check size={32} /><h1>{t.pending}</h1>
+        <Check size={32} /><h1>{t.confirmed}</h1>
         <strong>{type.title[language]} · {selectedDate} ({timezone})</strong>
-        <p>{submitted === 'email-sent' ? t.pendingText : t.pendingWithoutEmail}</p>
+        <p>{submitted === 'email-sent' ? t.confirmedText : t.confirmedWithoutEmail}</p>
       </section>
     </article>
   )
@@ -178,8 +132,8 @@ export default function BookingPage() {
       <div className="booking-layout">
         <aside className="booking-info">
           <div className="flex items-center gap-f13">
-            <div className="booking-avatar" aria-hidden="true">BT</div>
-            <div><h2>Babacar THIOYE</h2><p>{t.role}</p></div>
+            <div className="booking-avatar" aria-hidden="true">{profile.initials}</div>
+            <div><h2>{profile.name}</h2><p>{t.role}</p></div>
           </div>
           <ul className="booking-summary">
             <li><Clock3 size={17} />{type.title[language]} · {type.durationMinutes} min</li>
@@ -214,7 +168,7 @@ export default function BookingPage() {
           {step === 1 && <Calendar date={date} select={selectDate} />}
           {step === 2 && <fieldset>
             <legend>{t.time}</legend>
-            {loading ? (
+            {slots === null ? (
               <div className="booking-slot-skeleton" aria-live="polite"><p>{t.loading}</p><i /><i /><i /></div>
             ) : (
               <div className="slot-list">
@@ -244,7 +198,7 @@ export default function BookingPage() {
               </label>
             ))}
             <label className="booking-full">{t.description}<textarea name="description" required maxLength={2000} rows={4} /></label>
-            <label className="honeypot" aria-hidden="true">Website<input name="website" tabIndex={-1} autoComplete="off" /></label>
+            <input name="website" tabIndex={-1} autoComplete="off" hidden />
             <label className="booking-consent"><input name="consent" type="checkbox" required />{t.consent}</label>
           </fieldset>
           {finalStep && <p className="booking-privacy"><ShieldCheck size={16} />{t.privacy}</p>}

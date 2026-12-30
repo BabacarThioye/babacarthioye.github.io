@@ -1,3 +1,4 @@
+import { maxCaseLength, maxCases } from '../limits'
 import type { Diagnostic, TestCase } from 'algo-interpreter'
 
 export type ExampleCase = { input: string; expected: string }
@@ -6,8 +7,8 @@ export function readCases(stored: string | null | undefined, fallback: ExampleCa
   if (!stored) return fallback
   try {
     const data = JSON.parse(stored)
-    const valid = (value: unknown) => typeof value === 'string' && value.length <= 4096
-    if (Array.isArray(data) && data.length > 0 && data.length <= 10 &&
+    const valid = (value: unknown) => typeof value === 'string' && value.length <= maxCaseLength
+    if (Array.isArray(data) && data.length > 0 && data.length <= maxCases &&
         data.every(row => valid(row?.input) && valid(row?.expected))) return data
   } catch {
     // Older or damaged drafts should not prevent opening the editor.

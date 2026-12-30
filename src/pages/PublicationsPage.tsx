@@ -1,33 +1,25 @@
-import { Fragment, useState } from 'react'
+import { useClipboard } from '../app/useClipboard'
+import { Fragment } from 'react'
 import { ArrowUpRight, Check, Copy, Download, Quote } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { publications, midandro, type Publication } from '../data/portfolio'
+import { profile, publications, midandro, type Publication } from '../data/portfolio'
 import { usePortfolio } from '../app/i18n'
 import { bibtex } from '../lib/publication'
 
 function CitePaper({ paper }: { paper: Publication }) {
   const { t } = useTranslation()
-  const [status, setStatus] = useState<'copyBib' | 'copied' | 'copyError'>('copyBib')
   const reference = bibtex(paper)
-
-  async function copyReference() {
-    try {
-      await navigator.clipboard.writeText(reference)
-      setStatus('copied')
-    } catch {
-      setStatus('copyError')
-    }
-  }
+  const { feedback, copyText, reset } = useClipboard(reference)
 
   return (
-    <details className="citation" onToggle={event => { if (!event.currentTarget.open) setStatus('copyBib') }}>
+    <details className="citation" onToggle={event => { if (!event.currentTarget.open) reset() }}>
       <summary>{t('content.cite')} · BibTeX</summary>
       <pre><code>{reference}</code></pre>
       <div className="flex flex-wrap gap-x-f21">
-        <button type="button" className="text-link" onClick={copyReference}>
-          {status === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-          <span aria-live="polite">{t('content.' + status)}</span>
+        <button type="button" className="text-link" onClick={copyText}>
+          {feedback === 'copied' ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+          <span aria-live="polite">{t('content.' + (feedback ?? 'copyBib'))}</span>
         </button>
         <a className="text-link" href={'data:application/x-bibtex;charset=utf-8,' + encodeURIComponent(reference)}
           download={paper.url.split('/').pop() + '.bib'}>
@@ -51,7 +43,7 @@ export default function PublicationsPage() {
             {paper.authors.map((name, index) => (
               <Fragment key={name}>
                 {index > 0 && ', '}
-                {name === 'Babacar THIOYE' ? <strong>{name}</strong> : name}
+                {name === profile.name ? <strong>{name}</strong> : name}
               </Fragment>
             ))}
           </p>

@@ -1,4 +1,5 @@
 import type { ExecutionResult, InputRequest, ValidationResult, WorkerRequest, WorkerResponse, TestCase } from 'algo-interpreter'
+import { maxSourceLength } from '../limits'
 import { acceptsInput } from './input'
 
 export type State =
@@ -6,7 +7,7 @@ export type State =
   | { phase: 'result'; result: ExecutionResult; transcript: string }
   | { phase: 'validation'; result: ValidationResult }
 
-const limits = { timeoutMs: 3000, maxSteps: 100000, maxSourceLength: 32000, maxOutputBytes: 65536, maxSnapshotBytes: 65536 }
+const limits = { timeoutMs: 3000, maxSteps: 100000, maxSourceLength, maxOutputBytes: 65536, maxSnapshotBytes: 65536 }
 const validation = { ...limits, maxTotalTimeMs: 10000, maxTotalResultBytes: 2 * 1024 * 1024 }
 
 export function createSessionClient(update: (state: State) => void) {

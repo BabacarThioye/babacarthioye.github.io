@@ -1,38 +1,25 @@
-import { useDeferredValue } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { normalizeSearch, useFilters } from '../app/useFilters'
 import { ArrowUpRight, RotateCcw, Search } from 'lucide-react'
 import { categories, organisationName, period, projects } from '../data/career'
 import { usePortfolio } from '../app/i18n'
 import { Technologies } from '../features/content/Brand'
 
-function normalize(value: string) {
-  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
-}
-
 export default function ProjectsPage() {
   const { language, copy } = usePortfolio()
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q')?.slice(0, 200) ?? ''
-  const deferredQuery = normalize(useDeferredValue(query))
-  function update(key: string, value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set(key, value)
-    else next.delete(key)
-    setParams(next, { replace: true })
-  }
+  const { params, search, term, update, reset } = useFilters()
   const selected = params.get('category')
   const category = selected && Object.hasOwn(categories, selected) ? selected : 'all'
   const filters = [['all', copy.all], ...Object.entries(categories).map(([id, name]) => [id, name[language]])]
   const visible = projects.filter(({ org, title, project, description, stack }) => {
     if (category !== 'all' && project.category !== category) return false
-    if (!deferredQuery) return true
+    if (!term) return true
     const terms = [organisationName(org, language), ...Object.values(title), ...Object.values(project.title), ...Object.values(description), ...stack]
-    const searchable = normalize(terms.join(' '))
+    const searchable = normalizeSearch(terms.join(' '))
     // Short role names such as CTO should not match the middle of “doctorant”.
-    if (/^[a-z0-9]{2,3}$/.test(deferredQuery)) {
-      return searchable.split(/[^a-z0-9]+/).some(word => word.startsWith(deferredQuery))
+    if (/^[a-z0-9]{2,3}$/.test(term)) {
+      return searchable.split(/[^a-z0-9]+/).some(word => word.startsWith(term))
     }
-    return searchable.includes(deferredQuery)
+    return searchable.includes(term)
   })
 
   return (
@@ -41,7 +28,7 @@ export default function ProjectsPage() {
         <label>
           <span className="sr-only">{copy.search}</span>
           <Search size={16} aria-hidden="true" />
-          <input type="search" maxLength={200} value={query} onChange={event => update('q', event.target.value)} placeholder={copy.search} />
+          <input type="search" maxLength={200} value={search} onChange={event => update('q', event.target.value)} placeholder={copy.search} />
         </label>
         <div>
           {filters.map(([id, label]) => (
@@ -54,8 +41,8 @@ export default function ProjectsPage() {
         <p className="filter-status" role="status">
           {visible.length ? visible.length + ' / ' + projects.length + ' ' + copy.projects[0].toLowerCase() : copy.noResults}
         </p>
-        {(query || selected) && (
-          <button type="button" className="text-link" onClick={() => setParams({}, { replace: true })}>
+        {(search || selected) && (
+          <button type="button" className="text-link" onClick={reset}>
             <RotateCcw size={15} aria-hidden="true" />{copy.reset}
           </button>
         )}

@@ -1,3 +1,4 @@
+import { profile } from '../data/portfolio.ts'
 import type { Language } from './types.ts'
 
 export const translations = {
@@ -10,7 +11,7 @@ export const translations = {
     booking: 'Rendez-vous', bookingDescription: 'Demander un rendez-vous.', backToTop: 'Haut de page',
     overview: 'Vue d’ensemble', research: 'Recherche', awards: 'Financement',
     notFound: 'Page introuvable', backToOverview: 'Retour à la vue d’ensemble',
-    siteDescription: 'Babacar THIOYE, doctorant au SnT. Sécurité du mobile money, détection de malwares Android et enseignement.',
+    siteDescription: profile.name + ', doctorant au SnT. Sécurité du mobile money, détection de malwares Android et enseignement.',
     progress: {
       research: 'Préparation des axes de recherche',
       projects: 'Préparation des projets',
@@ -35,7 +36,7 @@ export const translations = {
     booking: 'Booking', bookingDescription: 'Request a meeting.', backToTop: 'Back to top',
     overview: 'Overview', research: 'Research', awards: 'Funding',
     notFound: 'Page not found', backToOverview: 'Back to overview',
-    siteDescription: 'Babacar THIOYE, PhD researcher at SnT. Mobile money security, Android malware detection and teaching.',
+    siteDescription: profile.name + ', PhD researcher at SnT. Mobile money security, Android malware detection and teaching.',
     progress: {
       research: 'Preparing research areas',
       projects: 'Preparing projects',

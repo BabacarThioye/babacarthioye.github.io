@@ -3,11 +3,11 @@ import { ChevronDown, Send } from 'lucide-react'
 import { usePortfolio } from '../../app/i18n'
 import { sendContact, type ContactStatus } from './contactApi'
 
-export function ContactForm({ topic, onTopicChange, onReset }: {
-  topic: string; onTopicChange: (topic: string) => void; onReset: () => void
+export function ContactForm({ topic, subject, onTopicChange, onReset }: {
+  topic: string; subject?: string
+  onTopicChange: (topic: string) => void; onReset: () => void
 }) {
   const { t, copy } = usePortfolio()
-  const topics = Object.entries(copy.contactTopics)
   const [status, setStatus] = useState<ContactStatus>('idle')
   const [missingTopic, setMissingTopic] = useState(false)
   const requestId = useRef<string | null>(null)
@@ -20,7 +20,6 @@ export function ContactForm({ topic, onTopicChange, onReset }: {
     const form = event.currentTarget
     const fields = new FormData(form)
     const value = (key: string) => String(fields.get(key) ?? '').trim()
-    const subject = topics.find(([id]) => id === value('subject'))?.[1]
     if (!value('name') || !value('message') || !subject) {
       setStatus('invalid')
       return
@@ -78,7 +77,7 @@ export function ContactForm({ topic, onTopicChange, onReset }: {
                 onTopicChange(event.target.value)
               }}>
               <option value="" disabled hidden>{copy.subjectPlaceholder}</option>
-              {topics.map(([id, label]) => (
+              {Object.entries(copy.contactTopics).map(([id, label]) => (
                 <option key={id} value={id}>{label}</option>
               ))}
             </select>

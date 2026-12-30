@@ -1,9 +1,7 @@
-import { lazy, useMemo, useRef, type ReactNode } from 'react'
+import { useMemo, useRef, type ReactNode } from 'react'
 import { classHighlighter, highlightTree } from '@lezer/highlight'
 import { parser } from '@lezer/javascript'
-import type { EspEditorProps } from './esp/EspEditor'
-
-const EspEditor = lazy(() => import('./esp/EspEditor'))
+import { maxSourceLength } from './limits'
 
 function highlight(code: string) {
   const tokens: ReactNode[] = []
@@ -16,14 +14,10 @@ function highlight(code: string) {
 }
 
 type JavaScriptProps = {
-  code: string; label: string; onChange: (value: string) => void; disabled: boolean; language?: 'js'
+  code: string; label: string; onChange: (value: string) => void; disabled: boolean
 }
 
-export function Editor(props: EspEditorProps | JavaScriptProps) {
-  return props.language === 'esp' ? <EspEditor {...props} /> : <JavaScriptEditor {...props} />
-}
-
-function JavaScriptEditor({ code, label, onChange, disabled }: JavaScriptProps) {
+export function Editor({ code, label, onChange, disabled }: JavaScriptProps) {
   const layer = useRef<HTMLPreElement>(null)
   const gutter = useRef<HTMLPreElement>(null)
   const tokens = useMemo(() => highlight(code), [code])
@@ -32,7 +26,7 @@ function JavaScriptEditor({ code, label, onChange, disabled }: JavaScriptProps) 
     <div className="relative">
       <pre ref={layer} aria-hidden="true">{tokens}</pre>
       <textarea aria-label={label} value={code} readOnly={disabled} spellCheck={false} autoCorrect="off"
-        autoCapitalize="none" autoComplete="off" wrap="off" maxLength={32000}
+        autoCapitalize="none" autoComplete="off" wrap="off" maxLength={maxSourceLength}
         onScroll={({ currentTarget }) => {
           layer.current?.scrollTo(currentTarget.scrollLeft, currentTarget.scrollTop)
           gutter.current?.scrollTo(0, currentTarget.scrollTop)

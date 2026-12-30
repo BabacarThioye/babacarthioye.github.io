@@ -1,13 +1,13 @@
 .portfolio-shell {
-  --ink: #2C3E50;
-  --ink-soft: #34495E;
+  --ink: var(--color-primary);
+  --ink-soft: var(--color-secondary);
   --muted: #526475;
   --paper: #FFFFFF;
   --surface: #FFFFFF;
-  --surface-muted: #ECF0F1;
+  --surface-muted: var(--color-cloud);
   --line: #DCE3E8;
-  --accent: #2563EB;
-  --sidebar: #2C3E50;
+  --accent: var(--color-accent);
+  --sidebar: var(--color-primary);
   --sidebar-text: #F1F5F9;
   --sidebar-muted: #BDC3C7;
   --accent-foreground: #FFFFFF;
@@ -20,6 +20,16 @@
   --decoration-teal: rgb(15 118 110 / 8%);
   --card-shadow: rgb(44 62 80 / 8%);
   --sidebar-active-text: #BFDBFE;
+  --rail: 16rem;
+  --target: max(44px, 2.75rem);
+  --max-width: 75rem;
+  --body: 1rem;
+  --small: .875rem;
+  --caption: .75rem;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-wrap: anywhere;
 }
 .portfolio-shell[data-theme='dark'] {
   --ink: #F1F5F9;
@@ -31,8 +41,6 @@
   --line: #34495E;
   --accent: #60A5FA;
   --sidebar: #172330;
-  --sidebar-text: #F1F5F9;
-  --sidebar-muted: #BDC3C7;
   --accent-foreground: #111B25;
   --accent-soft: rgb(96 165 250 / 16%);
   --accent-strong: #BFDBFE;
@@ -45,19 +53,6 @@
   --sidebar-active-text: #93C5FD;
 }
 
-/* Only the navigation depends on the viewport. Content responds to the workspace. */
-.portfolio-shell {
-  --rail: 16rem;
-  --target: max(44px, 2.75rem);
-  --max-width: 75rem;
-  --body: 1rem;
-  --small: .875rem;
-  --caption: .75rem;
-  min-height: 100dvh;
-  background: var(--paper);
-  color: var(--ink);
-  overflow-wrap: anywhere;
-}
 .portfolio-shell ::selection { background: var(--accent); color: var(--accent-foreground); }
 .workspace {
   container: workspace / inline-size;
@@ -206,4 +201,17 @@
   .workspace-title { font-size: 1rem; }
   .toolbar-button { padding-inline: var(--spacing-f8); }
   .preferences-trigger svg + svg { display: none; }
+}
+
+.primary-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--spacing-f8);
+  width: fit-content; max-width: 100%; min-height: var(--target); padding: var(--spacing-f13) var(--spacing-f21);
+  border-radius: var(--radius-button); background: var(--color-primary); color: white;
+  font-weight: 600; font-size: var(--small); text-align: center;
+}
+.primary-button:hover { background: var(--color-secondary); }
+[data-theme='dark'] .primary-button { background: var(--accent); color: var(--accent-foreground); }
+.primary-button:disabled { opacity: .6; }
+@container workspace (width < 32rem) {
+  .primary-button { width: 100%; padding-inline: var(--spacing-f13); }
 }

@@ -1,10 +1,6 @@
-export interface AvailabilityRules {
-  ownerTimezone: string
-  workingDays: number[]
-  minimumNoticeHours: number
-  maximumBookingDays: number
-  disabledDates: string[]
-}
+import type { bookingConfig } from '../config/bookingConfig'
+
+type AvailabilityRules = typeof bookingConfig
 
 export function bookingWindow(now: Date, rules: AvailabilityRules) {
   // Apply elapsed hours before converting to the calendar owner's local dates.
@@ -22,11 +18,7 @@ export function isBookableDate(date: string, range: ReturnType<typeof bookingWin
     rules.workingDays.includes(candidate.getUTCDay() || 7) && !rules.disabledDates.includes(date)
 }
 
-export function overlaps(start: Date, end: Date, busyStart: Date, busyEnd: Date, bufferMinutes = 0) {
-  const buffer = bufferMinutes * 60000
-  return start.getTime() < busyEnd.getTime() + buffer && end.getTime() > busyStart.getTime() - buffer
-}
-
-export function respectsNotice(start: Date, now: Date, minimumNoticeHours: number) {
-  return start.getTime() >= now.getTime() + minimumNoticeHours * 3600000
+export function localDate(date: Date) {
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }

@@ -3,21 +3,22 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, ArrowRight, CheckCircle2, FileCode2, Play, RotateCcw, Send, Square, Terminal, XCircle } from 'lucide-react'
 import { usePortfolio } from '../../app/i18n'
 import { preference } from '../../app/preferences'
-import { matches, starter, type Exercise } from './catalog'
+import { starter, type Exercise } from './catalog'
 import { labsCopy } from './copy'
+import { maxSourceLength } from './limits'
 import { Editor } from './Editor'
 import { useRunner } from './useRunner'
 
 type Props = { exercise: Exercise; back: string; next?: string; onSolved: () => void }
 
-export function Workspace({ exercise, onSolved, back, next }: Props) {
+export default function Workspace({ exercise, onSolved, back, next }: Props) {
   const { language } = usePortfolio()
   const t = labsCopy[language]
   const draft = `labs-code-${exercise.id}` as const
-  const [code, setCode] = useState(() => preference(draft) ?? starter)
+  const [code, setCode] = useState(() => preference(draft)?.slice(0, maxSourceLength) ?? starter)
   const [input, setInput] = useState(exercise.tests[0][0])
   const { start, stop, busy, results, phase, submit, reset } = useRunner(exercise, onSolved)
-  const passed = results.filter((r, i) => !r.error && matches(r.output, exercise.tests[i][1])).length
+  const passed = results.filter(row => row.correct).length
   const solved = submit && passed === exercise.tests.length
 
   function edit(value: string) {
@@ -80,9 +81,8 @@ export function Workspace({ exercise, onSolved, back, next }: Props) {
           {submit && results.length > 0 && <strong className={'block ' + (solved ? 'text-(--teal)' : 'text-(--ink)')}>
             {passed} / {exercise.tests.length} {t.passed}
           </strong>}
-          {results.map(({ output, logs, error, timeout }, i) => {
+          {results.map(({ output, logs, error, timeout, correct }, i) => {
             const [value, expected] = exercise.tests[i]
-            const correct = !error && matches(output, expected)
             const Icon = correct ? CheckCircle2 : XCircle
             return <div key={i} className="mt-f8">
               {submit && <span className={'flex items-center gap-f8 font-medium ' + (correct ? 'text-(--teal)' : 'text-(--danger)')}>

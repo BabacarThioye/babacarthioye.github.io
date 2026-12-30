@@ -1,3 +1,4 @@
+import { profile } from '../data/portfolio'
 import { Fragment } from 'react'
 import { LayoutDashboard, X } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -21,10 +22,10 @@ export function Sidebar({ isOpen, onNavigate }: SidebarProps) {
     <aside id="main-navigation" className={`sidebar${isOpen ? ' sidebar-open' : ''}`} aria-label={t('navigationLabel')}>
       <div className="sidebar-profile">
         <span className="profile-monogram" aria-hidden="true">
-          BT
+          {profile.initials}
         </span>
         <div>
-          <strong>Babacar THIOYE</strong>
+          <strong>{profile.name}</strong>
           <span>{t('sidebarDescription')}</span>
         </div>
         <button className="sidebar-close" type="button" aria-label={t('closeMenuLabel')} onClick={onNavigate}>

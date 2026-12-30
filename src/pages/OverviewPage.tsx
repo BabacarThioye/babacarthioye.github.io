@@ -46,10 +46,10 @@ export function OverviewPage() {
       <section className="institutional-overview" aria-labelledby="profile-name">
         <div className="institutional-person">
           <img className="profile-portrait" fetchPriority="high"
-            src={publicAsset('assets/img/babacar-thioye.png')} alt={copy.photoAlt} />
+            src={publicAsset(profile.portrait)} alt={copy.photoAlt} />
           <div className="institutional-copy">
             <p className="institutional-role">{copy.role}</p>
-            <h1 id="profile-name">Babacar THIOYE</h1>
+            <h1 id="profile-name">{profile.name}</h1>
             <div className="thesis-topic">
               <span>{copy.thesisLabel} <ArrowUpRight size={16} className="inline text-(--accent-strong)" aria-hidden="true" /></span>
               <p><Link to="/research">{profile.thesis[language]}</Link></p>

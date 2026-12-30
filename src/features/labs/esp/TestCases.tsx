@@ -1,3 +1,4 @@
+import { maxCaseLength, maxCases } from '../limits'
 import type { ReactNode } from 'react'
 import { CheckCircle2, Plus, Trash2, XCircle } from 'lucide-react'
 import type { Diagnostic, ValidationResult } from 'algo-interpreter'
@@ -46,7 +47,7 @@ export function TestCases({ cases, disabled, report, diagnostic, change }: Props
             <label key={key} className="grid gap-f5 text-(--muted)">
               {key === 'input' ? t.inputs : t.exact}
               <textarea rows={2} className="lab-control w-full resize-y px-f8 font-mono text-(--ink)"
-                spellCheck={false} value={item[key]} maxLength={4096} onChange={event => {
+                spellCheck={false} value={item[key]} maxLength={maxCaseLength} onChange={event => {
                   change(cases.map((test, i) => i === index ? { ...test, [key]: event.target.value } : test))
                 }} />
             </label>
@@ -67,7 +68,7 @@ export function TestCases({ cases, disabled, report, diagnostic, change }: Props
         </div>}
       </fieldset>
     })}
-    <button className="text-link disabled:opacity-50" disabled={disabled || cases.length >= 10}
+    <button className="text-link disabled:opacity-50" disabled={disabled || cases.length >= maxCases}
       onClick={() => change([...cases, { input: '', expected: '' }])}>
       <Plus size={16} aria-hidden="true" />{t.add}
     </button>

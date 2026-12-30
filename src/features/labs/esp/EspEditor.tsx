@@ -5,9 +5,10 @@ import { Compartment, EditorState, StateEffect, StateField, Transaction } from '
 import { Decoration, EditorView, highlightActiveLine, keymap, lineNumbers, type DecorationSet } from '@codemirror/view'
 import { closeBlock, completeEsp } from './completion'
 import { espLanguage } from './language'
+import { maxSourceLength } from '../limits'
 
-export type EspEditorProps = {
-  language: 'esp'; code: string; label: string; disabled: boolean; onChange: (value: string) => void
+type EspEditorProps = {
+  code: string; label: string; disabled: boolean; onChange: (value: string) => void
   field: RefObject<EditorView | null>; marker?: readonly [number, number]; autocomplete: boolean
 }
 
@@ -70,7 +71,7 @@ export default function EspEditor({ field: viewRef, code, label, disabled, autoc
         espLanguage, theme, lineNumbers(), highlightActiveLine(), history(),
         settings.of(attributes(initial.label, initial.disabled)), diagnostic,
         completion.of([]), keymap.of([...defaultKeymap, ...historyKeymap]),
-        EditorState.changeFilter.of(tr => !tr.docChanged || (!tr.startState.readOnly && tr.newDoc.length <= 32000)),
+        EditorState.changeFilter.of(tr => !tr.docChanged || (!tr.startState.readOnly && tr.newDoc.length <= maxSourceLength)),
         EditorView.updateListener.of(update => {
           if (update.docChanged && !update.transactions.some(tr => tr.annotation(Transaction.remote))) {
             change(update.state.doc.toString())
