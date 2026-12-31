@@ -24,7 +24,7 @@ export default function ResearchPage() {
         {researchAreas.map((item, index) => {
           const [area, description] = item[language]
           return (
-            <article className="area-card" key={area}>
+            <article className="area-card" key={item.en[0]}>
               <span>0{index + 1}</span>
               <h3>{area}</h3>
               <p>{description}</p>

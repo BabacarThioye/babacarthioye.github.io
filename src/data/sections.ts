@@ -1,11 +1,11 @@
 import { lazy, type ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
-import type { headingsEn } from './headings'
+import type { headings } from '../app/locales/en'
 import { Award, BookOpen, BriefcaseBusiness, Contact, FlaskConical, FolderKanban, GraduationCap, Microscope, PanelsTopLeft, UsersRound, Wrench } from 'lucide-react'
 
 type Group = 'brand' | 'career' | 'connect'
 
-function section<Id extends keyof typeof headingsEn>(
+function section<Id extends keyof typeof headings>(
   id: Id, icon: LucideIcon, load: () => Promise<{ default: ComponentType }>, group: Group = 'brand',
 ) {
   return { id, group, path: '/' + id, icon, preload: load, Page: lazy(load) }

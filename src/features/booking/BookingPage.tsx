@@ -10,7 +10,7 @@ import { bookingCopy } from './bookingCopy'
 import { bookingConfig } from './config/bookingConfig'
 import { meetingTypes } from './config/meetingTypes'
 import { getAvailableSlots, submitBooking } from './services/bookingApi'
-import type { TimeSlot } from './types/booking'
+import type { BookingRequest, TimeSlot } from './types/booking'
 import '../../styles/forms.css'
 import '../../styles/booking.css'
 
@@ -44,7 +44,7 @@ export default function BookingPage() {
     dateStyle: 'full', timeStyle: 'short', timeZone: timezone,
   }) : date && new Date(date + 'T12:00:00').toLocaleDateString(language, { dateStyle: 'full' })
   const availabilityRequest = useRef(0)
-  const requestId = useRef<string | null>(null)
+  const attempt = useRef<Pick<BookingRequest, 'idempotencyKey' | 'language'> | null>(null)
 
   const previousStep = useRef(step)
   useLayoutEffect(() => {
@@ -58,7 +58,7 @@ export default function BookingPage() {
   }, [step, submitted])
 
   async function selectDate(value: string) {
-    requestId.current = null
+    attempt.current = null
     const request = ++availabilityRequest.current
     setDate(value)
     setSlot(undefined)
@@ -81,13 +81,14 @@ export default function BookingPage() {
     if (!type || !date || !slot) return
     const form = new FormData(event.currentTarget)
     const value = (key: string) => String(form.get(key) ?? '')
-    requestId.current ??= crypto.randomUUID()
+    // Retrying after a language switch must send the same payload for the same key.
+    attempt.current ??= { idempotencyKey: crypto.randomUUID(), language }
     setIsSubmitting(true)
     const result = await submitBooking({
-      meetingTypeId: type.id, date, start: slot.start, timezone, language,
+      meetingTypeId: type.id, date, start: slot.start, timezone,
       name: value('name'), email: value('email'), organization: value('organization'),
       subject: value('subject'), description: value('description'), website: value('website'),
-      consent: value('consent') === 'on', idempotencyKey: requestId.current,
+      consent: value('consent') === 'on', ...attempt.current,
     })
     if (result.success) {
       setSubmitted(result.data.notificationsSent === true ? 'email-sent' : 'email-unconfirmed')
@@ -97,7 +98,7 @@ export default function BookingPage() {
         setStep(2)
         setSlots(current => current?.filter(item => item.start !== slot.start) ?? [])
         setSlot(undefined)
-        requestId.current = null
+        attempt.current = null
       }
       setError(code)
     }
@@ -143,7 +144,7 @@ export default function BookingPage() {
           <p className="booking-format">{finalStep ? t.review : t.format}</p>
         </aside>
         <form className="booking-form" onSubmit={onSubmit} aria-busy={isSubmitting}
-          onInput={() => { requestId.current = null }}>
+          onInput={() => { attempt.current = null }}>
           <ol className="booking-steps" ref={progress} tabIndex={-1}
             aria-label={`${t.step} ${step + 1} / ${t.steps.length} · ${t.steps[step]}`}>
             {t.steps.map((label, index) => (
@@ -174,7 +175,7 @@ export default function BookingPage() {
               <div className="slot-list">
                 {slots.map(item => (
                   <button type="button" key={item.start} aria-pressed={slot?.start === item.start}
-                    onClick={() => { requestId.current = null; setSlot(item); setError('') }}
+                    onClick={() => { attempt.current = null; setSlot(item); setError('') }}
                     className={slot?.start === item.start ? 'slot-selected' : ''}>
                     {new Date(item.start).toLocaleString(language, {
                       ...(localDate(new Date(item.start)) !== date && { day: 'numeric', month: 'short' }),

@@ -5,20 +5,20 @@ import { usePortfolio } from '../../app/i18n'
 import { midandro, profile } from '../../data/portfolio'
 import { teaching } from '../../data/career'
 
-const highlights = [
+const highlights = ([
   { date: profile.phdStart, title: 'doctorate', section: 'research', icon: GraduationCap },
   { date: teaching.find(item => item.org === 'unchk')?.start, title: 'lecturer', section: 'teaching', icon: Presentation },
   { date: midandro.published.slice(0, 7), title: 'paper', section: 'publications', icon: BookOpen },
   { date: '2023', title: 'summer', section: 'teaching', icon: Presentation },
-].filter(item => item.date)
+] as const).filter(item => item.date)
 
 export function Highlights() {
-  const { t, language } = usePortfolio()
+  const { copy, language } = usePortfolio()
   const [expanded, setExpanded] = useState(false)
   const formatter = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric', timeZone: 'UTC' })
   return (
     <section aria-labelledby="highlights-title">
-      <h2 id="highlights-title">{t('content.milestones')}</h2>
+      <h2 id="highlights-title">{copy.milestones}</h2>
       <ul className="highlight-list" id="highlights">
         {highlights.slice(0, expanded ? undefined : 3).map(({ date, title, section, icon: Icon }) => (
           <li key={title}>
@@ -27,7 +27,7 @@ export function Highlights() {
               <time dateTime={date ?? undefined}>
                 {date?.length === 7 ? formatter.format(new Date(date + '-01T00:00:00Z')) : date}
               </time>
-              <span>{t('content.' + title)}</span>
+              <span>{copy[title]}</span>
               <ArrowRight size={18} aria-hidden="true" />
             </Link>
           </li>
@@ -36,7 +36,7 @@ export function Highlights() {
       {highlights.length > 3 && (
         <button type="button" className="text-link mt-f8" aria-controls="highlights"
           aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-          {t(expanded ? 'content.fewer' : 'content.earlier')}
+          {expanded ? copy.fewer : copy.earlier}
           <ChevronDown size={16} className={expanded ? 'rotate-180' : ''} aria-hidden="true" />
         </button>
       )}

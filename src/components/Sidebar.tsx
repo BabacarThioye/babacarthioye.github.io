@@ -8,7 +8,7 @@ import { portfolioSections } from '../data/sections'
 const navigation = [
   { id: 'overview', group: 'brand', path: '/', icon: LayoutDashboard, preload: undefined },
   ...portfolioSections,
-]
+] as const
 
 interface SidebarProps {
   isOpen: boolean

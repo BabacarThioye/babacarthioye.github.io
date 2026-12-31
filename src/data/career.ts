@@ -51,13 +51,14 @@ export type Entry = Period & {
   }
 }
 
+const periodLabels = { current: text('Current', 'En cours'), present: text('present', 'aujourd’hui') }
 const periodFormats: Partial<Record<Language, Intl.DateTimeFormat>> = {}
 
 export function period({ start, end }: Entry, language: Language) {
-  if (start === null) return language === 'fr' ? 'En cours' : 'Current'
+  if (start === null) return periodLabels.current[language]
   const formatter = periodFormats[language] ??= new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', timeZone: 'UTC' })
   const format = (month: string) => formatter.format(new Date(month + '-01T00:00:00Z'))
-  return format(start) + ' – ' + (end ? format(end) : language === 'fr' ? 'aujourd’hui' : 'present')
+  return format(start) + ' – ' + (end ? format(end) : periodLabels.present[language])
 }
 
 const lecturer = text('Part-time lecturer', 'Enseignant vacataire')

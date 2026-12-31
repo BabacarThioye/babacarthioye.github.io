@@ -6,7 +6,7 @@ Pour une page, chercher son URL dans le tableau. Pour un fait partagé, commence
 
 ```mermaid
 flowchart TD
-  Headings["headings.ts · titres et descriptions"] --> Build["build/pages.ts · chemins publics et sitemap"]
+  Headings["locales/en.ts · titres et descriptions"] --> Build["build/pages.ts · chemins publics et sitemap"]
   Build --> HTML["index.html"] --> Main["main.tsx · BrowserRouter"]
   Main --> App["App.tsx · Routes"]
   Registry["sections.ts · 11 sections"] --> App
@@ -55,7 +55,7 @@ flowchart TD
 
 **Compatibilité** — `/overview` redirige vers `/`, `/publication` vers `/publications`. Les autres chemins inconnus affichent `NotFoundPage` dans `App.tsx`.
 
-**Ajouter une section** — créer une vue avec export par défaut, ajouter une entrée à `portfolioSections`, puis renseigner dans les deux langues le titre et l’introduction dans [headings.ts](../src/data/headings.ts) ainsi que `progress[id]` dans `translations.ts`. Le cadre commun affiche ces textes. Le build génère automatiquement l’entrée HTML et l’URL du sitemap. Vérifier les liens entrants et la rubrique du menu.
+**Ajouter une section** — créer une vue avec export par défaut, ajouter une entrée à `portfolioSections`, puis renseigner `headings[id]` (titre et introduction) et `progress[id]` dans [en.ts](../src/app/locales/en.ts) et [fr.ts](../src/app/locales/fr.ts). Le cadre commun affiche ces textes. Le build génère automatiquement l’entrée HTML et l’URL du sitemap. Vérifier les liens entrants et la rubrique du menu.
 
 ## Learning Labs
 
@@ -97,8 +97,9 @@ Le catalogue charge séparément [Workspace](../src/features/labs/Workspace.tsx)
 
 ## Interface
 
-- **Traduction** — [i18n.ts](../src/app/i18n.ts) initialise i18next et expose `usePortfolio()`. Anglais par défaut, préférence `portfolio-language`. [types.ts](../src/app/types.ts) définit `Language`, `Theme` et `LocalizedText`.
-- **Texte à modifier** — [translations.ts](../src/app/translations.ts) pour la navigation et la progression, [pageCopy.ts](../src/features/content/pageCopy.ts) pour les titres, introductions et textes éditoriaux, [contactCopy.ts](../src/features/content/contactCopy.ts) pour les libellés et retours du formulaire. `pageTitle(id)` cherche d’abord la clé courte puis `content.<id>.0`. Les textes de réservation sont isolés dans [bookingCopy.ts](../src/features/booking/bookingCopy.ts), chargé avec la page.
+- **Traduction** — [i18n.ts](../src/app/i18n.ts) initialise i18next et expose `usePortfolio()`. Le site démarre en anglais. Le dictionnaire français est chargé à la demande dès l’ouverture des préférences. [main.tsx](../src/main.tsx) restaure la préférence `portfolio-language` avant le premier rendu. En cas d’échec, l’anglais reste utilisable et la préférence est conservée.
+- **Textes** — [en.ts](../src/app/locales/en.ts) définit les clés et [fr.ts](../src/app/locales/fr.ts) en vérifie la structure avec TypeScript. Utiliser `copy` pour les libellés, `t` pour les variables et les pluriels avec `count`. Le menu reprend les titres de section sauf si `shortTitles` fournit un libellé court. Les données métier utilisent [LocalizedText](../src/app/types.ts).
+- **Textes propres aux pages** — [contact](../src/features/content/contactCopy.ts), [réservation](../src/features/booking/bookingCopy.ts), [JavaScript](../src/features/labs/copy.ts) et [ESP](../src/features/labs/esp/copy.ts) chargent leurs libellés bilingues avec leur module. Les conseils pédagogiques ESP restent en français. Si une réponse se perd, un nouvel essai du même formulaire conserve l’objet ou la langue du premier envoi avec la même clé.
 - **Cadre partagé** — [PortfolioLayout](../src/components/PortfolioLayout.tsx) gère le titre du document, la description, le thème système ou mémorisé sous `portfolio-theme`, le tiroir mobile, le focus, les préférences et le pied de page. `Suspense` affiche [PageSkeleton](../src/components/PageSkeleton.tsx) pendant l’import d’une vue. [PageBoundary](../src/components/PageBoundary.tsx) préserve la navigation en cas d’erreur. [preferences.ts](../src/app/preferences.ts) gère les navigateurs qui bloquent le stockage.
 - **Outils partagés** — [useFilters](../src/app/useFilters.ts) synchronise les filtres de projets et d’exercices avec l’URL. La recherche ignore les accents et la casse. [useClipboard](../src/app/useClipboard.ts) gère les retours de copie de l’adresse et du BibTeX.
 - **Styles** — [index.css](../src/index.css) charge Tailwind v4 et définit les espacements Fibonacci, la palette et les polices. [portfolio.css](../src/styles/portfolio.css) porte les thèmes `data-theme`, le menu sous 64 rem et les marges. [content.css](../src/styles/content.css) porte les pages et cartes. [forms.css](../src/styles/forms.css) contient les champs communs. Les pages chargent [contact.css](../src/styles/contact.css) ou [booking.css](../src/styles/booking.css) à la demande. Les grilles suivent la largeur du conteneur `workspace`.
@@ -136,7 +137,7 @@ Les deux interfaces utilisent [appsScript.ts](../src/lib/appsScript.ts) pour les
 
 | Changement | Commande depuis la racine |
 | --- | --- |
-| [Routes et traductions](../src/data/sections.test.ts) | `npm test -- src/data/sections.test.ts` |
+| [Routes et dictionnaires](../src/data/sections.test.ts) et [changement de langue](../src/app/i18n.test.ts) | `npm test -- src/data/sections.test.ts src/app/i18n.test.ts` |
 | [Exercices et moteur JavaScript](../src/features/labs/engine.test.ts) | `npm test -- src/features/labs` · ajouter une solution de référence à chaque nouvel exercice. |
 | [Éditeur ESP](../src/features/labs/esp/editor.test.ts), [sessions ESP](../src/features/labs/esp/session.test.ts) et [exemples](../src/features/labs/esp/examples.test.ts) | `npm test -- src/features/labs/esp` · le [Worker de test Node](../src/features/labs/esp/fixtures.worker.mjs) vérifie les exemples avec le paquet fourni. Vérifier également la ressaisie, le surlignage et l’arrêt dans le navigateur. |
 | Données, chronologies et logos | `npm test -- src/data/career.test.tsx` |

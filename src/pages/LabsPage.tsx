@@ -14,7 +14,7 @@ const Workspace = lazy(loadWorkspace)
 const EspLab = lazy(loadEspLab)
 
 export default function LabsPage() {
-  const { language } = usePortfolio()
+  const { language, copy } = usePortfolio()
   const t = labsCopy[language]
   const { params, search, term, query, update, reset } = useFilters()
   const esp = params.get('lab') === 'esp'
@@ -47,7 +47,7 @@ export default function LabsPage() {
   return <div className="labs" ref={container} tabIndex={-1}>
     {current ? <Workspace key={current.id} exercise={current} onSolved={complete}
       back={'?' + query('exercise', '')} next={next && '?' + query('exercise', next.id)} /> : <>
-      <nav className="lab-tracks" aria-label="Learning Labs">
+      <nav className="lab-tracks" aria-label={copy.labs[0]}>
         <Link aria-current={!esp ? 'page' : undefined} to={'?' + query('lab', '')}>
           <CodeXml aria-hidden="true" /><span>{t.algorithms}<small>JavaScript</small></span>
         </Link>

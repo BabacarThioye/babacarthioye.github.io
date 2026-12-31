@@ -12,7 +12,7 @@ import { useRunner } from './useRunner'
 type Props = { exercise: Exercise; back: string; next?: string; onSolved: () => void }
 
 export default function Workspace({ exercise, onSolved, back, next }: Props) {
-  const { language } = usePortfolio()
+  const { language, t: translate } = usePortfolio()
   const t = labsCopy[language]
   const draft = `labs-code-${exercise.id}` as const
   const [code, setCode] = useState(() => preference(draft)?.slice(0, maxSourceLength) ?? starter)
@@ -79,7 +79,7 @@ export default function Workspace({ exercise, onSolved, back, next }: Props) {
           <h3 className="mb-f8 flex items-center gap-f8 text-base"><Terminal size={18} aria-hidden="true" />{t.console}</h3>
           {phase !== 'done' && <span className={phase === 'timeout' || phase === 'failed' ? 'text-(--danger)' : 'text-(--muted)'}>{t[phase]}</span>}
           {submit && results.length > 0 && <strong className={'block ' + (solved ? 'text-(--teal)' : 'text-(--ink)')}>
-            {passed} / {exercise.tests.length} {t.passed}
+            {translate('content.testsPassed', { passed, count: exercise.tests.length })}
           </strong>}
           {results.map(({ output, logs, error, timeout, correct }, i) => {
             const [value, expected] = exercise.tests[i]

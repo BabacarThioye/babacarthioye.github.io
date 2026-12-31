@@ -2,7 +2,7 @@ import { profile } from '../data/portfolio'
 import { ChevronDown, ChevronRight, Mail, Menu, Moon, Settings2, Sun } from 'lucide-react'
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
-import { usePortfolio } from '../app/i18n'
+import { changeLanguage, languages, prepareLanguage, usePortfolio } from '../app/i18n'
 import { updatePageMeta } from '../lib/pageMeta'
 import { preference } from '../app/preferences'
 import { PageBoundary } from './PageBoundary'
@@ -19,7 +19,8 @@ function initialTheme(): Theme {
 }
 
 export function PortfolioLayout() {
-  const { t, i18n, language, copy, pageTitle: titleFor } = usePortfolio()
+  const { t, language, copy, pageTitle: titleFor } = usePortfolio()
+  const [switching, setSwitching] = useState<'idle' | 'pending' | 'error'>('idle')
   const [theme, setTheme] = useState(initialTheme)
   const [menu, setMenu] = useState<'navigation' | 'preferences' | null>(null)
   const isMobileMenuOpen = menu === 'navigation'
@@ -32,7 +33,8 @@ export function PortfolioLayout() {
   const path = pathname.toLowerCase().replace(/\/+$/, '') || '/'
   const section = portfolioSections.find(item => item.path === path)
   const isBooking = path === '/booking'
-  const pageId = section?.id ?? (isBooking ? 'booking' : path === '/' ? 'overview' : 'notFound')
+  const progressId = section?.id ?? (isBooking ? 'booking' : undefined)
+  const pageId = progressId ?? (path === '/' ? 'overview' : 'notFound')
   const pageTitle = titleFor(pageId)
   const [heading, pageDescription] = section
     ? copy[section.id]
@@ -40,8 +42,23 @@ export function PortfolioLayout() {
   const nextLanguage = language === 'fr' ? 'en' : 'fr'
   const ThemeIcon = theme === 'light' ? Moon : Sun
 
+  function togglePreferences() {
+    if (!isPreferencesOpen) void prepareLanguage(nextLanguage).catch(() => undefined)
+    setMenu(isPreferencesOpen ? null : 'preferences')
+  }
+
+  async function switchLanguage() {
+    if (switching === 'pending') return
+    setSwitching('pending')
+    try {
+      await changeLanguage(nextLanguage)
+      setSwitching('idle')
+    } catch {
+      setSwitching('error')
+    }
+  }
+
   useEffect(() => {
-    preference('language', language)
     document.documentElement.lang = language
   }, [language])
 
@@ -147,14 +164,18 @@ export function PortfolioLayout() {
             <div className="workspace-actions" ref={preferencesRef}
               onBlur={event => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setMenu(null) }}>
               <button className="toolbar-button preferences-trigger" type="button" aria-label={t('preferences')} aria-expanded={isPreferencesOpen} aria-controls="display-preferences"
-                onClick={() => setMenu(isPreferencesOpen ? null : 'preferences')}>
+                onClick={togglePreferences}>
                 <Settings2 size={20} aria-hidden="true" /><ChevronDown className={isPreferencesOpen ? 'preferences-chevron-open' : ''} size={14} aria-hidden="true" />
               </button>
               {isPreferencesOpen && <div id="display-preferences" className="preferences-menu">
-                <button type="button" onClick={() => i18n.changeLanguage(nextLanguage)}>
-                  <span>{nextLanguage === 'en' ? 'English' : 'Français'}</span>
-                  <b>{nextLanguage.toUpperCase()}</b>
+                <button type="button" aria-busy={switching === 'pending'} aria-disabled={switching === 'pending'}
+                  onClick={switchLanguage}>
+                  <span aria-live="polite" lang={switching === 'pending' ? language : nextLanguage}>
+                    {switching === 'pending' ? t('languagePending') : languages[nextLanguage]}
+                  </span>
+                  <b aria-hidden="true">{nextLanguage.toUpperCase()}</b>
                 </button>
+                {switching === 'error' && <p className="px-f13 text-sm text-(--danger)" role="alert">{t('languageError')}</p>}
                 <button type="button" aria-pressed={theme === 'dark'} onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
                   <span>{t(theme === 'light' ? 'themeLabel' : 'lightThemeLabel')}</span>
                   <ThemeIcon size={16} aria-hidden="true" />
@@ -166,7 +187,7 @@ export function PortfolioLayout() {
 
         <main id="main-content" className="page-content" tabIndex={-1}>
           <PageBoundary key={pathname}>
-            <Suspense fallback={section || isBooking ? <PageSkeleton label={t('progress.' + pageId)} /> : null}>
+            <Suspense fallback={progressId ? <PageSkeleton label={t(`progress.${progressId}`)} /> : null}>
               {section ? (
                 <article className="section-page">
                   <header className="section-page-heading">

@@ -1,8 +1,7 @@
 import { profile } from '../src/data/portfolio.ts'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { headingsEn } from '../src/data/headings.ts'
-import { translations } from '../src/app/translations.ts'
+import { en, headings } from '../src/app/locales/en.ts'
 
 // Publish a real entry point for each route, sharing the same hashed JS and CSS.
 export function writePages(directory: string, base: string) {
@@ -30,12 +29,11 @@ export function writePages(directory: string, base: string) {
     writeFileSync(join(directory, id, 'index.html'), html)
   }
 
-  const en = translations.en
   page('', en.overview, en.siteDescription)
-  for (const [id, [title, description]] of Object.entries(headingsEn)) page(id, title, description)
+  for (const [id, [title, description]] of Object.entries(headings)) page(id, title, description)
   page('booking', en.booking, en.bookingDescription, false)
   page('overview', en.overview, en.siteDescription, false)
-  page('publication', ...headingsEn.publications, false)
+  page('publication', ...headings.publications, false)
   page('404', en.notFound, en.siteDescription, false)
   const entries = urls.map(url => '  <url><loc>' + url + '</loc></url>').join('\n')
   writeFileSync(join(directory, 'sitemap.xml'), `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries}\n</urlset>\n`)

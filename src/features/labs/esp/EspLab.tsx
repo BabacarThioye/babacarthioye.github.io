@@ -42,7 +42,7 @@ export default function EspLab() {
 function Program({ example, autocomplete, toggleAutocomplete }: {
   example: typeof examples[number]; autocomplete: boolean; toggleAutocomplete: () => void
 }) {
-  const { language } = usePortfolio()
+  const { language, t: translate } = usePortfolio()
   const t = espCopy[language]
   const lab = labsCopy[language]
   const key = `labs-esp-${example.id}` as const
@@ -109,14 +109,14 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
     return <div lang="fr" key={d && `${d.code}-${line}-${column}`}
       id={d ? undefined : 'esp-retry'} role={d ? undefined : 'alert'}
       className="rounded-button border-s-3 border-(--danger) bg-(--surface-muted) px-f13 pb-f8 text-sm">
-      <button type="button" className="min-h-11 text-left text-(--danger) hover:underline"
+      <button type="button" lang={language} className="min-h-11 text-left text-(--danger) hover:underline"
         onClick={() => { select(d); locate(range) }}>
-        <strong>Ligne {line}, colonne {column}</strong> · {espCopy.fr.locate}
+        <strong>{t.line} {line}, {t.column} {column}</strong> · {t.locate}
       </button>
       <div><strong>Cause</strong> · {cause}</div>
       <div className="mt-f5"><strong>Correction</strong> · {suggestion}{!d && ' Valide avec Entrée.'}</div>
       {d && <details className="mt-f8 text-(--muted)">
-        <summary className="cursor-pointer">{espCopy.fr.details}</summary>
+        <summary lang={language} className="cursor-pointer">{t.details}</summary>
         <code>{d.code}</code> {cause !== d.message && d.message}
       </details>}
     </div>
@@ -168,13 +168,15 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
           {state.phase === 'idle' ? t.intro : state.phase === 'stopped' ? lab.stopped
             : state.phase !== 'result' && state.phase !== 'validation' && t[state.phase]}
           {report && <strong className={report.success ? 'text-(--teal)' : 'text-(--danger)'}>
-            {report.passed} / {report.total} {lab.passed} · {t.failedCount} {report.failed} · {t.skipped} {report.skipped}
+            {translate('content.testsPassed', { passed: report.passed, count: report.total })}
+            {' · '}{t.failedCount} {report.failed} · {t.skipped} {report.skipped}
           </strong>}
           {report?.stoppedReason && <span lang="fr">{report.stoppedReason}</span>}
           {result && <>
             <span className="text-(--muted)">
               {result.status === 'completed' && <strong className="text-(--teal)">{t.completed} · </strong>}
-              {result.steps} {t.steps} · {result.executionTimeMs.toFixed(1)} ms
+              {translate('content.executionSteps', { count: result.steps })} ·{' '}
+              {result.executionTimeMs.toLocaleString(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} ms
             </span>
             {(transcript || result.status === 'completed') && <pre ref={node => {
               if (node) node.scrollTop = node.scrollHeight

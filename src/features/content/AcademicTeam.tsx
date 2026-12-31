@@ -3,10 +3,10 @@ import { usePortfolio } from '../../app/i18n'
 import { profile } from '../../data/portfolio'
 
 export function AcademicTeam() {
-  const { t, language } = usePortfolio()
+  const { copy, language } = usePortfolio()
   return (
-    <section className="academic-team" aria-label={t('content.supervision')}>
-      <h3>{t('content.supervision')}</h3>
+    <section className="academic-team" aria-label={copy.supervision}>
+      <h3>{copy.supervision}</h3>
       <div className="academic-supervisors">
         {profile.supervisors.map(person => (
           <a key={person.url} href={person.url} target="_blank" rel="noreferrer">
@@ -16,7 +16,7 @@ export function AcademicTeam() {
         ))}
       </div>
       <a className="text-link" href={profile.advisingUrl} target="_blank" rel="noreferrer">
-        {t('content.advisingSource')} <ArrowUpRight size={16} aria-hidden="true" />
+        {copy.advisingSource} <ArrowUpRight size={16} aria-hidden="true" />
       </a>
     </section>
   )

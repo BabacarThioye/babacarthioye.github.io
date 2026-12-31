@@ -5,7 +5,7 @@ import { usePortfolio } from '../app/i18n'
 import { Technologies } from '../features/content/Brand'
 
 export default function ProjectsPage() {
-  const { language, copy } = usePortfolio()
+  const { language, copy, t } = usePortfolio()
   const { params, search, term, update, reset } = useFilters()
   const selected = params.get('category')
   const category = selected && Object.hasOwn(categories, selected) ? selected : 'all'
@@ -13,7 +13,7 @@ export default function ProjectsPage() {
   const visible = projects.filter(({ org, title, project, description, stack }) => {
     if (category !== 'all' && project.category !== category) return false
     if (!term) return true
-    const terms = [organisationName(org, language), ...Object.values(title), ...Object.values(project.title), ...Object.values(description), ...stack]
+    const terms = [organisationName(org, 'en'), organisationName(org, 'fr'), ...Object.values(title), ...Object.values(project.title), ...Object.values(description), ...stack]
     const searchable = normalizeSearch(terms.join(' '))
     // Short role names such as CTO should not match the middle of “doctorant”.
     if (/^[a-z0-9]{2,3}$/.test(term)) {
@@ -39,7 +39,7 @@ export default function ProjectsPage() {
       </div>
       <div className="flex flex-wrap items-center justify-between gap-x-f13 mt-f8 min-h-11">
         <p className="filter-status" role="status">
-          {visible.length ? visible.length + ' / ' + projects.length + ' ' + copy.projects[0].toLowerCase() : copy.noResults}
+          {visible.length ? t('content.projectResults', { count: visible.length, total: projects.length }) : copy.noResults}
         </p>
         {(search || selected) && (
           <button type="button" className="text-link" onClick={reset}>

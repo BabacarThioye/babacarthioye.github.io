@@ -5,6 +5,7 @@ import { useClipboard } from '../app/useClipboard'
 import { usePortfolio } from '../app/i18n'
 import { profile } from '../data/portfolio'
 import { Brand } from '../features/content/Brand'
+import { contactCopy } from '../features/content/contactCopy'
 import { ContactForm } from '../features/content/ContactForm'
 import { appsScriptEndpoint } from '../lib/appsScript'
 import { publicAsset } from '../lib/assets'
@@ -12,21 +13,22 @@ import '../styles/forms.css'
 import '../styles/contact.css'
 
 function EmailRow({ href }: { href: string }) {
-  const { t, copy } = usePortfolio()
+  const { language } = usePortfolio()
+  const contact = contactCopy[language]
   const { feedback, copyText, reset } = useClipboard(profile.email)
 
   return (
     <div className="flex flex-wrap items-center gap-x-f5">
       <a className="contact-channel min-w-0 flex-1 text-(--accent-strong)" href={href}>
         <Mail size={20} aria-hidden="true" />
-        <span><small>{copy.email}</small>{profile.email}</span>
+        <span><small>{contact.email}</small>{profile.email}</span>
       </a>
       <button type="button" className="grid size-11 shrink-0 place-items-center rounded-button text-(--accent-strong) hover:bg-(--accent-soft)"
-        title={t('contact.copyEmail')} aria-label={t('contact.copyEmail')} onClick={copyText} onBlur={reset}>
+        title={contact.copyEmail} aria-label={contact.copyEmail} onClick={copyText} onBlur={reset}>
         {feedback === 'copied' ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
       </button>
       <span role="status" className={feedback === 'copyError' ? 'w-full text-sm text-(--danger)' : 'sr-only'}>
-        {feedback && t('contact.' + feedback)}
+        {feedback && contact[feedback]}
       </span>
     </div>
   )
@@ -86,7 +88,7 @@ function ContactDetails({ initialTopic }: { initialTopic: string }) {
 
       {appsScriptEndpoint && (
         <section className="contact-form-panel">
-          <h2 className="mb-f21">{copy.formTitle}</h2>
+          <h2 className="mb-f21">{contactCopy[language].formTitle}</h2>
           <ContactForm topic={topic} subject={subject} onTopicChange={setTopic}
             onReset={() => setTopic(initialTopic)} />
         </section>
