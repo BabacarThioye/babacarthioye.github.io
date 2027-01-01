@@ -4,6 +4,7 @@ import { Suspense, useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router-dom'
 import { changeLanguage, languages, prepareLanguage, usePortfolio } from '../app/i18n'
 import { updatePageMeta } from '../lib/pageMeta'
+import { preload } from '../lib/preload'
 import { preference } from '../app/preferences'
 import { PageBoundary } from './PageBoundary'
 import { PageSkeleton } from './PageSkeleton'
@@ -43,7 +44,7 @@ export function PortfolioLayout() {
   const ThemeIcon = theme === 'light' ? Moon : Sun
 
   function togglePreferences() {
-    if (!isPreferencesOpen) void prepareLanguage(nextLanguage).catch(() => undefined)
+    if (!isPreferencesOpen) preload(() => prepareLanguage(nextLanguage))
     setMenu(isPreferencesOpen ? null : 'preferences')
   }
 

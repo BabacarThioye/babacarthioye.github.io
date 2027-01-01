@@ -3,7 +3,6 @@ import type { LocalizedText } from '../app/types.ts'
 export const profile = {
   name: 'Babacar THIOYE',
   initials: 'BT',
-  portrait: 'assets/img/babacar-thioye.png',
   email: 'babacar.thioye@uni.lu',
   phones: [
     { label: { en: 'Luxembourg', fr: 'Luxembourg' }, number: '+352 621 397 383' },

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { ArrowRight, Braces, CheckCircle2, CodeXml, Search, ShieldCheck } from 'lucide-react'
 import { usePortfolio } from '../app/i18n'
 import { preference } from '../app/preferences'
+import { preload } from '../lib/preload'
 import { exercises, levels, topics } from '../features/labs/catalog'
 import { labsCopy } from '../features/labs/copy'
 import { normalizeSearch, useFilters } from '../app/useFilters'
@@ -12,6 +13,8 @@ const loadWorkspace = () => import('../features/labs/Workspace')
 const loadEspLab = () => import('../features/labs/esp/EspLab')
 const Workspace = lazy(loadWorkspace)
 const EspLab = lazy(loadEspLab)
+const prepareWorkspace = () => preload(loadWorkspace)
+const prepareEspLab = () => preload(loadEspLab)
 
 export default function LabsPage() {
   const { language, copy } = usePortfolio()
@@ -51,7 +54,7 @@ export default function LabsPage() {
         <Link aria-current={!esp ? 'page' : undefined} to={'?' + query('lab', '')}>
           <CodeXml aria-hidden="true" /><span>{t.algorithms}<small>JavaScript</small></span>
         </Link>
-        <Link onMouseEnter={loadEspLab} onFocus={loadEspLab} aria-current={esp ? 'page' : undefined} to={'?' + query('lab', 'esp')}>
+        <Link onMouseEnter={prepareEspLab} onFocus={prepareEspLab} aria-current={esp ? 'page' : undefined} to={'?' + query('lab', 'esp')}>
           <Braces aria-hidden="true" /><span>{t.esp}<small>{t.programming}</small></span>
         </Link>
         <div><ShieldCheck aria-hidden="true" /><span>{t.security}<small>{t.soon}</small></span></div>
@@ -85,7 +88,7 @@ export default function LabsPage() {
       {!visible.length && <p role="status">{t.empty}</p>}
       <ol className="lab-panel divide-y divide-(--line)">
         {visible.map(item => <li key={item.id}>
-          <Link className="lab-row" onMouseEnter={loadWorkspace} onFocus={loadWorkspace} to={'?' + query('exercise', item.id)}>
+          <Link className="lab-row" onMouseEnter={prepareWorkspace} onFocus={prepareWorkspace} to={'?' + query('exercise', item.id)}>
             <span className="font-semibold">{item.title[language]}</span>
             <span className="text-sm text-(--muted)">{t.topics[item.topic]}</span>
             <span className="lab-level" data-level={item.difficulty}>{t.levels[item.difficulty]}</span>

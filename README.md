@@ -66,9 +66,12 @@ et l’adresse personnelle restent hors du site.
 - [Devicon 2.18.0](https://github.com/devicons/devicon/tree/v2.18.0) — sélection de SVG, [licence MIT](public/assets/devicon/LICENSE).
 - [UCAD](https://esp.sn/wp-content/uploads/2015/03/logo_ucad_bleu.png) — emblème utilisé par l’ESP.
 - [UN-CHK](https://www.unchk.sn/wp-content/uploads/2020/02/Logo_UN-Horizontal-300x71.png) et [Université Alioune Diop](https://www.uadb.edu.sn/images/logo-UADB.png) — logos institutionnels.
-- SnT — variantes fournies dans `public/assets/img/`.
+- SnT — variantes fournies dans [docs/originals](docs/originals).
+- Polices variables latines WOFF2 issues de Fontsource, [Inter 6.0.2](public/assets/fonts/inter-LICENSE.txt) et [Manrope 6.0.0](public/assets/fonts/manrope-LICENSE.txt), sous licence SIL OFL.
 
-Les logos sont servis localement. Les composants de `src/features/content/Brand.tsx` utilisent `publicAsset` pour respecter le chemin de base de GitHub Pages.
+Vite publie les images et polices de [src/assets](src/assets) avec des noms versionnés. Les fichiers sources convertis en WebP sont conservés dans [docs/originals](docs/originals).
+
+En production, le service worker met en cache les ressources versionnées à mesure de leur utilisation. Il conserve les fichiers inchangés entre les déploiements et exclut le HTML et les appels Apps Script. Pour vérifier ce comportement en local, utiliser `npm run build` puis `npm run preview` et consulter le stockage du navigateur après plusieurs visites.
 
 ## Formulaire de contact
 

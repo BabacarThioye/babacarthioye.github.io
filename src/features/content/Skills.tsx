@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react'
 import { usePortfolio } from '../../app/i18n'
 import { Technologies } from './Brand'
 
@@ -13,14 +14,28 @@ const groupIds = Object.keys(groups) as (keyof typeof groups)[]
 
 export function Skills() {
   const { copy } = usePortfolio()
+  const section = useRef<HTMLElement>(null)
+  const [nearby, setNearby] = useState(false)
+
+  // Native lazy loading can request the whole icon grid more than a screen away.
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return
+      setNearby(true)
+      observer.disconnect()
+    }, { rootMargin: '300px' })
+    if (section.current) observer.observe(section.current)
+    return () => observer.disconnect()
+  }, [])
+
   return (
-    <section aria-labelledby="skills-title">
+    <section ref={section} aria-labelledby="skills-title">
       <h2 id="skills-title">{copy.skillsTitle}</h2>
       <div className="paired-grid">
         {groupIds.map(id => (
           <article key={id}>
             <h3 className="mb-f13 font-semibold">{copy.skillGroups[id]}</h3>
-            <Technologies items={groups[id]} />
+            <Technologies items={groups[id]} deferIcons={!nearby} />
           </article>
         ))}
       </div>

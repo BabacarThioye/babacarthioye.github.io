@@ -4,7 +4,7 @@ import { AcademicTeam } from '../features/content/AcademicTeam'
 import { Highlights } from '../features/content/Highlights'
 import { ArrowRight, ArrowUpRight, BookOpen, ExternalLink, GraduationCap, Landmark } from 'lucide-react'
 import { PortfolioMetrics } from '../features/content/PortfolioMetrics'
-import { publicAsset } from '../lib/assets'
+import portrait from '../assets/babacar-thioye.webp'
 import { Brand } from '../features/content/Brand'
 import { Skills } from '../features/content/Skills'
 import { featuredResearch } from '../data/career'
@@ -46,7 +46,7 @@ export function OverviewPage() {
       <section className="institutional-overview" aria-labelledby="profile-name">
         <div className="institutional-person">
           <img className="profile-portrait" fetchPriority="high"
-            src={publicAsset(profile.portrait)} alt={copy.photoAlt} />
+            src={portrait} width="460" height="659" alt={copy.photoAlt} />
           <div className="institutional-copy">
             <p className="institutional-role">{copy.role}</p>
             <h1 id="profile-name">{profile.name}</h1>
@@ -56,10 +56,7 @@ export function OverviewPage() {
             </div>
           </div>
         </div>
-        <a className="unilux-lockup" href={profile.centreUrl} target="_blank" rel="noreferrer">
-          <img className="snt-logo snt-logo-light" src={publicAsset('assets/img/SnT_Official_Blue_RGB.png')} alt={profile.centre} />
-          <img className="snt-logo snt-logo-dark" src={publicAsset('assets/img/SnT_Official_White_RGB.png')} alt={profile.centre} />
-        </a>
+        <a className="unilux-lockup" href={profile.centreUrl} target="_blank" rel="noreferrer" aria-label={profile.centre} />
       </section>
 
       <div className="overview-content">

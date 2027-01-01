@@ -8,7 +8,7 @@ import { Brand } from '../features/content/Brand'
 import { contactCopy } from '../features/content/contactCopy'
 import { ContactForm } from '../features/content/ContactForm'
 import { appsScriptEndpoint } from '../lib/appsScript'
-import { publicAsset } from '../lib/assets'
+import portrait from '../assets/babacar-thioye.webp'
 import '../styles/forms.css'
 import '../styles/contact.css'
 
@@ -52,7 +52,7 @@ function ContactDetails({ initialTopic }: { initialTopic: string }) {
     <div className="contact-layout">
       <section className="contact-direct" aria-labelledby="contact-name-heading">
         <header className="contact-profile">
-          <img className="profile-portrait" src={publicAsset(profile.portrait)} alt={copy.photoAlt} />
+          <img className="profile-portrait" src={portrait} width="460" height="659" alt={copy.photoAlt} />
           <div>
             <h2 id="contact-name-heading">{profile.name}</h2>
             <p className="mt-f3 text-sm leading-snug">{copy.role}</p>

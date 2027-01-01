@@ -19,19 +19,31 @@ export default defineConfig(({ mode }) => {
   if (!/^\/(?:[\w.-]+\/)*$/.test(base)) throw new Error('Invalid Pages base path')
   const policy = [
     "default-src 'none'", "base-uri 'none'", "form-action 'none'",
-    "script-src 'self'", "worker-src 'self'", "style-src 'self' https://fonts.googleapis.com",
-    "font-src 'self' https://fonts.gstatic.com", "img-src 'self' data:",
+    "script-src 'self'", "worker-src 'self'", "style-src 'self'",
+    "font-src 'self'", "img-src 'self' data:",
     endpoint ? `connect-src ${endpoint} https://script.googleusercontent.com` : "connect-src 'none'",
   ].join('; ')
 
   return {
     worker: { format: 'es' },
+    build: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'framework', test: /[\\/]node_modules[\\/](react|react-dom|scheduler|react-router|react-router-dom)[\\/]/ },
+              { name: 'translations', test: /[\\/]node_modules[\\/](i18next|react-i18next)[\\/]/ },
+            ],
+          },
+        },
+      },
+    },
     plugins: [
       react(),
       tailwindcss(),
       {
         name: 'portfolio-pages',
-        writeBundle({ dir }) { if (dir) writePages(dir, base) },
+        writeBundle({ dir }, bundle) { if (dir) writePages(dir, base, Object.keys(bundle)) },
         apply: 'build',
         transformIndexHtml: () => [{
           tag: 'meta', injectTo: 'head-prepend',

@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { education, experiences, organisationName, period, projects, teaching } from './career'
 import { midandro } from './portfolio'
-import { OrganisationMark, Technologies } from '../features/content/Brand'
+import { Brand, OrganisationMark, Technologies } from '../features/content/Brand'
 
 describe('Portfolio content', () => {
   const entries = [...education, ...experiences]
@@ -51,13 +51,16 @@ describe('Portfolio content', () => {
   it('ships local assets for the timeline logos', () => {
     const html = renderToStaticMarkup(<>
       {entries.map(entry => <OrganisationMark key={entry.org + entry.title.en} org={entry.org} />)}
+      <Brand name="Linux" />
       <Technologies items={[...new Set(entries.flatMap(entry => entry.stack))]} />
     </>)
-    const paths = Array.from(html.matchAll(/src="([^"]+)"/g), match => match[1])
-    expect(paths.length).toBeGreaterThan(0)
+    const paths = Array.from(html.matchAll(/src="([^"]+)"/g), match => match[1].split('?')[0])
+    expect(paths).toContain(import.meta.env.BASE_URL + 'src/assets/icons/linux.webp')
+    expect(paths.length).toBe(html.match(/<img /g)?.length)
     for (const path of paths) {
-      expect(path.startsWith(import.meta.env.BASE_URL)).toBe(true)
-      expect(existsSync('public/' + path.slice(import.meta.env.BASE_URL.length)), path).toBe(true)
+      expect(path.startsWith(import.meta.env.BASE_URL), path).toBe(true)
+      const file = path.slice(import.meta.env.BASE_URL.length)
+      expect(existsSync(file), path).toBe(true)
     }
   })
 })
