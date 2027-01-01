@@ -46,6 +46,7 @@ flowchart TD
 | `/teaching` | [TeachingPage](../src/pages/TeachingPage.tsx) | `Timeline` pour les enseignements et `summerSchools` pour les écoles d’été. |
 | `/labs` | [LabsPage](../src/pages/LabsPage.tsx) | [Learning Labs](#learning-labs) · catalogue filtré par `topic`, `level` et `q`. Un exercice peut être ouvert directement avec `?exercise=sum`. |
 | `/students` | [StudentsPage](../src/pages/StudentsPage.tsx) | `supervisedStudents`. Lien vers le contact avec `topic=supervision` dans l’état vide. |
+| `/gallery` | [GalleryPage](../src/pages/GalleryPage.tsx) | [Albums](../src/data/gallery.ts) affichés dans l’ordre éditorial. Filtre partageable `?category=panel`, couvertures différées et visionneuse tactile et clavier. Sans album, lien vers le contact. Voir [ajouter des photos](../README.md#galerie-photo). |
 | `/services` | [ServicesPage](../src/pages/ServicesPage.tsx) | `services`, icônes et liens de contact selon `service.topic`. |
 | `/awards` | [AwardsPage](../src/pages/AwardsPage.tsx) | Financement doctoral SnT4Dev, cotutelle, liens vers le programme et le rapport LuxDev. |
 | `/experiences` | [ExperiencesPage](../src/pages/ExperiencesPage.tsx) | `Timeline` avec `experiences`, avec liens vers les projets correspondants. |

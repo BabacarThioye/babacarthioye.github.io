@@ -2,7 +2,7 @@ import { lazy, type ComponentType } from 'react'
 import type { LucideIcon } from 'lucide-react'
 import type { headings } from '../app/locales/en'
 import { preload } from '../lib/preload'
-import { Award, BookOpen, BriefcaseBusiness, Contact, FlaskConical, FolderKanban, GraduationCap, Microscope, PanelsTopLeft, UsersRound, Wrench } from 'lucide-react'
+import { Award, BookOpen, BriefcaseBusiness, Contact, FlaskConical, FolderKanban, GraduationCap, Images, Microscope, PanelsTopLeft, UsersRound, Wrench } from 'lucide-react'
 
 type Group = 'brand' | 'career' | 'connect'
 
@@ -22,6 +22,7 @@ export const portfolioSections = [
   section('teaching', PanelsTopLeft, () => import('../pages/TeachingPage'), 'career'),
   section('labs', FlaskConical, () => import('../pages/LabsPage'), 'career'),
   section('students', UsersRound, () => import('../pages/StudentsPage'), 'career'),
+  section('gallery', Images, () => import('../pages/GalleryPage'), 'connect'),
   section('services', Wrench, () => import('../pages/ServicesPage'), 'connect'),
   section('contacts', Contact, () => import('../pages/ContactsPage'), 'connect'),
 ]

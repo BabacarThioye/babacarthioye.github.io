@@ -56,6 +56,32 @@ Pour une modification ciblée, consulter les [pages et routes](docs/cartographie
 les [données partagées](docs/cartographie.md#données), l’[interface bilingue](docs/cartographie.md#interface),
 les [formulaires](docs/cartographie.md#formulaires) ou les [tests et déploiements](docs/cartographie.md#livraison).
 
+## Galerie photo
+
+La page `/gallery/` affiche les albums dans l’ordre de [gallery.ts](src/data/gallery.ts).
+Placer les images destinées à la publication dans `src/assets/gallery/` et les importer
+dans ce fichier. Préférer des photos WebP sans coordonnées GPS. Exemple à adapter
+dans le tableau `albums`, avec un identifiant unique par événement.
+
+```ts
+import photo from '../assets/gallery/atelier.webp'
+
+export const albums: Album[] = [{
+  id: 'atelier',
+  category: 'workshop',
+  title: { en: 'Workshop title', fr: 'Titre de l’atelier' },
+  photos: [{
+    src: photo,
+    description: { en: 'Photo description', fr: 'Description de la photo' },
+  }],
+}]
+```
+
+Les catégories disponibles sont `conference`, `panel`, `workshop` et `other`.
+Chaque album accepte une date `date` au format `AAAA-MM-JJ`, un lieu `location`
+et une miniature `cover` importée séparément. Sans miniature, la première photo
+sert de couverture. Le champ `credit` permet d’indiquer le photographe par image.
+
 ## Identité visuelle
 
 Les marques servent à identifier les outils et établissements. Le portrait

@@ -2,6 +2,7 @@ import { profile } from '../../data/portfolio.ts'
 import type { en, headings as englishHeadings } from './en.ts'
 
 export const headings = {
+  gallery: ['Galerie', 'En images, les conférences, tables rondes, ateliers et autres événements auxquels je participe.'],
   labs: ['Learning Labs', 'Résolvez des exercices de programmation et testez votre code directement dans le navigateur.'],
   research: ['Mes recherches', 'J’étudie la sécurité des applications Android et les risques pour les utilisateurs de services de paiement mobile.'],
   projects: ['Projets', 'Une sélection de travaux en ingénierie logicielle, cybersécurité et recherche.'],
@@ -29,6 +30,7 @@ export const fr = {
   notFound: 'Page introuvable', backToOverview: 'Retour à la vue d’ensemble',
   siteDescription: profile.name + ', doctorant au SnT. Sécurité du mobile money, détection de malwares Android et enseignement.',
   progress: {
+    gallery: 'Préparation des albums photo',
     research: 'Préparation des axes de recherche',
     projects: 'Préparation des projets',
     publications: 'Préparation des publications',
@@ -44,6 +46,13 @@ export const fr = {
   },
   content: {
     ...headings,
+    galleryEmpty: 'Aucun album publié pour le moment',
+    galleryInvite: 'Nous nous sommes croisés lors d’un événement ? Si vous avez des photos à partager, écrivez-moi.',
+    galleryCategories: { conference: 'Conférences', panel: 'Tables rondes', workshop: 'Ateliers', other: 'Autres événements' },
+    photoCount_one: '{{count, number}} photo',
+    photoCount_other: '{{count, number}} photos',
+    previousPhoto: 'Photo précédente', nextPhoto: 'Photo suivante', closeAlbum: 'Fermer l’album',
+    photoUnavailable: 'Impossible d’afficher cette photo.',
     reset: 'Réinitialiser les filtres',
     contactAction: 'Me contacter',
     bookingAction: 'Prendre rendez-vous',

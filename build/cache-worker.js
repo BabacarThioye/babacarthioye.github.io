@@ -7,6 +7,9 @@ const types = {
   css: /^text\/css\b/i,
   woff2: /^font\/woff2\b/i,
   webp: /^image\/webp\b/i,
+  jpg: /^image\/jpeg\b/i,
+  jpeg: /^image\/jpeg\b/i,
+  avif: /^image\/avif\b/i,
   png: /^image\/png\b/i,
   svg: /^image\/svg\+xml\b/i,
 }

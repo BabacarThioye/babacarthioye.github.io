@@ -42,6 +42,7 @@
 
 @layer base {
   :root { color-scheme: light; scroll-behavior: smooth; scroll-padding-block-start: 6rem; }
+  :root:has(dialog:modal) { overflow: hidden; }
   :focus-visible { outline: 2px solid var(--accent, var(--color-accent)); outline-offset: var(--spacing-f3); }
   button:enabled { cursor: pointer; }
   button:disabled { cursor: not-allowed; }

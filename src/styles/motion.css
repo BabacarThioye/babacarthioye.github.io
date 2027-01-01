@@ -41,7 +41,8 @@
   .cursor-spotlight {
     width: 520px; height: 520px; background: radial-gradient(closest-side, var(--decoration-blue), transparent);
   }
-  .has-custom-cursor .portfolio-shell :is(a, button:enabled) { cursor: none; }
+  .has-custom-cursor .portfolio-shell:not(:has(dialog:modal)) :is(a, button:enabled) { cursor: none; }
+  .portfolio-shell:has(dialog:modal) .cursor-layer { display: none; }
   .custom-cursor {
     width: 16px; height: 16px; border: 2px solid var(--accent); border-radius: 50%;
     opacity: 0; background: var(--accent-soft);

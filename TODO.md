@@ -1,2 +1,0 @@
-- ajout une partie galerie
-- 

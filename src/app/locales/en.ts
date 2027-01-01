@@ -1,6 +1,7 @@
 import { profile } from '../../data/portfolio.ts'
 
 export const headings = {
+  gallery: ['Gallery', 'Photos from conferences, panel discussions, workshops and other events.'],
   labs: ['Learning Labs', 'Solve programming challenges and test your code directly in the browser.'],
   research: ['My research', 'I study Android application security and the risks people face when using mobile payment services.'],
   projects: ['Projects', 'Selected work across software engineering, cybersecurity, and research.'],
@@ -28,6 +29,7 @@ export const en = {
   notFound: 'Page not found', backToOverview: 'Back to overview',
   siteDescription: profile.name + ', PhD researcher at SnT. Mobile money security, Android malware detection and teaching.',
   progress: {
+    gallery: 'Preparing photo albums',
     research: 'Preparing research areas',
     projects: 'Preparing projects',
     publications: 'Preparing publications',
@@ -43,6 +45,13 @@ export const en = {
   },
   content: {
     ...headings,
+    galleryEmpty: 'No albums published yet',
+    galleryInvite: 'Did we meet at an event? If you have photos you’d like to share, I’d love to hear from you.',
+    galleryCategories: { conference: 'Conferences', panel: 'Panels', workshop: 'Workshops', other: 'Other events' },
+    photoCount_one: '{{count, number}} photo',
+    photoCount_other: '{{count, number}} photos',
+    previousPhoto: 'Previous photo', nextPhoto: 'Next photo', closeAlbum: 'Close album',
+    photoUnavailable: 'This photo could not be displayed.',
     reset: 'Reset filters',
     contactAction: 'Get in touch',
     bookingAction: 'Book a meeting',
