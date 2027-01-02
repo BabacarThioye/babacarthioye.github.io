@@ -9,7 +9,7 @@ import { maxSourceLength } from '../limits'
 
 type EspEditorProps = {
   code: string; label: string; disabled: boolean; onChange: (value: string) => void
-  field: RefObject<EditorView | null>; marker?: readonly [number, number]; autocomplete: boolean
+  field: RefObject<EditorView | null>; marker?: readonly [number, number]; autocomplete: boolean; executionLine?: number
 }
 
 const settings = new Compartment()
@@ -37,6 +37,7 @@ const theme = EditorView.theme({
   '.cm-line': { paddingInline: 'var(--spacing-f8)' },
   '.cm-gutters': { backgroundColor: 'var(--surface-muted)', color: 'var(--muted)', borderColor: 'var(--line)' },
   '.cm-activeLine': { backgroundColor: 'var(--decoration-blue)' },
+  '.cm-line.cm-execution': { backgroundColor: 'var(--accent-soft)', boxShadow: 'inset 4px 0 var(--accent)' },
   '.cm-error': { backgroundColor: 'color-mix(in srgb, var(--danger) 13%, transparent)', textDecoration: 'underline wavy var(--danger)' },
   '.tok-keyword': { color: 'var(--violet)', fontWeight: '600' },
   '.tok-typeName, .tok-definition': { color: 'var(--accent-strong)' },
@@ -53,11 +54,12 @@ const theme = EditorView.theme({
 
 function attributes(label: string, disabled: boolean) {
   return [EditorState.readOnly.of(disabled), EditorView.editable.of(!disabled),
+    disabled ? EditorView.lineWrapping : highlightActiveLine(),
     EditorView.contentAttributes.of({ 'aria-label': label, 'aria-readonly': String(disabled), tabindex: '0',
       spellcheck: 'false', autocapitalize: 'off', autocorrect: 'off' })]
 }
 
-export default function EspEditor({ field: viewRef, code, label, disabled, autocomplete, marker, onChange }: EspEditorProps) {
+export default function EspEditor({ field: viewRef, code, label, disabled, autocomplete, marker, executionLine, onChange }: EspEditorProps) {
   const host = useRef<HTMLDivElement>(null)
   const [initial] = useState({ code, label, disabled })
   const change = useEffectEvent(onChange)
@@ -68,7 +70,7 @@ export default function EspEditor({ field: viewRef, code, label, disabled, autoc
     const view = new EditorView({
       root, parent: root, doc: initial.code,
       extensions: [
-        espLanguage, theme, lineNumbers(), highlightActiveLine(), history(),
+        espLanguage, theme, lineNumbers(), history(),
         settings.of(attributes(initial.label, initial.disabled)), diagnostic,
         completion.of([]), keymap.of([...defaultKeymap, ...historyKeymap]),
         EditorState.changeFilter.of(tr => !tr.docChanged || (!tr.startState.readOnly && tr.newDoc.length <= maxSourceLength)),
@@ -105,13 +107,16 @@ export default function EspEditor({ field: viewRef, code, label, disabled, autoc
   useLayoutEffect(() => {
     const view = viewRef.current!
     const marks = []
+    const active = executionLine && view.state.doc.line(executionLine)
+    if (active) marks.push(Decoration.line({ class: 'cm-execution' }).range(active.from))
     if (from != null && to != null) {
       const line = view.state.doc.lineAt(from)
       const mark = { class: 'cm-error' }
       marks.push(from === to || from === line.to ? Decoration.line(mark).range(line.from) : Decoration.mark(mark).range(from, to))
     }
-    view.dispatch({ effects: setMarker.of(Decoration.set(marks)) })
-  }, [viewRef, from, to])
+    const highlight = setMarker.of(Decoration.set(marks, true))
+    view.dispatch({ effects: active ? [highlight, EditorView.scrollIntoView(active.from, { y: 'nearest' })] : highlight })
+  }, [viewRef, from, to, executionLine])
 
   return <div ref={host} className="border-y border-(--line)" />
 }

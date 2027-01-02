@@ -31,6 +31,28 @@ afterEach(() => {
 })
 
 describe('ESP worker client', () => {
+  it('keeps the session alive while paused and accepts one command per step', () => {
+    const { client, workers, update } = setup()
+    client.startSteps('source')
+    const worker = workers[0]
+    const { id } = worker.postMessage.mock.calls[0][0]
+    expect(worker.postMessage).toHaveBeenCalledWith(expect.objectContaining({ type: 'start', stepping: true }))
+    const result = { status: 'paused', next: { line: 4 }, outputText: 'A\n', executionTimeMs: 200 }
+    worker.onmessage({ data: { id, type: 'result', result } })
+    vi.advanceTimersByTime(60000)
+    expect(worker.terminate).not.toHaveBeenCalled()
+    client.advance()
+    client.advance()
+    expect(worker.postMessage).toHaveBeenCalledTimes(2)
+    expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'resume', id, inputs: [], stepping: true })
+    worker.onmessage({ data: { id, type: 'result', result } })
+    client.advance(false)
+    expect(worker.postMessage).toHaveBeenLastCalledWith({ type: 'resume', id, inputs: [], stepping: false })
+    worker.result('completed', 'A\nB\n')
+    expect(update.mock.lastCall?.[0].transcript).toBe('A\nB\n')
+    expect(worker.terminate).toHaveBeenCalledOnce()
+  })
+
   it('interleaves cumulative output and input once, preserving spaces and resetting between runs', () => {
     const { client, workers, update } = setup()
     client.start('source')

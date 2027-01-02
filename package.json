@@ -20,7 +20,7 @@
     "@lezer/highlight": "^1.2.5",
     "@lezer/javascript": "^1.5.8",
     "@tailwindcss/vite": "^4.3.3",
-    "algo-interpreter": "file:vendor/algo-interpreter-1.0.0.tgz",
+    "algo-interpreter": "file:vendor/algo-interpreter-1.1.0.tgz",
     "i18next": "^26.5.11",
     "lucide-react": "^1.63.0",
     "quickjs-emscripten-core": "^0.32.0",

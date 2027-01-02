@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { CheckCheck, Play, RotateCcw, Square, Terminal } from 'lucide-react'
+import { CheckCheck, Play, RotateCcw, Square, StepForward, Terminal } from 'lucide-react'
 import type { EditorView } from '@codemirror/view'
 import type { Diagnostic } from 'algo-interpreter'
 import { usePortfolio } from '../../../app/i18n'
@@ -65,7 +65,12 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
   const transcript = state.phase === 'result' ? state.transcript : ''
   const report = state.phase === 'validation' ? state.result : undefined
   const request = result?.inputRequest
-  const busy = state.phase === 'running' || state.phase === 'testing' || !!request
+  const next = result?.next
+  const busy = state.phase === 'running' || state.phase === 'testing' || !!request || !!next
+  const advance = useRef<HTMLButtonElement>(null)
+  useEffect(() => {
+    if (next) advance.current?.focus()
+  }, [next])
   const [selected, select] = useState<Diagnostic>()
   const [invalid, setInvalid] = useState(false)
   const promptForm = useRef<HTMLFormElement>(null)
@@ -123,7 +128,7 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
   }
   const diagnostic = (d: Diagnostic) => guidance(d, explain(d, code), d)
 
-  return <div className="esp-layout">
+  return <div className="esp-layout" data-running={busy || undefined}>
     <section className="lab-panel" aria-label={t.editor}>
       <div className="flex items-center gap-f8 px-f13 py-f5">
         <div className="flex-1">
@@ -150,11 +155,35 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
         </button>
       </div>
       <EspEditor code={code} label={t.editor} onChange={edit} disabled={busy} field={field} autocomplete={autocomplete}
-        marker={marker && markerRange(code, marker)} />
-      <div className="flex flex-wrap items-center justify-end gap-f8 p-f13">
-        {busy ? <button className="lab-action" onClick={() => { setInvalid(false); client.stop() }}><Square size={15} aria-hidden="true" />{lab.stop}</button> : <>
+        executionLine={next?.line ?? request?.line} marker={marker && markerRange(code, marker)} />
+      {next && <div className="grid gap-f8 bg-(--accent-soft) px-f13 py-f8 text-sm">
+        <strong role="status" className="text-(--accent-strong)">{t.nextLine} {next.line} · {next.scope}</strong>
+        {Object.keys(result.variables).length > 0 &&
+          <dl aria-label={t.variables} className="flex max-h-32 flex-wrap gap-f8 overflow-auto">
+            {Object.entries(result.variables).map(([name, value]) => (
+              <div key={name} className="flex flex-wrap gap-f5 rounded-lg bg-(--surface) px-f8 py-f5 font-mono">
+                <dt className="font-semibold">{name}</dt>
+                <dd><span aria-hidden="true">= </span>{value === null ? <span className="text-(--muted)">{t.unset}</span>
+                  : JSON.stringify(typeof value === 'object' ? value.cells : value)}</dd>
+              </div>
+            ))}
+          </dl>}
+      </div>}
+      <div className="esp-controls flex flex-wrap items-center justify-end gap-f8 p-f13">
+        {busy ? <>
+          <button className="lab-action" onClick={() => { setInvalid(false); client.stop() }}><Square size={15} aria-hidden="true" />{lab.stop}</button>
+          {next && <>
+            <button className="lab-action" onClick={() => client.advance(false)}><Play size={16} aria-hidden="true" />{t.continue}</button>
+            <button ref={advance} className="lab-action lab-submit" onClick={() => client.advance()}>
+              <StepForward size={16} aria-hidden="true" />{t.next}
+            </button>
+          </>}
+        </> : <>
           <button className="lab-action" onClick={() => { select(undefined); client.start(code, cases.map(toTestCase)) }}>
             <CheckCheck size={17} aria-hidden="true" />{t.test}
+          </button>
+          <button className="lab-action" onClick={() => { select(undefined); client.startSteps(code) }}>
+            <StepForward size={16} aria-hidden="true" />{t.step}
           </button>
           <button className="lab-action lab-submit" onClick={() => { select(undefined); client.start(code) }}>
             <Play size={16} aria-hidden="true" />{lab.run}
@@ -205,7 +234,7 @@ function Program({ example, autocomplete, toggleAutocomplete }: {
             <button type="submit" className="lab-action lab-submit">{t.enter}</button>
           </div>
         </form>}
-        {result?.variablesTruncated ? <p>{t.omitted}</p> : result && Object.keys(result.variables).length > 0 &&
+        {result?.variablesTruncated ? <p>{t.omitted}</p> : result && !next && Object.keys(result.variables).length > 0 &&
           <details className="mt-f13">
             <summary className="cursor-pointer font-semibold">{t.variables}</summary>
             <pre>{JSON.stringify(result.variables, null, 2)}</pre>

@@ -1,10 +1,11 @@
 const en = {
+  step: 'Step by step', next: 'Next', continue: 'Continue', nextLine: 'Next line', unset: 'Not assigned',
   autocomplete: 'Autocomplete',
   difference: 'First difference in output',
   shortcuts: 'Ctrl + Space for suggestions · Tab to move through a block',
   editor: 'Algorithm editor', test: 'Test', enter: 'Enter',
   examples: ['Sum', 'Discount', 'Factorial', 'New program'], choose: 'Program', reset: 'Restore example',
-  intro: 'Run the program and enter each value when prompted. Edit the code or choose another example.',
+  intro: 'Run the program or choose Step by step to inspect the variables before each highlighted instruction.',
   confirm: 'Replace your code and tests with the original example?', completed: 'Completed', running: 'Running…', testing: 'Checking tests…',
   failed: 'The interpreter could not start. Reload this page and try again.', timeout: 'Stopped after the time limit.',
   line: 'Line', column: 'column', variables: 'Variables', omitted: 'Variable snapshot omitted due to size.',
@@ -15,12 +16,13 @@ const en = {
   types: { entier: 'integer', reel: 'real', chaine: 'string', booleen: 'boolean', caractere: 'character' },
 }
 const fr: typeof en = {
+  step: 'Pas à pas', next: 'Suivant', continue: 'Continuer', nextLine: 'Prochaine ligne', unset: 'Non affecté',
   autocomplete: 'Autocomplétion',
   difference: 'Premier écart dans la sortie',
   shortcuts: 'Ctrl + Espace pour les suggestions · Tab pour parcourir un bloc',
   editor: 'Éditeur d’algorithmes', test: 'Tester', enter: 'Entrer',
   examples: ['Somme', 'Réduction', 'Factorielle', 'Nouveau programme'], choose: 'Programme', reset: 'Restaurer l’exemple',
-  intro: 'Exécute le programme et saisis les valeurs demandées. Modifie le code ou choisis un autre exemple.',
+  intro: 'Exécute le programme ou choisis « Pas à pas » pour observer les variables avant chaque instruction surlignée.',
   confirm: 'Remplacer ton code et tes tests par l’exemple d’origine ?', completed: 'Terminé', running: 'Exécution…', testing: 'Vérification des tests…',
   failed: 'Impossible de démarrer l’interpréteur. Recharge la page et réessaie.', timeout: 'Arrêt après dépassement du délai.',
   line: 'Ligne', column: 'colonne', variables: 'Variables', omitted: 'État des variables omis (limite de taille).',

@@ -58,3 +58,52 @@ it('runs the ESP examples with the packaged engine and requests a new integer af
     await worker.terminate()
   }
 })
+
+it('steps through real branches, nested calls and loop iterations without replaying outputs', async () => {
+  const worker = new Worker(new URL('./fixtures.worker.mjs', import.meta.url))
+  async function send(request: WorkerRequest) {
+    const reply = once(worker, 'message')
+    worker.postMessage(request)
+    const [response] = await reply as [WorkerResponse]
+    if (response.type !== 'result') throw Error('Expected execution result')
+    return response.result
+  }
+  try {
+    for (const { id, source, cases } of examples) {
+      for (const test of cases) {
+        const inputs = [...toTestCase(test, 0).inputs!]
+        const normal = await send({ type: 'start', id, source, inputs })
+        let result = await send({ type: 'start', id, source, stepping: true })
+        const lines: number[] = []
+        const products = []
+        let actions = 0
+        while (result.next || result.inputRequest) {
+          if (++actions > 100) throw Error('Unexpected repeated pause')
+          if (result.next) {
+            lines.push(result.next.line)
+            if (result.next.scope === 'factorielle' && result.next.line === 7) products.push(result.variables.facto)
+          }
+          result = await send({ type: 'resume', id, inputs: result.inputRequest ? [inputs.shift()!] : [] })
+        }
+        expect(result, id).toMatchObject({
+          status: 'completed', outputs: normal.outputs, variables: normal.variables,
+          steps: normal.steps, consumedInputs: normal.consumedInputs,
+        })
+        if (id === 'somme') expect(lines).toEqual([5, 6, 7])
+        if (id === 'factorielle' && test.input === '5') expect(products).toEqual([1, 1, 2, 6, 24])
+        if (id === 'factorielle' && test.input.startsWith('-')) expect(lines.slice(0, 6)).toEqual([15, 16, 17, 18, 20, 16])
+      }
+    }
+    const id = 'loop'
+    const source = 'Algorithme Essai\nDébut\nAfficher "A"\nTant que VRAI Faire\nFinTQ\nFin'
+    await send({ type: 'start', source, id, stepping: true, options: { maxSteps: 30 } })
+    for (let i = 0; i < 3; i++) {
+      expect(await send({ type: 'resume', id, inputs: [] })).toMatchObject({ next: { line: 4 }, outputs: ['A'] })
+    }
+    expect(await send({ type: 'resume', id, inputs: [], stepping: false })).toMatchObject({
+      status: 'limit-exceeded', outputs: ['A'], diagnostics: [{ code: 'LIM_STEPS' }],
+    })
+  } finally {
+    await worker.terminate()
+  }
+})

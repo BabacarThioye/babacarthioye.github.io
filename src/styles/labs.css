@@ -15,6 +15,11 @@
   .lab-tracks small { display: block; font-weight: 400; }
   .lab-tracks [aria-current], .lab-tracks a:hover { color: var(--accent-strong); background: var(--accent-soft); border-color: var(--accent); }
   .esp-layout { display: grid; gap: var(--gap); align-items: start; }
+  .portfolio-shell:has(.esp-layout[data-running]) .back-to-top { display: none; }
+  @container workspace (width < 27rem) {
+    .esp-controls .lab-action { padding-inline: var(--spacing-f8); gap: var(--spacing-f5); }
+    .esp-controls .lab-action svg { display: none; }
+  }
   .esp-layout pre { overflow-wrap: anywhere; white-space: pre-wrap; max-height: 12rem; overflow: auto; }
   @container workspace (width < 45rem) {
     .lab-tracks > * { padding-block: var(--spacing-f8); }

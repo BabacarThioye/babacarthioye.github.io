@@ -35,7 +35,10 @@ export function createSessionClient(update: (state: State) => void) {
   }
 
   function send(message: WorkerRequest, duration: number) {
-    update({ phase: message.type === 'validate' ? 'testing' : 'running' })
+    // Keep the current line, console and keyboard focus while advancing one step.
+    if (message.type !== 'resume' || !message.stepping) {
+      update({ phase: message.type === 'validate' ? 'testing' : 'running' })
+    }
     timer = setTimeout(() => finish({ phase: 'timeout' }), duration + 1000)
     try {
       worker?.postMessage(message)
@@ -44,7 +47,7 @@ export function createSessionClient(update: (state: State) => void) {
     }
   }
 
-  function start(source: string, cases?: TestCase[]) {
+  function start(source: string, cases?: TestCase[], stepping = false) {
     dispose()
     try {
       id = crypto.randomUUID()
@@ -65,14 +68,14 @@ export function createSessionClient(update: (state: State) => void) {
         transcript += result.outputText.slice(printed)
         printed = result.outputText.length
         const snapshot = { phase: 'result', result, transcript } as const
-        if (result.status === 'waiting-input') {
+        if (result.status === 'waiting-input' || result.status === 'paused') {
           prompt = result.inputRequest
           remaining = Math.max(1, limits.timeoutMs - result.executionTimeMs)
           update(snapshot)
         } else finish(snapshot)
       }
       if (cases) send({ type: 'validate', id, source, cases, options: validation }, validation.maxTotalTimeMs)
-      else send({ type: 'start', id, source, options: limits }, limits.timeoutMs)
+      else send({ type: 'start', id, source, options: limits, stepping }, limits.timeoutMs)
     } catch {
       finish({ phase: 'failed' })
     }
@@ -80,6 +83,13 @@ export function createSessionClient(update: (state: State) => void) {
 
   return {
     start, dispose,
+    startSteps: (source: string) => start(source, undefined, true),
+    advance(stepping = true) {
+      if (!worker || !remaining || prompt) return
+      const budget = remaining
+      remaining = 0
+      send({ type: 'resume', id, inputs: [], stepping }, budget)
+    },
     stop: () => finish({ phase: 'stopped' }),
     resume(value: string) {
       if (!worker || !remaining || !prompt) return

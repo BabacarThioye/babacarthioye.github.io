@@ -33,12 +33,18 @@ En cas de saisie invalide, corriger la valeur puis appuyer sur Entrée pour
 poursuivre la même session. Factorielle demande un nouvel entier si le précédent
 est négatif.
 
+**Pas à pas** suspend le programme avant la première instruction exécutable.
+**Suivant** ou Entrée sur ce bouton exécute la ligne surlignée. Les déclarations
+et commentaires sont ignorés. Les boucles reviennent à leur condition et les
+appels montrent les variables du sous-programme. **Continuer** reprend le mode
+normal dans la même session. Le temps de lecture et de saisie est exclu du délai.
+
 Chaque `Afficher` termine sa ligne. Les arguments d’une même instruction restent
 ensemble. La console indique aussi les valeurs saisies sur des lignes préfixées par `›`.
 **Tester** vérifie uniquement les lignes affichées. Les espaces et les lignes
 vides comptent, le dernier retour à la ligne est facultatif. Le programme et
 les tests sont mémorisés localement pour chaque exemple si le stockage est autorisé.
-Le [paquet local](vendor/algo-interpreter-1.0.0.tgz) est installé par `npm ci`.
+Le [paquet local](vendor/algo-interpreter-1.1.0.tgz) est installé par `npm ci`.
 Le moteur s’exécute exclusivement dans son propre Web Worker.
 
 ### JavaScript
